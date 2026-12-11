@@ -8,10 +8,10 @@
 nzk-emissions is South Korea's emissions data package for APHIAM, a region-neutral framework (not
 yet public) that turns energy scenarios into air quality and health impacts. It takes the
 activity of a GCAM-KAIST scenario (how much fuel each technology burns, how much each plant
-produces) and turns it into Korea's air pollutant emissions for 2021–2050. It multiplies that
-activity by Korean emission factors calibrated to the national inventory, CAPSS 2021, and
-spatially allocates the result over a map of Korea for the [InMAP](https://inmap.run) air quality
-model.
+produces) and turns it into Korea's air pollutant emissions for every model year from 2021 to
+the scenario's last. It multiplies that activity by Korean emission factors calibrated to the
+national inventory, CAPSS 2021, and spatially allocates the result over a map of Korea for the
+[InMAP](https://inmap.run) air quality model.
 
 ## What it makes
 
@@ -172,8 +172,9 @@ the unfamiliar words.
 - **Factors stay constant at their 2021 values** in every future model year unless you pass emission factor
   multipliers (F1 (constant-factors-from-2021)). This errs high for combustion, whose factors fell
   from 2015 to 2021 (`docs/factors.md` §5).
-- **The 2021 district pattern stays constant to 2050** (P3 (constant-district-shares)). A coal
-  plant that closes in a scenario keeps its district's share of the remaining coal power.
+- **The 2021 district pattern stays constant in every future year**
+  (P3 (constant-district-shares)). A coal plant that closes in a scenario keeps its district's
+  share of the remaining coal power.
 - **Power uses factors calibrated to CAPSS 2021 by default** (`POWER_FACTORS` in
   `config/constants.py`). The KEPCO emission factors come from an optional plug-in,
   [nzk-emissions-kepco](https://github.com/yh7649/nzk-emissions-kepco). A run uses them only

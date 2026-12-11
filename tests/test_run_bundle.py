@@ -118,8 +118,11 @@ def _capss() -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def _activity() -> pd.DataFrame:
-    flows = {2021: (1.2, 0.46, 51830.0), 2030: (0.8, 0.32, 51500.0)}
+# Per year: coal input (EJ), coal power output (EJ), population (thousands).
+FLOWS = {2021: (1.2, 0.46, 51830.0), 2030: (0.8, 0.32, 51500.0)}
+
+
+def _activity(flows: dict[int, tuple[float, float, float]] = FLOWS) -> pd.DataFrame:
     rows = []
     for year, (coal, power, people) in flows.items():
         rows += [
@@ -148,9 +151,9 @@ def _emissions() -> pd.DataFrame:
     return pd.DataFrame(rows, columns=EMISSION_COLUMNS)
 
 
-def _activity_folder(folder: Path) -> Path:
+def _activity_folder(folder: Path, flows: dict[int, tuple[float, float, float]] = FLOWS) -> Path:
     folder.mkdir(parents=True)
-    _activity().to_csv(folder / "ref.csv", index=False)
+    _activity(flows).to_csv(folder / "ref.csv", index=False)
     _emissions().to_csv(folder / "ref.emissions.csv", index=False)
     manifest = {
         "schema": ACTIVITY_SCHEMA,
@@ -243,13 +246,15 @@ def _spatial(folder: Path) -> Path:
 
 
 @contextmanager
-def _small_world(root: Path, plants: list[dict]) -> Iterator[Path]:
+def _small_world(
+    root: Path, plants: list[dict], flows: dict[int, tuple[float, float, float]] = FLOWS
+) -> Iterator[Path]:
     """``run.build`` on the synthetic inputs in ``root``. Yields the activity folder.
 
     The build's own steps all run. Only the workspace paths it would read (the imported
     activity, the spatial weights, CAPSS) and the grids are pointed at the synthetic ones.
     """
-    activity = _activity_folder(root / "activity")
+    activity = _activity_folder(root / "activity", flows)
     capss = root / "capss.csv"
     _capss().to_csv(capss, index=False)
     imported = root / "workspace_activity"
@@ -457,6 +462,20 @@ def test_a_point_group_without_any_facility_stays_on_the_grid(tmp_path: Path) ->
     with _small_world(tmp_path, [COAL_PLANT]) as activity:
         run.build(activity, output_dir=tmp_path / "out", years=(2021,), fetch_inputs=False)
     assert (tmp_path / "out" / "manifest.json").is_file()
+
+
+def test_without_years_the_build_writes_every_activity_year_from_2021(tmp_path: Path) -> None:
+    # The years come from the activity, to whatever year it ends. 2015 is before the base year,
+    # so it gets no job.
+    flows = {2015: FLOWS[2021], **FLOWS, 2100: (0.4, 0.16, 40000.0)}
+    with _small_world(tmp_path, [COAL_PLANT, *OTHER_PLANTS], flows) as activity:
+        run.main(
+            ["build", "--activity", str(activity), "--no-fetch"]
+            + ["--output-dir", str(tmp_path / "out")]
+        )
+    jobs = _manifest(tmp_path / "out")["jobs"]
+    assert sorted(job["year"] for job in jobs) == [2021, 2030, 2100]
+    assert (tmp_path / "out" / "ref" / "2100" / "grid" / "emissions.nc").is_file()
 
 
 def test_by_default_power_takes_its_factor_calibrated_to_capss_2021(

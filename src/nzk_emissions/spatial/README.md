@@ -92,7 +92,9 @@ districts, so the ships' district pattern changes with the year. `bundle.py` che
 held mass equals CAPSS 2021's open-sea mass. The district shares come from CAPSS 2021 with the
 refinery process rows from CAPSS 2022
 ([C29 (refinery-categories-capss-2022-removes)](../../../docs/decisions.csv#L50)), through
-`factors/mapping.py`'s `load_capss`.
+`factors/mapping.py`'s `load_capss`. `bundle.py` writes every year of the activity from 2021
+on, to whatever year it ends, so the model years run as far as
+[F2 (past-source-years-scale-with-population)](../../../docs/decisions.csv#L64) says.
 
 ## Start reading at
 

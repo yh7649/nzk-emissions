@@ -28,7 +28,9 @@ Nothing. Every step (`run/`, `factors/`, `spatial/` and `gcam_nonco2/`) imports 
    - `OUT_OF_SAMPLE_YEAR = 2015`, the year the 2021 factors are tested on.
    - `CALIBRATION_YEARS`, the years the non-CO2 files for GCAM-KAIST write from CAPSS.
    - `FUTURE_MODEL_YEARS`, GCAM's periods after 2021, to 2100, GCAM-KAIST's last.
-   - `BUNDLE_YEARS`, the years the bundle writes by default (2021, then every 5 years to 2050).
+   - `ACTIVITY_YEARS`, the years a standalone build (`--scenarios`) asks APHIAM's GCAM reader
+     for: 2015, 2021 and every later period to 2100. A scenario gives the years it has. The
+     bundle has no year list of its own. It writes every year of the activity from 2021 on.
    - `CAPSS_POLLUTANTS`, the nine species CAPSS reports.
    - `INMAP_FIELDS`, the five of them InMAP takes (NOx, SOx, NH3, VOCs, PM2.5). The bundle
      writes these five.
@@ -42,7 +44,7 @@ Nothing. Every step (`run/`, `factors/`, `spatial/` and `gcam_nonco2/`) imports 
 
 | Decision | Status | Where in the code |
 | --- | --- | --- |
-| [F2 (past-source-years-scale-with-population)](../../../docs/decisions.csv#L64) | decided | `constants.py`: `FUTURE_MODEL_YEARS` (the population scaling is not built yet) |
+| [F2 (past-source-years-scale-with-population)](../../../docs/decisions.csv#L64) | decided | `constants.py`: `FUTURE_MODEL_YEARS`; `spatial/bundle.py`: `build_bundle` (the population scaling is not built yet) |
 | [N3 (years-before-capss-keep-gcam)](../../../docs/decisions.csv#L89) | decided | `constants.py`: `CALIBRATION_YEARS` |
 
 `constants.py` also holds the values of decisions that other folders apply.

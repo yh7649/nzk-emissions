@@ -21,7 +21,8 @@ each scenario used) and ``diagnostics/`` (checks for people, not read by any ste
 ``run_options.json`` recording the stack height scale).
 Decisions: P1 (grid-format-and-boundaries), P3 (constant-district-shares), P10
 (elevated-sources), P14 (missing-factors-add-nothing), P19 (stack-height-sensitivity), P21
-(fugitive-dust-transport-fraction), whose untransported dust the mass check counts, C22
+(fugitive-dust-transport-fraction), whose untransported dust the mass check counts, F2
+(past-source-years-scale-with-population), which writes every year of the activity, C22
 (ships-and-flights-on-international-fuel), C2 (calibrate-each-scenario-on-its-own-2021),
 reported in the manifest's ``base_year_activity``, C24 (ammonia-slip), whose slip goes on the
 power and cement stacks, and K10 (kepco-as-plugin), recorded in the manifest's ``power_factors``
@@ -42,7 +43,6 @@ from scipy.io import netcdf_file
 
 from nzk_emissions.config.constants import (
     BASE_YEAR,
-    BUNDLE_YEARS,
     CAPSS_POLLUTANTS,
     INMAP_FIELDS,
     INMAP_POLLUTANTS,
@@ -199,7 +199,7 @@ def build_bundle(  # noqa: PLR0912, PLR0915
     capss_path: Path = DEFAULT_CAPSS_PATH,
     activity_path: Path | None = None,
     ef_multipliers_path: Path | None = None,
-    years: tuple[int, ...] = BUNDLE_YEARS,
+    years: tuple[int, ...] | None = None,
     output_dir: Path = DEFAULT_OUTPUT_DIR,
     activity_source: dict[str, object] | None = None,
     gcam_emissions: pd.DataFrame | None = None,
@@ -208,6 +208,8 @@ def build_bundle(  # noqa: PLR0912, PLR0915
 ) -> dict[str, object]:
     """Write every scenario-year's job and the manifest.
 
+    ``years`` are the model years to write. Without them each scenario writes every year of its
+    activity from 2021 on, to whatever year the activity ends.
     With ``gcam_emissions`` (GCAM's own emissions per technology), the masses of every
     pollutant GCAM carries come from GCAM and are only allocated here (``spatial/gcam_mass.py``).
     ``stack_height_scale`` multiplies every stack's height in the point files and nothing else
@@ -365,6 +367,16 @@ def build_bundle(  # noqa: PLR0912, PLR0915
             factor_dir / f"{scenario}_groups.csv", index=False
         )
     uncalibrated_check.to_csv(factor_dir / "uncalibrated_factor_check.csv", index=False)
+    # F2 (past-source-years-scale-with-population): the model years run to the activity's last.
+    # Each scenario writes the years asked for, or else every year of its activity from 2021 on.
+    # Every scenario has 2021, its calibration year, so the first year is shared.
+    years_of = {
+        scenario: sorted(years)
+        if years is not None
+        else sorted(int(y) for y in rows["year"].unique() if y >= BASE_YEAR)
+        for scenario, rows in projection.groupby("scenario")
+    }
+    first_year = min(min(listed) for listed in years_of.values())
     jobs: list[dict[str, object]] = []
     conservation_rows: list[dict[str, object]] = []
     group_district_rows: list[pd.DataFrame] = []
@@ -378,7 +390,7 @@ def build_bundle(  # noqa: PLR0912, PLR0915
                 group_factors["group_ief"].notna(), ["group_id", "pollutant"]
             ].itertuples(index=False, name=None)
         )
-        for year in years:
+        for year in years_of[scenario]:
             national = projection.loc[
                 (projection["scenario"] == scenario) & (projection["year"] == year)
             ]
@@ -400,7 +412,7 @@ def build_bundle(  # noqa: PLR0912, PLR0915
             for group_id in active["group_id"]:
                 districts_kg = by_district[group_id]
                 # The first year's district masses are kept for the diagnostics.
-                if year == min(years):
+                if year == first_year:
                     frame = pd.DataFrame(districts_kg.T, columns=INMAP_POLLUTANTS)
                     frame.insert(0, "district_id", district_ids)
                     frame.insert(0, "group_id", group_id)
@@ -560,7 +572,7 @@ def build_bundle(  # noqa: PLR0912, PLR0915
     # The first year's national totals beside CAPSS 2021: a check, never a calibration target.
     first = pd.concat(
         [
-            pd.read_csv(output_dir / s / str(min(years)) / "emissions_summary.csv")
+            pd.read_csv(output_dir / s / str(first_year) / "emissions_summary.csv")
             for s in projection["scenario"].unique()
         ]
     )
@@ -568,13 +580,13 @@ def build_bundle(  # noqa: PLR0912, PLR0915
     base_check.columns = [f"{scenario}_kg" for scenario in base_check.columns]
     base_check.insert(0, "capss_2021_national_kg", capss[list(CAPSS_POLLUTANTS)].sum())
     base_check.rename_axis("pollutant").reset_index().to_csv(
-        diagnostics / f"emissions_summary_{min(years)}_vs_capss_2021.csv", index=False
+        diagnostics / f"emissions_summary_{first_year}_vs_capss_2021.csv", index=False
     )
     base = pd.concat(group_district_rows, ignore_index=True).merge(
         inputs.districts[["district_id", "province", "district"]], on="district_id"
     )
     base.rename(columns=POLLUTANT_KG_COLUMNS).to_csv(
-        diagnostics / f"group_district_mass_{min(years)}.csv", index=False
+        diagnostics / f"group_district_mass_{first_year}.csv", index=False
     )
     as_specified = _gap_fill_summary(
         base, used, point_shares, geometry_of, surrogate_of, stacks.placements, district_ids
@@ -733,7 +745,13 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--capss", type=Path, default=DEFAULT_CAPSS_PATH)
     parser.add_argument("--activity", type=Path, default=None)
     parser.add_argument("--ef-multipliers", type=Path, default=None)
-    parser.add_argument("--years", type=int, nargs="+", default=BUNDLE_YEARS)
+    parser.add_argument(
+        "--years",
+        type=int,
+        nargs="+",
+        default=None,
+        help="model years to write (default: every year of the activity from 2021 on)",
+    )
     parser.add_argument("--output-dir", type=Path, default=DEFAULT_OUTPUT_DIR)
     add_power_factors_option(parser)
     parser.add_argument(
@@ -752,7 +770,7 @@ def main(argv: list[str] | None = None) -> None:
         capss_path=args.capss,
         activity_path=args.activity,
         ef_multipliers_path=args.ef_multipliers,
-        years=tuple(args.years),
+        years=tuple(args.years) if args.years else None,
         output_dir=args.output_dir,
         power_factors=args.power_factors,
         stack_height_scale=args.stack_height_scale,

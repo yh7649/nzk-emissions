@@ -16,6 +16,7 @@ from urllib.parse import unquote, urlparse
 
 import pytest
 
+from nzk_emissions.config.constants import ACTIVITY_YEARS
 from nzk_emissions.run import cli as run
 from nzk_emissions.run.activity import ACTIVITY_FILENAME, ActivityError, import_activity
 
@@ -65,12 +66,13 @@ def test_scenarios_give_the_activity_aphiam_would_hand_over(
     standalone = run.activity_from_scenarios(
         scenarios, output_dir=tmp_path / "standalone", cache_dir=tmp_path / "cache_a"
     )
-    # What APHIAM's run does for Korea: its region config's GCAM region and years.
+    # What APHIAM's run does for Korea: its region config's GCAM region, asked for the same
+    # years (the scenario has 2015 and 2021, and the reader lists the rest as missing).
     gcam.build_activity(
         tmp_path / "aphiam",
         scenarios_dir=scenarios,
         region="South Korea",
-        years=[2015, 2021, 2025, 2030, 2035, 2040, 2045, 2050],
+        years=list(ACTIVITY_YEARS),
         cache_dir=tmp_path / "cache_b",
     )
     assert (standalone / "ref.csv").read_bytes() == (tmp_path / "aphiam" / "ref.csv").read_bytes()

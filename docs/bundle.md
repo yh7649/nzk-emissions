@@ -23,7 +23,7 @@ or, from Python, `nzk_emissions.run.cli.build(activity_dir)`, which returns the 
 | `--activity <folder>` | An APHIAM activity folder: `manifest.json` (schema `aphiam/gcam-activity/1`) and one table per scenario |
 | `--scenarios [<folder>]` | Instead of `--activity`: GCAM scenarios (XML files or BaseX folders, default `scenarios/`), read with APHIAM's reader (the `standalone` extra), so the activity is the same as APHIAM's |
 | `--output-dir <folder>` | Where the bundle goes (default `model_inputs/emissions_bundle/`) |
-| `--years <y> ...` | The years to write (default 2021, then every five years to 2050) |
+| `--years <y> ...` | The years to write (default every year of the activity from 2021 on, to whatever year it ends) |
 | `--ef-multipliers <csv>` | An emission factor multiplier table ([`factors.md`](factors.md) §5) |
 | `--power-factors capss_only\|kepco` | Power's factors. Without it, `POWER_FACTORS` in `config/constants.py` (now `capss_only`) ([how-to](how-to/use_or_skip_kepco_factors.md)) |
 | `--mass-source package\|gcam` | `gcam` allocates GCAM's own emission masses instead of computing them (§5) |
@@ -145,7 +145,7 @@ marine fuel, and cargo and passenger ships keep their full 2021 district pattern
 
 - Factors stay constant at 2021 (F1 (constant-factors-from-2021)), which errs high for
   combustion. Report a multiplier sensitivity beside the main run.
-- The 2021 district pattern stays constant to 2050 (P3 (constant-district-shares)), except
+- The 2021 district pattern stays constant in every year (P3 (constant-district-shares)), except
   for cargo and passenger ships, whose held open-sea mass stays at sea while the rest follows
   the fuel (C22).
 - Two groups are held at 2021, so they add the same mass to every scenario: fishing and leisure

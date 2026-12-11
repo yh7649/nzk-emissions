@@ -45,11 +45,14 @@ CALIBRATION_YEARS = (2005, 2010, 2015, 2021)
 # Every GCAM period after the last calibration year, to 2100, GCAM-KAIST's last period
 # (F2 (past-source-years-scale-with-population)). Read-in coefficients and read-in overrides are
 # constants from 2021, so the non-CO2 files write them to every one of these periods. The
-# activity APHIAM reads and the bundle stop at 2050 for now (ACTIVITY_YEARS, BUNDLE_YEARS).
+# bundle takes its years from the activity instead (spatial/bundle.py: build_bundle).
 FUTURE_MODEL_YEARS = tuple(range(2025, 2101, 5))
 
-# The years APHIAM's Korea region config asks its GCAM reader for.
-ACTIVITY_YEARS = (2015, 2021, 2025, 2030, 2035, 2040, 2045, 2050)
+# The years a standalone build (--scenarios) asks APHIAM's GCAM reader for: the out-of-sample
+# year, the base year and every later period. The reader keeps the years a scenario has and
+# lists the rest as missing, so a scenario that ends in 2050 gives activity to 2050. APHIAM's
+# own runs ask for the years in its Korea region config.
+ACTIVITY_YEARS = (OUT_OF_SAMPLE_YEAR, BASE_YEAR, *FUTURE_MODEL_YEARS)
 
 # C29 (refinery-categories-capss-2022-removes): CAPSS 2021's refinery process category is
 # replaced by this later edition's rows, district by district and for all nine pollutants, for
@@ -65,9 +68,6 @@ CAPSS_2021_SPLICES = (("생산공정", "석유제품산업"),)
 # coastal district. C22 (ships-and-flights-on-international-fuel): the ships' mass CAPSS books
 # here is held at 2021 in the bundle, so the factor step needs the name as well as ``spatial/``.
 OPEN_SEA_PROVINCE = "바다"
-
-# The scenario-years the emissions bundle writes by default.
-BUNDLE_YEARS = (2021, 2025, 2030, 2035, 2040, 2045, 2050)
 
 # The scenario label (the scenario file's name) the factor build (``make ef-groups``) and the
 # non-CO2 files calibrate on unless told otherwise. The bundle calibrates every scenario itself.

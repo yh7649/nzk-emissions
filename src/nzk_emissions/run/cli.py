@@ -39,7 +39,7 @@ import os
 from pathlib import Path
 from typing import Sequence
 
-from nzk_emissions.config.constants import ACTIVITY_YEARS, BUNDLE_YEARS, GCAM_REGION
+from nzk_emissions.config.constants import ACTIVITY_YEARS, GCAM_REGION
 from nzk_emissions.config.paths import (
     REFERENCE_DIR,
     SCENARIO_ACTIVITY_CACHE_DIR,
@@ -195,10 +195,11 @@ def build(
         surrogates.build_surrogates()
     # Step 4: factors calibrated on each scenario's own 2021 activity (C2,
     # calibrate-each-scenario-on-its-own-2021), national masses per group and year, allocated to
-    # the grid. Years default to 2021 and every 5 years to 2050.
+    # the grid. Without --years, every model year of the activity from 2021 on, to whatever
+    # year the activity ends.
     manifest = bundle.build_bundle(
         ef_multipliers_path=ef_multipliers_path,
-        years=tuple(years) if years else BUNDLE_YEARS,
+        years=tuple(years) if years else None,
         output_dir=output_dir or bundle.DEFAULT_OUTPUT_DIR,
         activity_source=metadata,
         gcam_emissions=gcam_emissions,
@@ -231,7 +232,13 @@ def main(argv: list[str] | None = None) -> None:
         default=None,
         help="emission factor multipliers for the factors",
     )
-    run.add_argument("--years", type=int, nargs="+", default=None)
+    run.add_argument(
+        "--years",
+        type=int,
+        nargs="+",
+        default=None,
+        help="model years to write (default: every year of the activity from 2021 on)",
+    )
     run.add_argument("--no-fetch", action="store_true", help="do not download missing inputs")
     run.add_argument(
         "--mass-source",
