@@ -261,8 +261,8 @@ def combine(
     """The package's projection with GCAM's masses in place of every pollutant GCAM carries.
 
     For those pollutants every allocated group gets GCAM's mass, zero where GCAM reports none for
-    that group. A pollutant GCAM carries must have mass in every model year of the projection:
-    a year it reports nothing for is missing, not zero, and is refused.
+    that group. A pollutant GCAM carries must have mass in every model year of that scenario's
+    projection: a year it reports nothing for is missing, not zero, and is refused.
     """
     keep = projection.loc[
         [
@@ -271,8 +271,9 @@ def combine(
         ]
     ]
     rows = []
-    years = sorted(projection["year"].unique())
     for scenario, chosen in sources.items():
+        # Each scenario's own years: scenarios can end in different years.
+        years = sorted(projection.loc[projection["scenario"] == scenario, "year"].unique())
         for pollutant, source in chosen.items():
             if source != "gcam":
                 continue

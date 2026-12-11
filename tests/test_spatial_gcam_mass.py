@@ -208,6 +208,37 @@ def test_a_year_gcam_reports_nothing_for_is_refused_not_zero() -> None:
         gcam_mass.combine(projection, masses, sources, ["a"])
 
 
+def test_scenarios_that_end_in_different_years_each_keep_their_own_years() -> None:
+    ends = {"short": (2021, 2050), "long": (2021, 2050, 2100)}
+    sources = {scenario: {"NOx": "gcam"} for scenario in ends}
+    projection = pd.DataFrame(
+        [
+            {
+                "group_id": "a",
+                "pollutant": "NOx",
+                "scenario": scenario,
+                "year": year,
+                "activity": 1.0,
+                "emissions_constant_ef_kg": 5.0,
+                "ef_multiplier": 1.0,
+                "emissions_kg": 5.0,
+            }
+            for scenario, years in ends.items()
+            for year in years
+        ]
+    )
+    masses = pd.DataFrame(
+        [
+            {"group_id": "a", "pollutant": "NOx", "scenario": s, "year": y, "emissions_kg": 1.0}
+            for s, years in ends.items()
+            for y in years
+        ]
+    )
+    combined = gcam_mass.combine(projection, masses, sources, ["a"])
+    written = combined.groupby("scenario")["year"].apply(lambda y: tuple(sorted(y))).to_dict()
+    assert written == ends
+
+
 def test_gcam_emissions_without_any_capss_species_keep_the_package_masses() -> None:
     emissions = pd.DataFrame([_emission("car", "Liquids", "CH4", 0.5)])
     emission_objects = pd.DataFrame(
