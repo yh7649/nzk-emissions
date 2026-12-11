@@ -49,12 +49,12 @@ These are the files InMAP reads.
 | [P3 (constant-district-shares)](../../../docs/decisions.csv#L65) | decided | `bundle.py`: `build_bundle` |
 | [P4 (one-map-vintage)](../../../docs/decisions.csv#L66) | decided | `surrogates.py`: `build_surrogates` |
 | [P5 (spatial-surrogates)](../../../docs/decisions.csv#L67) | decided | `surrogates.py`: `build_surrogates`; `allocation.py`: `gridding_matrix` |
-| [P6 (road-traffic-weights)](../../../docs/decisions.csv#L68) | decided | `surrogates.py`: `_road_layers` |
+| [P6 (road-traffic-weights)](../../../docs/decisions.csv#L68) | decided | `surrogates.py`: `way_traffic`, `_road_layers` |
 | [P7 (livestock-on-farmland)](../../../docs/decisions.csv#L69) | decided | `allocation.py`: `district_shares`, `gridding_matrix` |
-| [P8 (ships-near-coast-and-at-sea)](../../../docs/decisions.csv#L70) | decided | `districts.py`: `assign_water`; `surrogates.py`: `_ships` |
+| [P8 (ships-near-coast-and-at-sea)](../../../docs/decisions.csv#L70) | decided | `districts.py`: `assign_water`; `surrogates.py`: `_ships`, `drop_ais_spikes`, `regrid_by_area`, `snap_to_water`, `water_surface` |
 | [P9 (allocation-for-new-technologies)](../../../docs/decisions.csv#L71) | decided | `allocation.py`: `district_shares` |
 | [P10 (elevated-sources)](../../../docs/decisions.csv#L72) | decided | `allocation.py`: `point_allocation`, `ground_level_fractions`, `allocate` |
-| [P11 (facility-list)](../../../docs/decisions.csv#L73) | decided | `facilities.py`: `build_candidate`; `allocation.py`: `point_allocation` |
+| [P11 (facility-list)](../../../docs/decisions.csv#L73) | decided | `facilities.py`: `build_candidate`, `OSM_RETYPED`; `allocation.py`: `point_allocation` |
 | [P12 (surrogate-located-power-point-sources)](../../../docs/decisions.csv#L74) | decided | `allocation.py`: `point_allocation` |
 | [P13 (stack-parameters)](../../../docs/decisions.csv#L75) | decided | `rules.py`: `facility_stacks` |
 | [P14 (missing-factors-add-nothing)](../../../docs/decisions.csv#L76) | decided | `allocation.py`: `group_mass_table`; `bundle.py`: `build_bundle` |

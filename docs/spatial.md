@@ -26,7 +26,9 @@ national_kg[g, p, year]                      from the factor step
    says where in the district the activity happens. Homes and shops follow population, vehicles
    follow road traffic, factories follow industrial land, fertilizer and crop burning follow
    cropland, and ships follow AIS ship tracks. Roads are weighted by traffic per road class
-   (P6 (road-traffic-weights)), and livestock goes on cropland plus grassland
+   (P6 (road-traffic-weights)). The traffic counts both directions, and OpenStreetMap draws a
+   divided road as two one-way ways, so each one-way way takes half. Ramps are left out until
+   a source gives their traffic. Livestock goes on cropland plus grassland
    (P7 (livestock-on-farmland)). If a district has none of the surrogate,
    the next surrogate in its gap-filling order is used (industrial → built-up → uniform), so no
    mass is dropped.
@@ -60,7 +62,24 @@ district's weighted road length gets 60 t.
 - **Water** (P8 (ships-near-coast-and-at-sea)): water within 12 nautical miles of a district
   takes that district's ship emissions, and CAPSS's 바다 goes to the Korean EEZ inside the grid
   box.
-  Both follow AIS ship density, mixed by vessel class.
+  Both follow AIS ship density, mixed by vessel class. In every vessel class, an AIS pixel
+  more than 100 times the largest of its 8 neighbours is taken for a signal that is not ship
+  traffic and dropped. The cause of these spikes is not known. In the fishing layer, touching
+  spikes are also dropped as one group. Two touching pixels are in one group unless one is
+  more than 100 times the other. A group is dropped when each pixel around it is more than 100
+  times lower than the group pixel it touches, and a lane whose values fall off gradually is
+  kept. In the clipped rasters (which reach China and Japan) this drops 1,559 fishing pixels
+  (1,305 alone and 254 in 80 groups of 2 to 51) holding 99.96% of that layer's weight, no
+  passenger pixels, and 102,509 commercial pixels holding 6.4%. Inside Korea it removes 99.97%
+  of the fishing weight and 6.8% of the commercial weight. The share of each class's activity
+  that lies inside the grid, in the surrogate metadata, is measured after the spikes are dropped.
+  Each AIS pixel (0.005°) is spread over the working-grid pixels it covers. AIS density on a
+  district's coastal land (quays, and the land part of pixels that straddle the coast, within
+  1 km of the district's water) moves to the nearest water pixel of the same district. Density
+  farther inland is dropped. In 김포시, 98% of the AIS falls on land pixels, nearly all of it
+  more than 1 km from the district's water. A district whose water has no AIS (보성군 and
+  순천시) spreads its ships evenly over that water (the `water` surrogate), never over its land.
+  An inland district has no water of its own and keeps its AIS on the land pixels where it falls.
 
 ## 3. Constant in time
 
@@ -117,6 +136,26 @@ them, so they matter for ground-level concentrations near the plants.
   it behind.
 - **Assumed stacks** (P13) and **surrogate-located power stacks** (P12, 52 of them).
 - **Four facilities identified by location** rather than name (P11).
+- **Fishing AIS is thin.** After the spike rule, the fishing layer keeps 0.04% of its clipped
+  weight: ordinary pixels of 1 to 1,822 counts (median 1). Fishing still carries 36% of the
+  ship surrogate (by NOx), so a few busy fishing ports stand out. One cell of 부산광역시 사하구
+  (35.085N 128.995E) holds 24% of the district's fishing weight and is the second-largest NOx
+  cell in ref 2021 (1.1 kt). Fishing also lifted cells of 울산광역시 남구 (35.475N 129.385E),
+  인천광역시 서구 (37.555N 126.605E) and 부산광역시 서구 (35.055N 129.005E) into the top ten.
+  These may be fishing ports, but they have not been checked against port locations. The
+  group rule keeps a group of spikes beside a lane pixel above 1/100 of the spikes' value when
+  that lane pixel falls off in steps of under 100 times to empty water. No pixel above 100,000
+  counts is left in the fishing layer.
+- **Commercial AIS is close to a map of presence.** About half the commercial layer's nonzero
+  pixels hold 1 to 6 counts, and pixels of 10 to 100 million counts hold 97% of its weight.
+  Only 1,081 pixels lie between 100 and 100,000. So a lane of high values often borders pixels
+  of a few counts, and any rule that compares neighbours treats parts of a lane as spikes. The
+  single-pixel rule drops 6.8% of the commercial weight inside Korea. The fishing layer's group
+  rule would drop 32%, whole lane segments among it. For now commercial keeps the single-pixel
+  rule. Whether commercial needs a rule of its own is open (P8).
+- **Port hotspots.** Coastal AIS snaps to a district's nearest water pixels, so a port district
+  with little water of its own concentrates. 창원시마산회원구 has 13 water pixels and puts
+  96% of its ship weight in one cell.
 - **No time of day or season.** InMAP is an annual-average model, so masses are annual totals.
 
 ## 7. Where in the code

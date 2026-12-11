@@ -16,8 +16,8 @@ Writes: files in ``data/interim/spatial/``. ``gcam_kaist_surrogate_weights.parqu
 ``gcam_kaist_spatial_districts.csv`` and ``gcam_kaist_district_raster.npy`` are read by
 ``allocation.load_spatial_inputs``. ``gcam_kaist_land_raster.npy``,
 ``gcam_kaist_surrogate_coverage.csv``, ``gcam_kaist_ship_class_mix.csv`` and
-``gcam_kaist_surrogates.metadata.json`` are diagnostics. ``shipdensity/`` is a cache of the
-clipped AIS rasters.
+``gcam_kaist_surrogates.metadata.json`` are diagnostics (the metadata counts the AIS pixels the
+spike rule drops). ``shipdensity/`` is a cache of the clipped AIS rasters.
 Decisions: P4 (one-map-vintage), P5 (spatial-surrogates), P6 (road-traffic-weights), P8
 (ships-near-coast-and-at-sea)
 """
@@ -29,6 +29,7 @@ from collections.abc import Callable
 from datetime import datetime, timezone
 import json
 from pathlib import Path
+from typing import TYPE_CHECKING
 import zipfile
 
 import geopandas as gpd
@@ -38,7 +39,8 @@ import pyogrio
 import rasterio
 from rasterio import features
 from rasterio.windows import from_bounds
-from scipy import ndimage
+from scipy import ndimage, sparse
+from scipy.sparse import csgraph
 import shapely
 
 from nzk_emissions.config.constants import FINE_FACTOR
@@ -57,6 +59,9 @@ from nzk_emissions.spatial.grid import (
 )
 from nzk_emissions.spatial.rules import load_spatial_tables
 from nzk_emissions.spatial.sources import load_sources, source_path
+
+if TYPE_CHECKING:
+    from affine import Affine
 
 WEIGHTS_FILENAME = "gcam_kaist_surrogate_weights.parquet"
 COVERAGE_FILENAME = "gcam_kaist_surrogate_coverage.csv"
@@ -85,6 +90,32 @@ SEGMENT_DEGREES = 0.002
 # The AIS rasters are clipped to the Korean EEZ extent (Marine Regions v12 bounds,
 # rounded outward), wider than the emissions grid.
 SHIP_CLIP_BOUNDS = (122.5, 28.0, 134.0, 40.0)
+# P8 (ships-near-coast-and-at-sea): an AIS pixel more than this many times each of its 8
+# neighbours is taken for a signal that is not ship traffic, and is dropped (``drop_ais_spikes``).
+# The fishing layer holds about 1,560 pixels of 381,000-394,000 counts beside empty water: 1,305
+# alone and 254 in 80 groups of 2 to 51 pixels. Their cause is not known. EPA removed buoys and
+# other signals that do not move under their own power before gridding its 2017 ship emissions.
+AIS_SPIKE_RATIO = 100.0
+# P8 (ships-near-coast-and-at-sea): in these AIS layers a group of touching spikes is dropped as
+# one (``drop_ais_spikes`` with ``groups``), so the fishing spikes that touch each other go too.
+# The other layers use the single-pixel rule. On the commercial layer the group rule would also
+# drop lane segments (32% of its weight inside Korea, against 6.8%). Whether commercial needs a
+# rule of its own is open for the project owner.
+AIS_SPIKE_GROUP_CLASSES = ("ship_fishing",)
+# A neighbour counts as at least one AIS position, the smallest nonzero count, so a lone pixel
+# of a few positions in empty water is kept as a ship, not dropped as a spike.
+AIS_SPIKE_FLOOR = 1.0
+# P8 (ships-near-coast-and-at-sea): AIS density on a district's land moves to the district's
+# nearest water pixel only if that pixel is this close (km). This is how the code reads "coastal
+# land": the land part of an AIS pixel that straddles the coast lies within one AIS pixel
+# (0.005 degrees, about 0.5 km) of the water, and the same again allows for position error and
+# boundary lines. Density farther inland (most of 김포시's, for example) is dropped, not carried
+# tens of km to the sea.
+SNAP_REACH_KM = 1.0
+# P6 (road-traffic-weights): MOLIT's daily traffic counts both directions, but OpenStreetMap draws
+# a divided road as two one-way ways, one per carriageway. The Geofabrik roads layer marks those
+# F or T in its oneway field (B for two-way), and each one carries half its class's traffic.
+ONE_WAY = {"F", "T"}
 
 
 def _bin_raster(
@@ -160,18 +191,32 @@ def _segments(geometries: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarra
     return mid[:, 0], mid[:, 1], np.hypot(dx, dy), owner[part[:-1][same]]
 
 
+def way_traffic(roads: pd.DataFrame, road_weights: pd.DataFrame) -> np.ndarray:
+    """Daily traffic (vehicles per day) on each OpenStreetMap way, from its class and direction.
+
+    P6 (road-traffic-weights): a way takes its class's traffic from the road class table, and
+    a one-way way (``ONE_WAY``) half of it. A class the table leaves out carries none. The ramps
+    (``motorway_link`` and the other ``*_link`` classes) are left out until a source gives their
+    traffic, because the class value would give a ramp its mainline's traffic.
+    """
+    aadt = roads["fclass"].map(road_weights.set_index("fclass")["aadt_veh_per_day"].astype(float))
+    aadt = aadt.fillna(0.0).to_numpy()
+    return np.where(roads["oneway"].isin(ONE_WAY).to_numpy(), aadt / 2, aadt)
+
+
 def _road_layers(raw_dir: Path, road_weights: pd.DataFrame) -> dict[str, np.ndarray]:
     """Road traffic surfaces: road length x traffic, for all vehicles and per vehicle type.
 
     P6 (road-traffic-weights): each OpenStreetMap road class (``fclass``) carries an average
     daily traffic (vehicles per day) and the shares of light-duty vehicles, heavy-duty vehicles
     and buses (``gcam_kaist_road_class_weights.csv``). A road piece's weight is its length (km)
-    x its class's traffic x the vehicle type's share, so an expressway outweighs a farm road.
+    x its way's traffic (``way_traffic``) x the vehicle type's share, so an expressway outweighs
+    a farm road.
     """
-    roads = _osm(raw_dir, OSM_LAYERS["roads"][0], columns=["fclass"])
+    roads = _osm(raw_dir, OSM_LAYERS["roads"][0], columns=["fclass", "oneway"])
     roads = roads.loc[roads["fclass"].isin(road_weights["fclass"])].reset_index(drop=True)
     weights = road_weights.set_index("fclass")
-    aadt = roads["fclass"].map(weights["aadt_veh_per_day"].astype(float)).to_numpy()
+    aadt = way_traffic(roads, road_weights)
     shares = {
         selector: roads["fclass"].map(weights[f"{selector}_share"].astype(float)).to_numpy()
         for selector in ("ldv", "hdv", "bus")
@@ -275,11 +320,185 @@ def _ship_window(archive: Path, cache_dir: Path) -> Path:
     return cache
 
 
-def ship_share_inside_grid(clipped: Path, eez: gpd.GeoDataFrame) -> float:
-    """Share of a vessel class's EEZ ship density that lies inside the emissions grid."""
+def drop_ais_spikes(density: np.ndarray, *, groups: bool) -> tuple[np.ndarray, np.ndarray]:
+    """The AIS density without its spikes, and where the spikes were.
+
+    P8 (ships-near-coast-and-at-sea): a pixel is a spike when it is more than
+    ``AIS_SPIKE_RATIO`` times the largest of its 8 neighbours (taken as at least
+    ``AIS_SPIKE_FLOOR``).
+
+    With ``groups``, spikes are judged as groups of touching pixels. Two touching pixels (8
+    directions) are in one group unless one is more than ``AIS_SPIKE_RATIO`` times the other.
+    So every pixel just outside a group is more than ``AIS_SPIKE_RATIO`` times lower or higher
+    than the group pixel it touches. A group is a spike when all of them are lower: no pixel in
+    it has a neighbour more than ``AIS_SPIKE_RATIO`` times higher. A lone pixel gets the
+    single-pixel result. A lane whose values fall off gradually joins the empty water around it
+    and is kept.
+
+    The rule runs on the AIS raster itself, before any regridding. Pixels beyond the edge of
+    the clipped raster count as empty.
+    """
+    # One ring of empty pixels stands for what lies beyond the raster edge.
+    padded = np.pad(density, 1)
+    ny, nx = padded.shape
+    floored = np.maximum(padded, AIS_SPIKE_FLOOR)
+    around = np.ones((3, 3), dtype=bool)
+    around[1, 1] = False
+    neighbours = ndimage.maximum_filter(padded, footprint=around, mode="constant", cval=0.0)
+    if not groups:
+        spikes = (padded > AIS_SPIKE_RATIO * np.maximum(neighbours, AIS_SPIKE_FLOOR))[1:-1, 1:-1]
+        return np.where(spikes, 0.0, density), spikes
+    # Two pixels at or below ratio x floor are never a step apart, so touching ones are joined
+    # by labelling. Only the pixels above it need a graph of their own links.
+    tall = padded > AIS_SPIKE_RATIO * AIS_SPIKE_FLOOR
+    low, n_low = ndimage.label(~tall, structure=np.ones((3, 3), dtype=bool))
+    node = low - 1
+    node[tall] = n_low + np.arange(np.count_nonzero(tall))
+    starts, ends = [], []
+    for dy, dx in ((0, 1), (1, 0), (1, 1), (1, -1)):
+        here = (slice(0, ny - dy), slice(max(0, -dx), nx - max(0, dx)))
+        there = (slice(dy, ny), slice(max(0, dx), nx - max(0, -dx)))
+        linked = (
+            (tall[here] | tall[there])
+            & (padded[here] <= AIS_SPIKE_RATIO * floored[there])
+            & (padded[there] <= AIS_SPIKE_RATIO * floored[here])
+        )
+        starts.append(node[here][linked])
+        ends.append(node[there][linked])
+    start, end = np.concatenate(starts), np.concatenate(ends)
+    n_nodes = n_low + np.count_nonzero(tall)
+    links = sparse.coo_matrix(
+        (np.ones(start.size, dtype=np.int8), (start, end)), shape=(n_nodes, n_nodes)
+    )
+    _, group_of_node = csgraph.connected_components(links, directed=False)
+    group = group_of_node[node]
+    kept = np.zeros(group_of_node.max() + 1, dtype=bool)
+    kept[group[neighbours > AIS_SPIKE_RATIO * floored]] = True  # groups below a step
+    kept[group[0, 0]] = True  # the empty ring beyond the edge
+    spikes = ~kept[group[1:-1, 1:-1]]
+    return np.where(spikes, 0.0, density), spikes
+
+
+def read_ais(clipped: Path, *, groups: bool) -> tuple[np.ndarray, Affine, dict[str, float]]:
+    """A clipped AIS raster with nodata and negatives as zero and its spikes dropped.
+
+    ``groups`` picks the spike rule (``drop_ais_spikes``). Also returns the raster's transform and what the spike rule removed: the number of pixels
+    and their share of the raster's total density.
+    """
     with rasterio.open(clipped) as source:
-        density = np.clip(source.read(1).astype(float), 0, None)
+        density = source.read(1).astype(float)
+        nodata = source.nodata
         transform = source.transform
+    if nodata is not None:
+        density[density == nodata] = 0.0
+    density[~np.isfinite(density)] = 0.0
+    density = np.clip(density, 0, None)
+    clean, spikes = drop_ais_spikes(density, groups=groups)
+    total = density.sum()
+    removed = {
+        "pixels": int(spikes.sum()),
+        "weight_share": float(density[spikes].sum() / total) if total > 0 else 0.0,
+    }
+    return clean, transform, removed
+
+
+def _overlap(source_edges: np.ndarray, target_edges: np.ndarray) -> sparse.csr_matrix:
+    """Share of each source interval that lies in each target interval (target x source).
+
+    Both edge arrays increase. A source interval partly outside the targets keeps only the part
+    inside.
+    """
+    width = np.diff(source_edges)
+    first = np.searchsorted(target_edges, source_edges[:-1], side="right") - 1
+    # A source interval reaches at most this many target intervals past the one holding its start.
+    reach = int(np.ceil(width.max() / np.diff(target_edges).min())) + 1
+    rows, cols, shares = [], [], []
+    for step in range(reach + 1):
+        target = first + step
+        ok = np.flatnonzero((target >= 0) & (target < len(target_edges) - 1))
+        lo = np.maximum(source_edges[ok], target_edges[target[ok]])
+        hi = np.minimum(source_edges[ok + 1], target_edges[target[ok] + 1])
+        share = (hi - lo) / width[ok]
+        keep = share > 0
+        rows.append(target[ok][keep])
+        cols.append(ok[keep])
+        shares.append(share[keep])
+    return sparse.csr_matrix(
+        (np.concatenate(shares), (np.concatenate(rows), np.concatenate(cols))),
+        shape=(len(target_edges) - 1, len(source_edges) - 1),
+    )
+
+
+def regrid_by_area(values: np.ndarray, transform: Affine, grid: Grid = WORKING_GRID) -> np.ndarray:
+    """Spread a north-up lon/lat raster onto ``grid``, each pixel by the share of it each cell holds.
+
+    P8 (ships-near-coast-and-at-sea): an AIS pixel (0.005 degrees) covers parts of several
+    working-grid pixels (0.002 degrees), and each gets its share of the value by area, so a pixel
+    that straddles the coast puts part of its value on the water side. Areas are measured in
+    degrees, which is exact for longitude and, within one pixel, close enough for latitude.
+    """
+    ny, nx = values.shape
+    lon_edges = transform.c + np.arange(nx + 1) * transform.a
+    # Latitude falls row by row. Its negative rises, as _overlap needs.
+    lat_edges = -(transform.f + np.arange(ny + 1) * transform.e)
+    by_lon = _overlap(lon_edges, grid.west + np.arange(grid.nx + 1) * grid.dx)
+    by_lat = _overlap(lat_edges, -(grid.north - np.arange(grid.ny + 1) * grid.dx))
+    rows_done = np.asarray(by_lat @ values)
+    return np.asarray(by_lon @ rows_done.T).T
+
+
+def snap_to_water(
+    surface: np.ndarray,
+    raster: np.ndarray,
+    land: np.ndarray,
+    grid: Grid = WORKING_GRID,
+    reach_km: float = SNAP_REACH_KM,
+) -> np.ndarray:
+    """Keep ship density only in Korea and off the land of every district that has water.
+
+    P8 (ships-near-coast-and-at-sea): AIS positions at quays, and the land part of AIS pixels
+    that straddle the coast, fall on land pixels. Each such pixel's density moves to the
+    nearest water pixel of the same district, never to another district's water, if that
+    pixel lies within ``reach_km``. Density on land farther from the district's water is
+    dropped. A district with no water pixels (an inland one) keeps its density on the land
+    pixels where it falls. Density outside every district (foreign land and water) is dropped.
+    """
+    out = np.where(raster > 0, surface, 0.0)
+    on_land = land & (out > 0)
+    water = (raster > 0) & ~land
+    # Pixel size in km (north-south, east-west), so "nearest" is measured in km.
+    lat_mid = np.radians((grid.north + grid.south) / 2)
+    sampling = (grid.dx * 110.57, grid.dx * 111.32 * np.cos(lat_mid))
+    for district_id in np.unique(raster[on_land]):
+        own = raster == district_id
+        if not (own & water).any():
+            continue
+        rows, cols = np.nonzero(own)
+        box = (slice(rows.min(), rows.max() + 1), slice(cols.min(), cols.max() + 1))
+        own_water = own[box] & water[box]
+        distance, (near_row, near_col) = ndimage.distance_transform_edt(
+            ~own_water, sampling=sampling, return_indices=True
+        )
+        local = out[box]  # a view, so changes land in ``out``
+        from_land = on_land[box] & own[box]
+        from_row, from_col = np.nonzero(from_land & (distance <= reach_km))
+        moved = local[from_row, from_col].copy()
+        local[from_land] = 0.0
+        np.add.at(local, (near_row[from_row, from_col], near_col[from_row, from_col]), moved)
+    return out
+
+
+def water_surface(districts: Districts) -> np.ndarray:
+    """1 on every water pixel of a district (its water within 12 nmi, or the open sea), else 0.
+
+    P8 (ships-near-coast-and-at-sea): the ``water`` surrogate, where ships go in a district
+    whose water has no AIS, before they would fall back to its land.
+    """
+    return ((districts.raster > 0) & ~districts.land).astype(float)
+
+
+def ship_share_inside_grid(density: np.ndarray, transform: Affine, eez: gpd.GeoDataFrame) -> float:
+    """Share of a vessel class's EEZ ship density, without its spikes, inside the emissions grid."""
     in_eez = features.rasterize(
         ((geom, 1) for geom in eez.geometry),
         out_shape=density.shape,
@@ -315,28 +534,37 @@ def _ships(
     raw_dir: Path,
     cache_dir: Path,
     mix: pd.Series,
-    korean_water: np.ndarray,
+    districts: Districts,
     eez: gpd.GeoDataFrame,
-) -> tuple[np.ndarray, dict[str, float]]:
-    """The ship surface: each vessel class's AIS density on Korean water, mixed by CAPSS NOx.
+    grid: Grid = WORKING_GRID,
+) -> tuple[np.ndarray, dict[str, float], dict[str, dict[str, float]]]:
+    """The ship surface: each vessel class's AIS density in Korea, mixed by CAPSS NOx.
 
-    Each class's density is normalized to sum to one before mixing, so the mix, not the AIS
-    counts, sets how much each class weighs. Also returns the share of each class's EEZ
-    activity that lies inside the grid (the rest is outside the grid box and is not allocated).
+    Each class's AIS raster loses its spikes, is spread over the working grid by area and has
+    its density on coastal land moved to the district's water and the rest of its land density
+    dropped (``snap_to_water``, P8 (ships-near-coast-and-at-sea)). Each class's density is then
+    normalized to sum to one before mixing, so the mix, not the AIS counts, sets how much each
+    class weighs. Also returns the share of each class's EEZ
+    activity that lies inside the grid (the rest is outside the grid box and is not allocated)
+    and what the spike rule removed from each class.
     """
     sources = load_sources()
-    total = np.zeros(WORKING_GRID.shape)
+    total = np.zeros(grid.shape)
     inside: dict[str, float] = {}
+    spikes: dict[str, dict[str, float]] = {}
     for file_id, share in mix.items():
         clipped = _ship_window(source_path(sources, file_id, raw_dir), cache_dir)
-        inside[file_id] = ship_share_inside_grid(clipped, eez)
-        density = _bin_raster(clipped, {"d": lambda v: np.clip(v, 0, None)})["d"]
-        # Only water assigned to a district or to the open sea (districts.py) counts.
-        density = np.where(korean_water, density, 0.0)
+        values, transform, spikes[file_id] = read_ais(
+            clipped, groups=file_id in AIS_SPIKE_GROUP_CLASSES
+        )
+        inside[file_id] = ship_share_inside_grid(values, transform, eez)
+        density = snap_to_water(
+            regrid_by_area(values, transform, grid), districts.raster, districts.land, grid
+        )
         if density.sum() > 0:
             total += share * density / density.sum()
     inside["nox_weighted_mix"] = float(sum(mix[f] * inside[f] for f in mix.index))
-    return total, inside
+    return total, inside, spikes
 
 
 def coastal_gaps(districts: Districts, ring_km: float = 1.0) -> dict[str, float]:
@@ -401,10 +629,10 @@ def build_surrogates(  # noqa: PLR0912
     tables = load_spatial_tables(reference_dir)
     sources = load_sources(reference_dir)
     districts = build_districts(raw_dir)
-    korean_water = (districts.raster > 0) & ~districts.land
     mix = ship_class_mix(load_capss(capss_path))
     eez = gpd.read_file(source_path(sources, "eez_kor", raw_dir)).to_crs(4326)
     ship_inside: dict[str, float] = {}
+    ship_spikes: dict[str, dict[str, float]] = {}
 
     surfaces: dict[str, np.ndarray] = {}
     # Land-cover surrogates (cropland, built-up, ...) share the same six WorldCover tiles, so
@@ -447,9 +675,11 @@ def build_surrogates(  # noqa: PLR0912
         elif row.kind == "osm_lines":
             surfaces[row.surrogate_id] = _osm_lines(raw_dir, row.selector)
         elif row.kind == "ship_density":
-            surfaces[row.surrogate_id], ship_inside = _ships(
-                raw_dir, output_dir / "shipdensity", mix, korean_water, eez
+            surfaces[row.surrogate_id], ship_inside, ship_spikes = _ships(
+                raw_dir, output_dir / "shipdensity", mix, districts, eez
             )
+        elif row.kind == "water":
+            surfaces[row.surrogate_id] = water_surface(districts)
         elif row.kind == "uniform":
             # The end of every gap-filling order: every land pixel and every open-sea pixel weighs the same.
             surfaces[row.surrogate_id] = (
@@ -504,6 +734,10 @@ def build_surrogates(  # noqa: PLR0912
         "districts_without_weight": missing,
         "ship_class_mix": {k: round(float(v), 4) for k, v in mix.items()},
         "ship_density_share_of_eez_inside_grid": {k: round(v, 4) for k, v in ship_inside.items()},
+        "ais_spikes_removed": {
+            k: {"pixels": v["pixels"], "weight_share": round(v["weight_share"], 4)}
+            for k, v in ship_spikes.items()
+        },
         "ship_weight_share_beyond_12nmi": round(
             float(
                 weights.loc[

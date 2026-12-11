@@ -220,7 +220,7 @@ reads it, its columns with units, its source and license, and how it is made.
   to try where it is empty. Every gap-filling order ends at `uniform`.
 - **Read by:** `spatial/rules.py`, built into weights by `spatial/surrogates.py`.
 - **Columns:** `surrogate_id`, `kind` (`raster_sum`, `landcover`, `osm_polygons`, `osm_roads`,
-  `osm_lines`, `osm_points`, `ship_density`, `uniform`), `source_file_ids` (rows of
+  `osm_lines`, `osm_points`, `ship_density`, `water`, `uniform`), `source_file_ids` (rows of
   `gcam_kaist_spatial_sources.csv`), `selector` (which features or classes to use),
   `gap_fill_surrogate_id` and `description`.
 - **Source and license:** the project's own (MIT).
@@ -239,6 +239,10 @@ reads it, its columns with units, its source and license, and how it is made.
   indicator 1212, table 121202: 52,888, 13,071 and 5,910 vehicles a day), rounded, and so are
   their vehicle shares (same table: cars 70%, 78% and 75%, trucks 28%, 21% and 23%, buses 2%,
   1% and 2%). These are published facts, cited. The other road classes are assumptions.
+  The traffic counts both directions, so `spatial/surrogates.py` gives a one-way way (one
+  carriageway of a divided road) half of it. The ramp classes (`motorway_link` and the other
+  `*_link` classes) are not in the table, so they carry no traffic until a source gives
+  theirs. They used to copy their mainline's full traffic (P6 (road-traffic-weights)).
 - **Made:** by hand.
 
 #### `gcam_kaist_point_facilities.csv`
@@ -255,7 +259,12 @@ reads it, its columns with units, its source and license, and how it is made.
 - **Source and license:** WRI Global Power Plant Database v1.3.0 (CC BY 4.0) for 52 power-plant
   rows and OpenStreetMap (ODbL 1.0) for the others. The stack values of 9 coal plants are the
   medians of their stacks in CREA (2021) appendix 2, Table A2 (see `kepco_stack_properties.csv`
-  below).
+  below). An OpenStreetMap power plant's type comes from its name unless a named source (a
+  company page, a government document, a Global Energy Monitor page or news that names the
+  plant) states its fuel. Eight rows were retyped that way on 2026-12-10 (`OSM_RETYPED` in
+  `spatial/facilities.py`), five to `power_coal`, one to `power_oil` and two to
+  `power_biomass`, and each cites its source and URL in `note`. Rows still typed from the name
+  say "Fuel classed from the plant name." in `note`.
 - **Made:** by `spatial/facilities.py`. `make facilities-check` rebuilds it from the sources and
   fails if the result differs.
 

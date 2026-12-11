@@ -65,7 +65,7 @@ GPPD_SECOND_FUEL = {"Ulsan": "power_gas", "Yeongdong": "power_oil"}
 # Name patterns for OpenStreetMap power plants: power plant, power headquarters, combined heat
 # and power, combined-cycle. Excluded are nuclear, hydro, pumped storage, solar, tidal, wind,
 # fuel cells and staff housing, and plants not operating in 2021. Coal and oil plants are
-# recognized by name, and any other plant is taken as gas.
+# recognized by name, and any other plant is taken as gas unless OSM_RETYPED names its fuel.
 OSM_POWER = r"발전소|발전본부|열병합|복합화력|Power Plant"
 OSM_NOT_THERMAL = r"원자력|수력|양수|태양광|조력|풍력|연료전지|사택|아파트|사원"
 OSM_NOT_OPERATING_2021 = r"삼척화력발전소|Anin Power Plant"
@@ -74,6 +74,63 @@ OSM_COAL = (
     r"북평화력|동해화력|여수화력|호남화력|신서천"
 )
 OSM_OIL = r"제주화력|남제주화력|내연|디젤|Diesel|울릉도발전소"
+# P11 (facility-list): OpenStreetMap plants whose fuel a named source states (a company page, a
+# government document, a Global Energy Monitor page or news that names the plant), with the
+# source in the note. The name rule had classed them all as gas.
+OSM_RETYPED = {
+    "osm_way_919268952": (
+        "power_coal",
+        "Fuel: coal, per etnews 2019-05-29 '포천시 주연료 석탄에서 LNG로 바꿔라' "
+        "https://www.etnews.com/20190529000294 (GS포천그린에너지's CHP in 장자일반산업단지, "
+        "신북면, burns coal as its main fuel).",
+    ),
+    "osm_way_474206558": (
+        "power_coal",
+        "Fuel: coal, per Asia Economy 2025-09-24 'GS Banwol Combined Heat and Power Teams Up "
+        "with Doosan Enerbility for Power Plant Modernization' "
+        "https://view.asiae.co.kr/en/article/2025092410010709057 (coal-fired CHP in the Banwol "
+        "National Industrial Complex, running for over 30 years).",
+    ),
+    "osm_way_891430016": (
+        "power_coal",
+        "Fuel: coal, per Asia Economy 2025-07-25 'GS Gumi Combined Heat and Power Kicks Off Coal "
+        "Phase-Out with Hydrogen Turbine in Partnership with Doosan Enerbility' "
+        "https://view.asiae.co.kr/en/article/2025072513585136702 (the existing coal-fired CHP "
+        "in the Gumi industrial complex). OSM tags it oil.",
+    ),
+    "osm_way_1278459098": (
+        "power_coal",
+        "Fuel: coal, per Maeil Shinmun 2025-03-27 '환경의 가치와 기업의 투자' "
+        "https://www.imaeil.com/page/view/2025031615182974069 (김천에너지서비스 in "
+        "김천일반산업단지 burns 95% bituminous coal). OSM names 김천에너지서비스 as the operator.",
+    ),
+    "osm_way_1278459099": (
+        "power_coal",
+        "Fuel: coal, per Gyeongbuk Maeil 2023-09-21 '열병합발전소, LNG 보일러로 바꿔라' "
+        "https://www.kbmaeil.com/article/202309210372592 (bituminous coal main boiler with small "
+        "LNG boilers, 비산동 염색산업단지).",
+    ),
+    "osm_way_814808456": (
+        "power_oil",
+        "Fuel: oil, per Global Energy Monitor 'Daesan Complex power station' "
+        "https://gem.wiki/Daesan_Complex_power_station (unit CC1, heavy fuel oil, operating "
+        "since 1997, at the OSM way's location). Power Technology's profile calls it both "
+        "oil-fired and combined-cycle gas. OSM names CGN as the operator.",
+    ),
+    "osm_way_1278659388": (
+        "power_biomass",
+        "Fuel: biomass, per Energy Economy News 2016-11-21 '친환경 바이오매스열병합발전 "
+        "서대구에너지' https://m.ekn.kr/view.php?key=250777 (domestic biomass, steam and power "
+        "for 26 firms in the Daegu industrial complex). OSM names 서대구에너지 as the operator.",
+    ),
+    "osm_way_1278652799": (
+        "power_biomass",
+        "Fuel: wood and other solid biomass, per Global Energy Monitor 'Hansol Homedeco Biomass "
+        "power station' https://gem.wiki/Hansol_Homedeco_Biomass_power_station (two 4.1 MW "
+        "units, 2015 and 2017). GEM names 한솔제지 as the owner and places the plant about 8 km "
+        "north of the OSM way. OSM names 한솔홈데코 as the operator.",
+    ),
+}
 # An OpenStreetMap power plant this close to a GPPD plant is the same plant, and is skipped.
 DEDUPE_METERS = 1500.0
 
@@ -175,7 +232,10 @@ def power_type_from_name(name: str) -> str:
 
 
 def osm_power_plants(extract: Path, gppd: pd.DataFrame) -> pd.DataFrame:
-    """Named thermal plants in the OpenStreetMap extract that GPPD does not list."""
+    """Named thermal plants in the OpenStreetMap extract that GPPD does not list.
+
+    A plant's fuel comes from ``OSM_RETYPED`` if a named source gives it, else from its name.
+    """
     landuse = pyogrio.read_dataframe(f"/vsizip/{extract}/gis_osm_landuse_a_free_1.shp")
     names = landuse["name"].fillna("")
     power = landuse.loc[
@@ -193,20 +253,21 @@ def osm_power_plants(extract: Path, gppd: pd.DataFrame) -> pd.DataFrame:
     for (_, plant), point in zip(power.iterrows(), points):
         if known.distance(point).min() < DEDUPE_METERS:
             continue
+        facility_id = f"osm_way_{plant['osm_id']}"
         facility_type = power_type_from_name(plant["name"])
+        note = "Fuel classed from the plant name." if facility_type == "power_gas" else ""
+        facility_type, note = OSM_RETYPED.get(facility_id, (facility_type, note))
         lonlat = gpd.GeoSeries([point], crs=5179).to_crs(4326).iloc[0]
         rows.append(
             {
-                "facility_id": f"osm_way_{plant['osm_id']}",
+                "facility_id": facility_id,
                 "facility_type": facility_type,
                 "name": plant["name"],
                 "latitude": round(lonlat.y, 4),
                 "longitude": round(lonlat.x, 4),
                 "capacity_mw": np.nan,
                 "location_source": f"OSM way {plant['osm_id']}",
-                "note": "Fuel classed from the plant name."
-                if facility_type == "power_gas"
-                else "",
+                "note": note,
             }
         )
     return pd.DataFrame(rows)

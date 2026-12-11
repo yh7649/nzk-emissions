@@ -4,7 +4,7 @@ build-backend = "flit_core.buildapi"
 
 [project]
 name = "nzk-emissions"
-version = "1.0.0"
+version = "1.0.1"
 description = "GCAM scenario activity to national air pollutant emissions by source group, spatially allocated for InMAP (primary PM2.5 and its precursors)"
 authors = [
   { name = "Yehyun Hong" },

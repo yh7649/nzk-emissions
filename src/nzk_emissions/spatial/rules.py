@@ -92,6 +92,7 @@ SURROGATE_KINDS = {
     "osm_lines",
     "osm_points",
     "ship_density",
+    "water",
     "uniform",
 }
 # Every gap-filling order must end here, so every district always has somewhere to put mass.

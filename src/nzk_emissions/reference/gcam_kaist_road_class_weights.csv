@@ -1,14 +1,9 @@
 fclass,aadt_veh_per_day,ldv_share,hdv_share,bus_share,note
 motorway,52900,0.70,0.28,0.02,"고속국도 AADT 52,888, with cars 70%, trucks 28%, buses 2% (MOLIT road traffic survey 2025, index.go.kr 1212, table 121202)."
-motorway_link,52900,0.70,0.28,0.02,As motorway.
 trunk,13100,0.78,0.21,0.01,"일반국도 AADT 13,071, with cars 78%, trucks 21%, buses 1% (same survey and table)."
-trunk_link,13100,0.78,0.21,0.01,As trunk.
 primary,10000,0.78,0.18,0.04,Assumption: between 일반국도 and 지방도; OSM primary also tags urban arterials with most bus routes.
-primary_link,10000,0.78,0.18,0.04,As primary.
 secondary,5900,0.75,0.23,0.02,"지방도 AADT 5,910, with cars 75%, trucks 23%, buses 2% (same survey and table)."
-secondary_link,5900,0.75,0.23,0.02,As secondary.
 tertiary,3000,0.82,0.14,0.04,Assumption: 시군도 and collector streets.
-tertiary_link,3000,0.82,0.14,0.04,As tertiary.
 unclassified,500,0.90,0.08,0.02,Assumption: minor rural roads.
 residential,500,0.93,0.05,0.02,Assumption: local streets.
 living_street,200,0.95,0.03,0.02,Assumption.

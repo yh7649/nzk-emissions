@@ -13,5 +13,6 @@ roads_bus,osm_roads,osm_korea,bus,roads_ldv,OpenStreetMap road length times bus 
 roads_all,osm_roads,osm_korea,all,population,OpenStreetMap road length times all-vehicle traffic per road class.
 rail,osm_lines,osm_korea,railways:rail|narrow_gauge,uniform,OpenStreetMap heavy-rail line length; electrified lines are not separable in the extract.
 fuel_stations,osm_points,osm_korea,traffic:fuel,roads_ldv,OpenStreetMap fuel stations (points and polygon centroids).
-ships,ship_density,ship_fishing|ship_passenger|ship_commercial,,uniform,AIS ship density per vessel class mixed by the CAPSS 2021 NOx share of fishing; passenger and cargo vessels.
+ships,ship_density,ship_fishing|ship_passenger|ship_commercial,,water,AIS ship density per vessel class mixed by the CAPSS 2021 NOx share of fishing; passenger and cargo vessels.
+water,water,,,uniform,"Uniform over a district's own water pixels, within 12 nmi of its land, or the open sea for 바다. Ships fall back to it before land."
 uniform,uniform,,,,Uniform over a district's land pixels; over open-sea pixels for 바다. End of every gap-filling order.
