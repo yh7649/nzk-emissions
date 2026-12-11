@@ -1,0 +1,97 @@
+rule_id,capss_level1,capss_level2,capss_level3,capss_fuel,group_id,assignment,note
+refinery_combustion,에너지산업 연소,석유정제시설,.*,.*,ene_refining,direct,Refinery boilers and process furnaces including CAPSS direct-method rows.
+power_coal,에너지산업 연소,(공공발전시설|민간발전시설|지역난방시설),.*,(유연탄|무연탄),pwr_coal,direct,"District heat is included (C3): CHP heat has no fuel of its own in GCAM-KAIST, since its fuel sits in elec_gas (steam/CT), and CAPSS does not separate CHP from heat-only boilers."
+power_gas,에너지산업 연소,(공공발전시설|민간발전시설|지역난방시설),.*,(LNG|CNG),pwr_gas,direct,
+power_oil,에너지산업 연소,(공공발전시설|민간발전시설|지역난방시설),.*,(B-A유|B-B유|B-C유|LPG|경유|등유|휘발유|중유 등),pwr_oil,direct,
+power_solid,에너지산업 연소,(공공발전시설|민간발전시설|지역난방시설),.*,고형연료,pwr_biomass,direct,
+power_steel_gas,에너지산업 연소,(공공발전시설|민간발전시설|지역난방시설),.*,부생연료\(제철\),ind_steel_bf_bof,direct,"Steel by-product gases (blast-furnace, coke-oven, converter gas), first reported in CAPSS 2022; they exist only while integrated mills run."
+power_biogas,에너지산업 연소,(공공발전시설|민간발전시설|지역난방시설),.*,바이오\(기체\),pwr_biomass,direct,"Biogas, first reported in CAPSS 2022."
+power_other,에너지산업 연소,(공공발전시설|민간발전시설|지역난방시설),.*,기타,pwr_coal|pwr_gas|pwr_oil|pwr_biomass,prorata,CAPSS direct-method rows (no fuel).
+mfg_cement,제조업 연소,공정로,시멘트 생산,.*,ind_cement_kiln,direct,The whole kiln stack; every fuel (C21).
+mfg_steel_bf,제조업 연소,공정로,(소결로\(제철산업\)|고로\(제철산업\)),.*,ind_steel_bf_bof,direct,
+mfg_steel_finish,제조업 연소,공정로,(강철 재가열로|회주철 주물로),.*,ind_steel_finishing,direct,
+mfg_asphalt,제조업 연소,공정로,아스팔트 콘크리트 생산,.*,ind_asphalt,direct,
+mfg_refining,제조업 연소,기타,"코크스, 석유정제품 및 핵연료 제조업",.*,ene_refining,direct,
+mfg_coal,제조업 연소,.*,.*,(유연탄|무연탄),ind_comb_coal,direct,
+mfg_gas,제조업 연소,.*,.*,(LNG|CNG),ind_comb_gas,direct,
+mfg_oil,제조업 연소,.*,.*,(B-A유|B-B유|B-C유|LPG|경유|등유|휘발유|중유 등),ind_comb_oil,direct,
+mfg_solid,제조업 연소,.*,.*,고형연료,ind_comb_biomass,direct,
+mfg_steel_gas,제조업 연소,.*,.*,부생연료\(제철\),ind_steel_bf_bof,direct,"Steel by-product gases burned in mill furnaces, boilers and engines, first reported in CAPSS 2022."
+mfg_biogas,제조업 연소,.*,.*,바이오\(기체\),ind_comb_biomass,direct,"Biogas, first reported in CAPSS 2022."
+mfg_other,제조업 연소,.*,.*,기타,ind_comb_coal|ind_comb_gas|ind_comb_oil|ind_comb_biomass,prorata,CAPSS direct-method rows (no fuel).
+agfac_coal,비산업 연소,농업\.축산\.수산업시설,.*,(유연탄|무연탄),ind_comb_coal,direct,Greenhouse and farm boilers sit with GCAM stationary agricultural energy.
+agfac_gas,비산업 연소,농업\.축산\.수산업시설,.*,(LNG|CNG),ind_comb_gas,direct,
+agfac_oil,비산업 연소,농업\.축산\.수산업시설,.*,(B-A유|B-B유|B-C유|LPG|경유|등유|휘발유|중유 등),ind_comb_oil,direct,
+agfac_solid,비산업 연소,농업\.축산\.수산업시설,.*,고형연료,ind_comb_biomass,direct,
+agfac_other,비산업 연소,농업\.축산\.수산업시설,.*,기타,ind_comb_coal|ind_comb_gas|ind_comb_oil|ind_comb_biomass,prorata,
+resid_coal,비산업 연소,주거용시설,.*,(유연탄|무연탄),bld_resid_coal,direct,
+resid_gas,비산업 연소,주거용시설,.*,(LNG|CNG),bld_resid_gas,direct,
+resid_oil,비산업 연소,주거용시설,.*,(B-A유|B-B유|B-C유|LPG|경유|등유|휘발유|중유 등),bld_resid_liquids,direct,
+resid_solid,비산업 연소,주거용시설,.*,고형연료,bld_resid_biomass,direct,
+resid_other,비산업 연소,주거용시설,.*,기타,bld_resid_coal|bld_resid_gas|bld_resid_liquids|bld_resid_biomass,prorata,
+comm_gas,비산업 연소,상업 및 공공기관시설,.*,(LNG|CNG),bld_comm_gas,direct,Includes gas heat pumps.
+comm_oil,비산업 연소,상업 및 공공기관시설,.*,(B-A유|B-B유|B-C유|LPG|경유|등유|휘발유|중유 등),bld_comm_liquids,direct,
+comm_solid,비산업 연소,상업 및 공공기관시설,.*,고형연료,bld_comm_biomass,direct,
+comm_biogas,비산업 연소,상업 및 공공기관시설,.*,바이오\(기체\),bld_comm_biomass,direct,"Biogas, first reported in CAPSS 2022."
+comm_other,비산업 연소,상업 및 공공기관시설,.*,기타,bld_comm_gas|bld_comm_liquids|bld_comm_biomass,prorata,
+road_car,도로이동오염원,(승용차|택시),.*,.*,trn_car_liquids,direct,Gasoline; diesel; LPG and hybrid cars and taxis.
+road_lct,도로이동오염원,RV,.*,.*,trn_lct_liquids,direct,SUVs.
+road_cng,도로이동오염원,(버스|화물차),.*,CNG,trn_road_ng,direct,
+road_bus,도로이동오염원,(버스|승합차),.*,.*,trn_bus_liquids,direct,Buses plus 11-plus-seat vans and minibuses.
+road_truck,도로이동오염원,(화물차|특수차),.*,.*,trn_truck_liquids,direct,
+road_2w,도로이동오염원,이륜차,.*,.*,trn_2w_liquids,direct,
+nonroad_construction,비도로이동오염원,건설장비,.*,.*,trn_nonroad_construction,direct,
+nonroad_agriculture,비도로이동오염원,농업기계,.*,.*,trn_nonroad_agriculture,direct,
+nonroad_ship_fishing_leisure,비도로이동오염원,선박,(어선|레저),.*,trn_shipping_fishing_leisure,direct,Fishing vessels and leisure boats (C23). Editions before 2014 have one ship class (해상 선박운송) and no such rows.
+nonroad_ship,비도로이동오염원,선박,.*,.*,trn_shipping,direct,Cargo (화물); passenger (여객) and any other vessels.
+nonroad_rail,비도로이동오염원,철도,.*,.*,trn_rail_diesel,direct,
+nonroad_air_domestic,비도로이동오염원,항공,국내항공,.*,trn_aviation_domestic,direct,
+nonroad_air_intl,비도로이동오염원,항공,국제항공,.*,trn_aviation_intl,direct,
+fuel_retail,에너지수송 및 저장,휘발유 공급,주유소\(주유시 포함\),.*,ene_fuel_retail,direct,
+fuel_terminals,에너지수송 및 저장,.*,.*,.*,ene_refining,direct,Refinery shipping terminals and depots.
+proc_refining,생산공정,석유제품산업,.*,.*,ene_refining,direct,Processing; sulfur recovery; storage and handling.
+proc_steel_eaf,생산공정,제철제강업,전기로,.*,ind_steel_eaf,direct,
+proc_steel_bf,생산공정,제철제강업,.*,.*,ind_steel_bf_bof,direct,
+proc_cement,생산공정,기타 제조업,시멘트\(탄소제거공정\),.*,ind_cement_process,direct,Calcination; TSP only in CAPSS.
+proc_other_mfg,생산공정,(기타 제조업|비철금속업),.*,.*,ind_other_process,direct,Lime and glass decarbonation; nonferrous metals.
+proc_pulp,생산공정,"목재,펄프 제조업",.*,.*,ind_pulp_paper,direct,
+proc_chem,생산공정,(무기화학제품 제조업|유기화학제품 제조업),.*,.*,ind_chem_process,direct,
+proc_food,생산공정,식음료 가공,.*,.*,ind_food_beverage,direct,
+proc_nh3_slip,생산공정,암모니아 소비,.*,.*,ind_nh3_slip,direct,SCR and SNCR.
+solvent_domestic_paint,유기용제 사용,도장시설,(건축 및 건물|기타 비산업용 도장공정|자동차 수리),.*,slv_domestic,direct,
+solvent_industrial_paint,유기용제 사용,도장시설,.*,.*,slv_industrial,direct,
+solvent_cleaning,유기용제 사용,세정시설,.*,.*,slv_industrial,direct,
+solvent_dry_cleaning,유기용제 사용,세탁시설,.*,.*,slv_domestic,direct,
+solvent_household,유기용제 사용,기타 유기용제사용,가정 및 상업용 유기용제사용,.*,slv_domestic,direct,
+solvent_printing,유기용제 사용,기타 유기용제사용,인쇄업,.*,slv_industrial,direct,
+solvent_asphalt,유기용제 사용,기타 유기용제사용,아스팔트 도로 포장,.*,ind_asphalt,direct,
+waste_incineration,폐기물처리,폐기물소각,.*,.*,wst_incineration,direct,
+waste_other,폐기물처리,기타 폐기물 처리,.*,.*,wst_landfill_wastewater,direct,
+agr_fertilizer,농업,비료사용농경지,.*,.*,agr_fertilizer,direct,
+agr_beef,농업,분뇨관리,일반 소,.*,agr_beef,direct,
+agr_dairy,농업,분뇨관리,젖소,.*,agr_dairy,direct,
+agr_swine,농업,분뇨관리,돼지,.*,agr_swine,direct,
+agr_poultry,농업,분뇨관리,(닭|기타 가금류),.*,agr_poultry,direct,
+agr_other_livestock,농업,분뇨관리,.*,.*,agr_other_livestock,direct,Sheep and goats; horses; fur animals and other.
+dust_construction,비산먼지,(건설공사|폐기물처리|하역 및 야적),.*,.*,oth_construction_dust,direct,
+dust_bare_land,비산먼지,나대지,.*,.*,oth_population_scaled,direct,School grounds.
+dust_agriculture,비산먼지,농업활동,.*,.*,agr_field_dust,direct,
+dust_road_ldv,비산먼지,(도로재비산먼지|비포장도로 비산먼지),(승용차|RV|택시),.*,trn_nonexhaust_ldv,direct,
+dust_road_bus,비산먼지,(도로재비산먼지|비포장도로 비산먼지),(버스|승합차),.*,trn_nonexhaust_bus,direct,
+dust_road_truck,비산먼지,(도로재비산먼지|비포장도로 비산먼지),(화물차|특수차),.*,trn_nonexhaust_truck,direct,
+dust_beef,비산먼지,축산활동,한육우,.*,agr_beef,direct,
+dust_dairy,비산먼지,축산활동,젖소,.*,agr_dairy,direct,
+dust_swine,비산먼지,축산활동,돼지,.*,agr_swine,direct,
+dust_poultry,비산먼지,축산활동,닭,.*,agr_poultry,direct,
+bio_population,생물성 연소,(고기 및 생선구이|노천 소각|숯가마),.*,.*,oth_population_scaled,direct,
+bio_burn_fruit,생물성 연소,농업잔재물 소각,과수,.*,agr_burn_fruit,direct,
+bio_burn_vegetable,생물성 연소,농업잔재물 소각,채소,.*,agr_burn_vegetable,direct,
+bio_burn_pulses,생물성 연소,농업잔재물 소각,두류,.*,agr_burn_pulses,direct,
+bio_burn_cereals,생물성 연소,농업잔재물 소각,(맥류|잡곡),.*,agr_burn_cereals,direct,
+bio_burn_specialty,생물성 연소,농업잔재물 소각,특용작물,.*,agr_burn_specialty,direct,
+bio_wood_stoves,생물성 연소,목재난로및보일러,.*,.*,bld_resid_biomass,direct,
+bio_furnace_waste,생물성 연소,아궁이,생활폐기물,.*,oth_population_scaled,direct,
+bio_furnace,생물성 연소,아궁이,.*,.*,bld_resid_biomass,direct,Firewood and crop residue.
+area_human,기타 면오염원,동물,.*,.*,oth_population_scaled,direct,Human NH3.
+area_forest_fire,기타 면오염원,산불 및 화재,산불,.*,lnd_forest_fire,direct,
+area_structure_fire,기타 면오염원,산불 및 화재,.*,.*,oth_population_scaled,direct,

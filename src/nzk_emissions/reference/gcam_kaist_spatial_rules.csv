@@ -1,0 +1,81 @@
+group_id,allocation_geometry,district_basis,district_pattern_group_id,surrogate_id,facility_type,unlisted_allocation,note
+pwr_coal,point,capss,,industrial,power_coal,surrogate_located,CAPSS district shares allocated to the district's coal plants by capacity.
+pwr_gas,point,capss,,industrial,power_gas,surrogate_located,
+pwr_oil,point,capss,,industrial,power_oil,surrogate_located,
+pwr_biomass,point,capss,,industrial,power_biomass,surrogate_located,SRF and wood-fired units; CAPSS 고형연료 rows in power.
+ind_nh3_slip,grid,capss,,industrial,,,SCR and SNCR slip; CAPSS puts it at the plants that run them.
+ene_refining,point,capss,,industrial,refinery,grid,"Fuel storage, terminal and depot rows evaporate at ground level, on industrial land, in every district (allocation.py: released_at_ground)."
+ene_fuel_retail,grid,capss,,fuel_stations,,,
+ene_biofuels,point,borrowed_group,ene_refining,industrial,refinery,grid,No Korean biofuel inventory; the refinery districts host the blending.
+ene_synfuels,point,borrowed_group,ene_refining,industrial,refinery,grid,
+ene_h2_smr,point,borrowed_group,ene_refining,industrial,refinery,grid,Steam reforming sits at refineries and petrochemical complexes.
+ene_gasification,grid,borrowed_group,ind_comb_biomass,industrial,,,
+ene_fossil_extraction,grid,national,,industrial,,,No CAPSS category; Korean extraction is negligible.
+ind_comb_coal,grid,capss,,industrial,,,
+ind_comb_gas,grid,capss,,industrial,,,
+ind_comb_oil,grid,capss,,industrial,,,
+ind_comb_biomass,grid,capss,,industrial,,,
+ind_comb_h2,grid,borrowed_group,ind_comb_gas,industrial,,,
+ind_cement_kiln,point,capss,,industrial,cement,grid,
+ind_cement_process,point,capss,,industrial,cement,grid,
+ind_steel_bf_bof,point,capss,,industrial,steel_integrated,grid,
+ind_steel_eaf,grid,capss,,industrial,,,
+ind_steel_dri,point,borrowed_group,ind_steel_bf_bof,industrial,steel_integrated,grid,Hydrogen DRI is planned at the integrated sites; the factor proxy is EAF but the location is BF-BOF.
+ind_steel_finishing,grid,capss,,industrial,,,
+ind_chem_process,grid,capss,,industrial,,,
+ind_other_process,grid,capss,,industrial,,,
+ind_pulp_paper,grid,capss,,industrial,,,
+ind_food_beverage,grid,capss,,industrial,,,
+ind_asphalt,grid,capss,,roads_all,,,Asphalt plants plus paving VOC; paving dominates VOC so the road network carries it.
+slv_industrial,grid,capss,,industrial,,,
+slv_domestic,grid,capss,,population,,,
+trn_car_liquids,grid,capss,,roads_ldv,,,
+trn_lct_liquids,grid,capss,,roads_ldv,,,
+trn_ldv_hybrid,grid,borrowed_group,trn_car_liquids,roads_ldv,,,
+trn_road_ng,grid,capss,,roads_bus,,,CNG is mostly city buses.
+trn_bus_liquids,grid,capss,,roads_bus,,,
+trn_bus_hybrid,grid,borrowed_group,trn_bus_liquids,roads_bus,,,
+trn_truck_liquids,grid,capss,,roads_hdv,,,
+trn_truck_hybrid,grid,borrowed_group,trn_truck_liquids,roads_hdv,,,
+trn_2w_liquids,grid,capss,,roads_ldv,,,
+trn_nonexhaust_ldv,grid,capss,,roads_ldv,,,
+trn_nonexhaust_bus,grid,capss,,roads_bus,,,
+trn_nonexhaust_truck,grid,capss,,roads_hdv,,,
+trn_rail_diesel,grid,capss,,rail,,,
+trn_aviation_domestic,grid,capss,,airports,,,CAPSS counts landing and take-off cycles only.
+trn_aviation_intl,grid,capss,,airports,,,
+trn_aviation_h2,grid,borrowed_group,trn_aviation_domestic,airports,,,
+trn_shipping,grid,capss,,ships,,,Includes the 바다 pseudo-district.
+trn_shipping_fishing_leisure,grid,capss,,ships,,,Fishing and leisure boats' own CAPSS district shares (C23); same AIS ship surrogate as trn_shipping.
+trn_nonroad_construction,grid,capss,,builtup,,,
+trn_nonroad_agriculture,grid,capss,,cropland,,,
+bld_resid_gas,grid,capss,,population,,,
+bld_resid_liquids,grid,capss,,population,,,
+bld_resid_coal,grid,capss,,population,,,
+bld_resid_biomass,grid,capss,,population,,,
+bld_comm_gas,grid,capss,,population,,,
+bld_comm_liquids,grid,capss,,population,,,
+bld_comm_biomass,grid,capss,,population,,,
+agr_fertilizer,grid,capss,,cropland,,,
+agr_beef,grid,capss,,agland,,,No open farm registry with coordinates; see the build doc.
+agr_dairy,grid,capss,,agland,,,
+agr_swine,grid,capss,,agland,,,
+agr_poultry,grid,capss,,agland,,,
+agr_other_livestock,grid,capss,,agland,,,
+agr_burn_fruit,grid,capss,,cropland,,,
+agr_burn_vegetable,grid,capss,,cropland,,,
+agr_burn_pulses,grid,capss,,cropland,,,
+agr_burn_cereals,grid,capss,,cropland,,,
+agr_burn_specialty,grid,capss,,cropland,,,
+agr_burn_rice,grid,borrowed_group,agr_burn_cereals,cropland,,,No factor today; the rule is ready if one is found.
+agr_field_dust,grid,capss,,cropland,,,
+lnd_forest_fire,grid,capss,,forest,,,
+lnd_grass_fire,grid,national,,grassland,,,
+lnd_deforestation_fire,grid,national,,forest,,,
+wst_incineration,grid,capss,,industrial,,,
+wst_landfill_wastewater,grid,capss,,builtup,,,
+oth_construction_dust,grid,capss,,builtup,,,
+oth_population_scaled,grid,capss,,population,,,
+none_on_site,none,none,,,,,
+market_transfer,none,none,,,,,
+excluded_fgas,none,none,,,,,

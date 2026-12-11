@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "If you use nzk-emissions, please cite it as below."
+type: software
+title: "nzk-emissions: South Korea's emissions data package for APHIAM"
+abstract: >-
+  Turns GCAM-KAIST scenario activity into Korean air pollutant emissions, using emission
+  factors calibrated to the national inventory CAPSS 2021, spatially allocated for the InMAP
+  air quality model.
+authors:
+  - family-names: Hong
+    given-names: Yehyun
+license: MIT
+repository-code: "https://github.com/yh7649/nzk-emissions"
+version: 1.0.0

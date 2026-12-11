@@ -1,0 +1,3 @@
+splice_id,first_year,last_year,group_id,into_group_id,reason
+rv_inside_cars,1999,2006,trn_lct_liquids,trn_car_liquids,"CAPSS has no RV categories (도로이동오염원 > RV) before the 2007 edition; RVs are counted as passenger cars (승용차), so cars and RVs share one factor in those years."
+ships_one_class,1999,2013,trn_shipping_fishing_leisure,trn_shipping,"CAPSS has one ship class (비도로이동오염원 > 선박 > 해상 선박운송) before the 2014 edition, with no fishing (어선) or leisure (레저) rows; all ships share one factor in those years (C23)."

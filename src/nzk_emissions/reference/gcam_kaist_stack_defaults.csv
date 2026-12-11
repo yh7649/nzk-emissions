@@ -1,0 +1,8 @@
+facility_type,stack_height_m,stack_diameter_m,exit_gas_temperature_k,exit_gas_velocity_m_s,source
+power_coal,150,6.5,363,19.1,"Median of 45 matched KEPCO coal stacks (CREA 2021 South Korea appendix 2, table in nzk-emissions-kepco)."
+power_gas,60,6.0,373,18.0,Assumption: heat-recovery steam generator stack of a combined-cycle unit.
+power_oil,120,5.0,423,15.0,Assumption: oil-fired steam unit.
+power_biomass,100,4.0,413,15.0,Assumption: SRF or wood-fired steam unit.
+cement,100,4.0,423,15.0,Assumption: main stack of a preheater kiln after the bag filter.
+steel_integrated,120,6.0,423,15.0,Assumption: sinter and blast-furnace stove stacks dominate the mass.
+refinery,80,3.0,473,10.0,Assumption: process heater and FCC stacks.

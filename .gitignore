@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+/build/
+dist/
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# Generated artifacts. The packaged reference tables under
+# src/nzk_emissions/reference/ are the tracked inputs and stay in Git.
+/data/
+/results/
+/model_inputs/
+# GCAM scenarios dropped in for `nzk-emissions build --scenarios` (KAIST's model output).
+/scenarios/
+
+# Credentials
+.env
+
+# Local tooling: git worktrees, agent settings
+.worktrees/
+.claude/
+
+# OS
+.DS_Store

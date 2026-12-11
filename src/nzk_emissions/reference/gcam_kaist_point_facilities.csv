@@ -1,0 +1,108 @@
+facility_id,facility_type,name,province,district,latitude,longitude,capacity_mw,location_source,stack_height_m,stack_diameter_m,exit_gas_temperature_k,exit_gas_velocity_m_s,stack_source,note
+cement_halla_okgye,cement,Halla Cement Okgye,강원도,강릉시,37.6178,129.0568,,"OSM node 9295645664 bus stop '한라시멘트', 옥계면",,,,,,No plant polygon in OSM; the stop named after the plant fixes it to about 1 km.
+cement_ssangyong_donghae,cement,Ssangyong C&E Donghae,강원도,동해시,37.4811,129.0493,,OSM way 545987823 (unnamed industrial beside quarry 545987825),,,,,,Identity inferred from location: the only industrial site with an adjoining limestone quarry in 동해시.
+cement_sampyo_samcheok,cement,Sampyo Cement Samcheok,강원도,삼척시,37.4247,129.1743,,OSM way 469522659 '삼표시멘트 삼척공장',,,,,,
+cement_ssangyong_yeongwol,cement,Ssangyong C&E Yeongwol,강원도,영월군,37.2297,128.324,,OSM way 545143138 (unnamed industrial among quarries),,,,,,"Identity inferred from location; also receives Hanil Hyundai Yeongwol's mass, about 6 km away."
+cement_hanil_danyang,cement,Hanil Cement Danyang,충청북도,단양군,37.0257,128.3178,,OSM node 4684741079 '한일시멘트 단양공장' via Nominatim,,,,,,
+cement_sungshin_danyang,cement,Sungshin Cement Danyang,충청북도,단양군,37.013,128.3333,,OSM way 473398722 '성신양회 단양제1공장',,,,,,
+cement_asia_jecheon,cement,Asia Cement Jecheon,충청북도,제천시,37.2058,128.3024,,OSM way '아세아시멘트 제천공장',,,,,,
+gppd_WRI1000188,power_biomass,Yeongdong,강원도,강릉시,37.7386,128.9812,325,GPPD v1.3 WRI1000188,,,,,,
+gppd_WRI1029841,power_biomass,KDHC Daegu,대구광역시,달서구,35.8311,128.4896,3,GPPD v1.3 WRI1029841,,,,,,
+gppd_WRI1029842,power_biomass,Bugok Biomass,충청남도,당진시,36.959,126.7825,105,GPPD v1.3 WRI1029842,,,,,,
+gppd_WRI1075819,power_coal,Bukpyung power station,강원도,동해시,37.4805,129.1433,1190,GPPD v1.3 WRI1075819,,,,,,
+gppd_WRI1075820,power_coal,Donghae power station,강원도,동해시,37.4863,129.1473,400,GPPD v1.3 WRI1075820,150,4,427.1,16.15,CREA 2021 appendix 2 median of Donghae stacks (table in nzk-emissions-kepco),
+gppd_WRI1075821,power_coal,Samcheok Green power station,강원도,삼척시,37.186,129.3418,2044,GPPD v1.3 WRI1075821,90,8.8,363.1,15.05,CREA 2021 appendix 2 median of Samcheok stacks (table in nzk-emissions-kepco),
+gppd_WRI1000186,power_coal,Samcheonpo,경상남도,고성군,34.9103,128.1085,3240,GPPD v1.3 WRI1000186,200,5.3,387.1,37.53,CREA 2021 appendix 2 median of Samcheonpo stacks (table in nzk-emissions-kepco),
+gppd_WRI1000202,power_coal,Hadong,경상남도,하동군,34.9512,127.8213,4000,GPPD v1.3 WRI1000202,150,9.3,356.1,6.72,CREA 2021 appendix 2 median of Hadong stacks (table in nzk-emissions-kepco),
+gppd_WRI1000187,power_coal,Yeongheung,인천광역시,옹진군,37.2369,126.4361,5080,GPPD v1.3 WRI1000187,200,6.6,363.1,18.06,CREA 2021 appendix 2 median of Yeongheung stacks (table in nzk-emissions-kepco),
+gppd_WRI1000189,power_coal,Yeosu,전라남도,여수시,34.8393,127.6908,678,GPPD v1.3 WRI1000189,150,4.8,364.1,24.37,CREA 2021 appendix 2 median of Yeosu stacks (table in nzk-emissions-kepco),
+gppd_WRI1000210,power_coal,Honam,전라남도,여수시,34.8545,127.7351,500,GPPD v1.3 WRI1000210,150,7,363.1,6.57,CREA 2021 appendix 2 median of Honam stacks (table in nzk-emissions-kepco),
+gppd_WRI1029844,power_coal,Saemangeum Ocise,전라북도,군산시,35.9399,126.5668,305,GPPD v1.3 WRI1029844,,,,,,
+gppd_WRI1075822,power_coal,Seagull power station,전라북도,군산시,35.9779,126.6383,421,GPPD v1.3 WRI1075822,,,,,,
+gppd_WRI1000208,power_coal,Dangjin,충청남도,당진시,37.0543,126.5133,4000,GPPD v1.3 WRI1000208,151,6.5,363.1,22.17,CREA 2021 appendix 2 median of Dangjin stacks (table in nzk-emissions-kepco),
+gppd_WRI1000191,power_coal,Boryeong (poryang),충청남도,보령시,36.402,126.49,4000,GPPD v1.3 WRI1000191,,,,,,
+gppd_WRI1075823,power_coal,Shin Boryeong power station,충청남도,보령시,36.3846,126.4862,2000,GPPD v1.3 WRI1075823,,,,,,
+osm_way_1162630405,power_coal,신서천발전본부,충청남도,서천군,36.1448,126.4959,,OSM way 1162630405,,,,,,
+gppd_WRI1000196,power_coal,Taean,충청남도,태안군,36.904,126.233,4000,GPPD v1.3 WRI1000196,150,7.3,354.2,23.35,CREA 2021 appendix 2 median of Taean stacks (table in nzk-emissions-kepco),
+gppd_WRI1022449,power_gas,Yeongwol,강원도,영월군,37.163,128.4924,848,GPPD v1.3 WRI1022449,,,,,,
+osm_way_687897188,power_gas,원주그린열병합발전소,강원도,원주시,37.3729,127.8902,,OSM way 687897188,,,,,,Fuel classed from the plant name.
+osm_way_1193657062,power_gas,Chuncheon CHP Power Plant,강원도,춘천시,37.7658,127.774,,OSM way 1193657062,,,,,,Fuel classed from the plant name.
+osm_way_545834122,power_gas,삼송열병합발전소,경기도,고양시덕양구,37.6478,126.9052,,OSM way 545834122,,,,,,Fuel classed from the plant name.
+gppd_WRI1000212,power_gas,Ilsan,경기도,고양시일산동구,37.6475,126.7973,900,GPPD v1.3 WRI1000212,,,,,,
+osm_way_1323127962,power_gas,삼천리열병합발전소,경기도,광명시,37.4231,126.8908,,OSM way 1323127962,,,,,,Fuel classed from the plant name.
+osm_way_1230855544,power_gas,김포열병합발전소,경기도,김포시,37.6008,126.5848,,OSM way 1230855544,,,,,,Fuel classed from the plant name.
+osm_way_581730229,power_gas,별내열병합발전소,경기도,남양주시,37.6724,127.1135,,OSM way 581730229,,,,,,Fuel classed from the plant name.
+gppd_WRI1029890,power_gas,Dongducheon,경기도,동두천시,37.903,127.09,1900,GPPD v1.3 WRI1029890,,,,,,
+gppd_WRI1029884,power_gas,Bucheon Power,경기도,부천시,37.5225,126.764,473,GPPD v1.3 WRI1029884,,,,,,
+gppd_WRI1000190,power_gas,Bundang,경기도,성남시분당구,37.3642,127.1482,922,GPPD v1.3 WRI1000190,,,,,,
+osm_way_1278459097,power_gas,시화 열병합,경기도,시흥시,37.3309,126.707,,OSM way 1278459097,,,,,,Fuel classed from the plant name.
+gppd_WRI1029881,power_gas,Ansan Project,경기도,안산시단원구,37.2952,126.7788,834,GPPD v1.3 WRI1029881,,,,,,
+osm_way_474206558,power_gas,GS이앤알 반월열병합발전소,경기도,안산시단원구,37.2984,126.8008,,OSM way 474206558,,,,,,Fuel classed from the plant name.
+gppd_WRI1029882,power_gas,Anyang CHP,경기도,안양시동안구,37.3936,126.9671,493,GPPD v1.3 WRI1029882,,,,,,
+osm_way_607830746,power_gas,양주열병합대륜발전소,경기도,양주시,37.8348,127.1004,,OSM way 607830746,,,,,,Fuel classed from the plant name.
+osm_way_610824420,power_gas,파주천연가스발전소,경기도,파주시,37.8296,126.786,,OSM way 610824420,,,,,,Fuel classed from the plant name.
+osm_way_971805538,power_gas,파주열병합발전소,경기도,파주시,37.7371,126.7195,,OSM way 971805538,,,,,,Fuel classed from the plant name.
+gppd_WRI1000198,power_gas,Pyeongtaek,경기도,평택시,37.0075,126.7953,1348,GPPD v1.3 WRI1000198,,,,,,
+gppd_WRI1029897,power_gas,Oseong,경기도,평택시,37.0254,127.0027,830,GPPD v1.3 WRI1029897,,,,,,
+gppd_WRI1029900,power_gas,Pocheon,경기도,포천시,37.9465,127.1689,1560,GPPD v1.3 WRI1029900,,,,,,
+osm_way_814808449,power_gas,포천복합화력발전소,경기도,포천시,37.9896,127.1663,,OSM way 814808449,,,,,,Fuel classed from the plant name.
+osm_way_919268952,power_gas,GS Pocheon Power Plant,경기도,포천시,37.9587,127.2323,,OSM way 919268952,,,,,,Fuel classed from the plant name.
+osm_way_814808454,power_gas,하남열병합발전소,경기도,하남시,37.5522,127.1862,,OSM way 814808454,,,,,,Fuel classed from the plant name.
+osm_way_681593452,power_gas,동탄열병합발전소,경기도,화성시,37.1758,127.093,,OSM way 681593452,,,,,,Fuel classed from the plant name.
+osm_way_1278459096,power_gas,무림 열병합,경상남도,진주시,35.179,128.1274,,OSM way 1278459096,,,,,,Fuel classed from the plant name.
+osm_way_891430016,power_gas,구미열병합발전소,경상북도,구미시,36.0973,128.3739,,OSM way 891430016,,,,,,Fuel classed from the plant name.
+osm_way_1278459098,power_gas,김천 열병합,경상북도,김천시,36.1556,128.1269,,OSM way 1278459098,,,,,,Fuel classed from the plant name.
+gppd_WRI1029901,power_gas,Pohang Works,경상북도,포항시남구,36.0321,129.417,345,GPPD v1.3 WRI1029901,,,,,,
+gppd_WRI1029908,power_gas,FINEX,경상북도,포항시남구,36.0352,129.4011,146,GPPD v1.3 WRI1029908,,,,,,
+gppd_WRI1029904,power_gas,Suwan Energy,광주광역시,광산구,35.1968,126.8305,118,GPPD v1.3 WRI1029904,,,,,,
+gppd_WRI1029887,power_gas,Daegu Innovation City,대구광역시,동구,35.8819,128.7051,415,GPPD v1.3 WRI1029887,,,,,,
+osm_way_1278459099,power_gas,대구염색 열병합,대구광역시,서구,35.8818,128.5476,,OSM way 1278459099,,,,,,Fuel classed from the plant name.
+osm_way_1278659388,power_gas,서대구 열병합,대구광역시,서구,35.8641,128.536,,OSM way 1278659388,,,,,,Fuel classed from the plant name.
+osm_way_1278459092,power_gas,대전서남부 열병합,대전광역시,유성구,36.3336,127.3474,,OSM way 1278459092,,,,,,Fuel classed from the plant name.
+osm_way_472121386,power_gas,학하발전소,대전광역시,유성구,36.3452,127.3084,,OSM way 472121386,,,,,,Fuel classed from the plant name.
+gppd_WRI1000201,power_gas,Busan (pusan),부산광역시,사하구,35.0851,129.0003,1800,GPPD v1.3 WRI1000201,,,,,,
+osm_way_474276584,power_gas,노원열병합발전소,서울특별시,노원구,37.6408,127.058,,OSM way 474276584,,,,,,Fuel classed from the plant name.
+osm_way_306198188,power_gas,서울화력발전소,서울특별시,마포구,37.5441,126.918,,OSM way 306198188,,,,,,Fuel classed from the plant name.
+osm_way_1278459093,power_gas,신정 열병합,서울특별시,양천구,37.5153,126.8283,,OSM way 1278459093,,,,,,Fuel classed from the plant name.
+gppd_WRI1029902,power_gas,Sejong City,세종특별자치시,세종시,36.4683,127.2479,550,GPPD v1.3 WRI1029902,,,,,,
+osm_way_1278647873,power_gas,장군 열병합,세종특별자치시,세종시,36.4957,127.228,,OSM way 1278647873,,,,,,Fuel classed from the plant name.
+osm_way_1320227806,power_gas,신세종 열병합,세종특별자치시,세종시,36.5271,127.2974,,OSM way 1320227806,,,,,,Fuel classed from the plant name.
+gppd_WRI1000205,power_gas,Yeongnam,울산광역시,남구,35.5141,129.3835,400,GPPD v1.3 WRI1000205,,,,,,
+gppd_WRI1000209_gas,power_gas,Ulsan,울산광역시,남구,35.4754,129.3812,3000,GPPD v1.3 WRI1000209,,,,,,Second fuel at the same site.
+osm_way_903998369,power_gas,논현열병합발전소,인천광역시,남동구,37.3985,126.7154,,OSM way 903998369,,,,,,Fuel classed from the plant name.
+osm_way_1278640420,power_gas,이건에너지 열병합,인천광역시,미추홀구,37.481,126.6609,,OSM way 1278640420,,,,,,Fuel classed from the plant name.
+gppd_WRI1000195,power_gas,Incheon,인천광역시,서구,37.5111,126.6078,3052,GPPD v1.3 WRI1000195,,,,,,
+gppd_WRI1000199,power_gas,Seoincheon,인천광역시,서구,37.5363,126.6027,1800,GPPD v1.3 WRI1000199,,,,,,
+gppd_WRI1000204,power_gas,Shinincheon,인천광역시,서구,37.508,126.6159,1800,GPPD v1.3 WRI1000204,,,,,,
+gppd_WRI1029903,power_gas,Song-do,인천광역시,연수구,37.3496,126.6047,211,GPPD v1.3 WRI1029903,,,,,,
+gppd_WRI1029891,power_gas,Kwangyang,전라남도,광양시,34.8895,127.7747,1071,GPPD v1.3 WRI1029891,,,,,,
+gppd_WRI1029892,power_gas,Gwangyang POSCO,전라남도,광양시,34.9073,127.7449,500,GPPD v1.3 WRI1029892,,,,,,
+gppd_WRI1029893,power_gas,Gwangyang Works,전라남도,광양시,34.9105,127.7424,830,GPPD v1.3 WRI1029893,,,,,,
+gppd_WRI1029907,power_gas,Yulchon,전라남도,광양시,34.913,127.593,1475,GPPD v1.3 WRI1029907,,,,,,
+gppd_WRI1029906,power_gas,Yoesu Lotte,전라남도,여수시,34.8414,127.6929,80,GPPD v1.3 WRI1029906,,,,,,
+gppd_WRI1000200,power_gas,Gunsan,전라북도,군산시,35.9836,126.7307,719,GPPD v1.3 WRI1000200,,,,,,
+osm_way_1278459100,power_gas,상공에너지 열병합,전라북도,익산시,35.9496,127.0028,,OSM way 1278459100,,,,,,Fuel classed from the plant name.
+osm_way_1278459101,power_gas,익산에너지 열병합,전라북도,익산시,35.9452,126.9724,,OSM way 1278459101,,,,,,Fuel classed from the plant name.
+osm_way_1278652799,power_gas,한솔홈데코 열병합,전라북도,익산시,35.9583,127.0194,,OSM way 1278652799,,,,,,Fuel classed from the plant name.
+osm_way_894856189,power_gas,한림복합화력발전소,제주특별자치도,제주시,33.4028,126.2719,,OSM way 894856189,,,,,,Fuel classed from the plant name.
+gppd_WRI1029885,power_gas,Bugok,충청남도,당진시,36.959,126.7825,1503,GPPD v1.3 WRI1029885,,,,,,
+gppd_WRI1000192,power_gas,Boryeong (CC),충청남도,보령시,36.3951,126.486,1800,GPPD v1.3 WRI1000192,,,,,,
+gppd_WRI1029889,power_gas,Daesan Works,충청남도,서산시,37.0108,126.4099,131,GPPD v1.3 WRI1029889,,,,,,
+osm_way_1278647874,power_gas,서해 열병합,충청남도,서산시,36.997,126.3929,,OSM way 1278647874,,,,,,Fuel classed from the plant name.
+osm_way_814808456,power_gas,대산복합화력발전소,충청남도,서산시,36.9977,126.365,,OSM way 814808456,,,,,,Fuel classed from the plant name.
+gppd_WRI1000188_oil,power_oil,Yeongdong,강원도,강릉시,37.7386,128.9812,325,GPPD v1.3 WRI1000188,,,,,,Second fuel at the same site.
+gppd_WRI1000197,power_oil,Pyeongtaek,경기도,평택시,37.0041,126.7946,1400,GPPD v1.3 WRI1000197,,,,,,
+osm_way_1026736992,power_oil,울릉도발전소,경상북도,울릉군,37.5031,130.914,,OSM way 1026736992,,,,,,
+gppd_WRI1000209,power_oil,Ulsan,울산광역시,남구,35.4754,129.3812,3000,GPPD v1.3 WRI1000209,,,,,,
+osm_way_1456317658,power_oil,한국전력공사 서거차내연발전소,전라남도,진도군,34.2548,125.9126,,OSM way 1456317658,,,,,,
+osm_way_1163299788,power_oil,Diesel Power Plant,제주특별자치도,서귀포시,33.1694,126.2736,,OSM way 1163299788,,,,,,
+osm_way_281518612,power_oil,남제주화력발전소,제주특별자치도,서귀포시,33.2371,126.3417,,OSM way 281518612,,,,,,
+gppd_WRI1000193,power_oil,Jeju,제주특별자치도,제주시,33.5352,126.5961,255,GPPD v1.3 WRI1000193,,,,,,
+refinery_sk_ulsan,refinery,SK Energy Ulsan Complex,울산광역시,남구,35.5,129.3555,,"OSM way 9049161 (unnamed, 3.4 km2 landuse=industrial)",,,,,,"Identity inferred from location: largest industrial polygon in 울산 남구, inside the Ulsan petrochemical complex."
+refinery_soil_onsan,refinery,S-OIL Onsan Refinery,울산광역시,울주군,35.4456,129.3421,,OSM way 'S-oil',,,,,,
+refinery_sk_incheon,refinery,SK Incheon Petrochem,인천광역시,서구,37.5109,126.6555,,OSM way 'SK 인천석유화학',,,,,,
+refinery_gs_yeosu,refinery,GS Caltex Yeosu Refinery,전라남도,여수시,34.8496,127.71,,OSM node 12772166745 'GS칼텍스 여수공장' (man_made=works) via Nominatim,,,,,,
+refinery_hdo_daesan,refinery,HD Hyundai Oilbank Daesan,충청남도,서산시,37.0065,126.3989,,OSM way '현대오일뱅크',,,,,,
+steel_posco_pohang,steel_integrated,POSCO Pohang Works,경상북도,포항시남구,36.0159,129.3865,,OSM way 'POSCO 포항제철소' (landuse=industrial),,,,,,
+steel_posco_gwangyang,steel_integrated,POSCO Gwangyang Works,전라남도,광양시,34.9095,127.7525,,OSM way 'POSCO 광양제철소',,,,,,
+steel_hyundai_dangjin,steel_integrated,Hyundai Steel Dangjin Works,충청남도,당진시,36.9892,126.7069,,OSM way '현대제철 당진공장',,,,,,

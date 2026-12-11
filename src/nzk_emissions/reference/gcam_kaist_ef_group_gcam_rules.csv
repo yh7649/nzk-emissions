@@ -1,0 +1,139 @@
+rule_id,sector,subsector,technology,process,group_id,role,activity_flow,activity_flow_names,note
+pwr_coal_fuel,elec_coal.*,.*,.*,combustion,pwr_coal,activity,input,regional coal,Collapse over cooling technologies.
+pwr_coal_slip,elec_coal.*,.*,.*,nh3_slip,ind_nh3_slip,activity,input,regional coal,
+pwr_gas_fuel,elec_gas .*,.*,.*,combustion,pwr_gas,activity,input,wholesale gas,CC; steam/CT and CC CCS share one factor.
+pwr_gas_slip,elec_gas .*,.*,.*,nh3_slip,ind_nh3_slip,activity,input,wholesale gas,
+pwr_oil_fuel,elec_refined liquids.*,.*,.*,combustion,pwr_oil,activity,input,refined liquids industrial,oil-credits is an accounting input and is not counted.
+pwr_oil_slip,elec_refined liquids.*,.*,.*,nh3_slip,ind_nh3_slip,activity,input,refined liquids industrial,
+pwr_biomass_fuel,elec_biomass.*,.*,.*,combustion,pwr_biomass,activity,input,regional biomass,Conventional and IGCC.
+pwr_nuclear_cooling,elec_Gen_.*,.*,.*,none,none_on_site,none,,,
+pwr_booked_coal,electricity,coal,.*,combustion,pwr_coal,booked,,,Emissions are counted on the elec_* fuel-burning node.
+pwr_booked_gas,electricity,gas,.*,combustion,pwr_gas,booked,,,
+pwr_booked_oil,electricity,refined liquids,.*,combustion,pwr_oil,booked,,,
+pwr_booked_biomass,electricity,biomass,.*,combustion,pwr_biomass,booked,,,
+dh_booked_coal,district heat,coal,.*,combustion,pwr_coal,booked,,,"Heat-only boilers: CAPSS counts district-heating plants in the power groups (C3, G14)."
+dh_booked_gas,district heat,gas,.*,combustion,pwr_gas,booked,,,
+dh_booked_oil,district heat,refined liquids,.*,combustion,pwr_oil,booked,,,
+dh_booked_biomass,district heat,biomass,.*,combustion,wst_incineration,booked,,,Its biomass is mostly industrial and municipal waste burned in incinerators that sell heat (G14).
+pwr_clean,electricity,(nuclear|hydro|solar|wind|geothermal),.*,none,none_on_site,none,,,
+ene_refining,refining,oil refining,.*,process,ene_refining,activity,input,regional oil,Crude oil input.
+ene_biofuels,refining,biomass liquids,.*,process,ene_biofuels,activity,input,regional biomass|regional biomassOil|regional corn for ethanol,Feedstock input only.
+ene_synfuels,refining,(coal to liquids|gas to liquids),.*,process,ene_synfuels,activity,input,regional coal|regional natural gas,Feedstock input only.
+ene_h2_central_gas,H2 central production,gas,.*,combustion,ene_h2_smr,activity,input,regional natural gas,
+ene_h2_onsite_gas,(H2 LDV|H2 MHDV|LH2),onsite production,natural gas steam reforming,combustion,ene_h2_smr,activity,input,delivered gas,
+ene_h2_biomass,H2 central production,biomass,.*,combustion,ene_gasification,activity,input,regional biomass,
+ene_gasification,gas processing,(biomass gasification|coal gasification),.*,combustion,ene_gasification,activity,input,regional biomass|regional coal,
+ene_h2_clean,(H2 central production|H2 LDV|H2 MHDV|LH2|H2 industrial),(electricity|nuclear|hybrid|onsite production),electrolysis,none,none_on_site,none,,,Electrolysis.
+ene_extraction,(coal|crude oil|natural gas|unconventional oil),.*,.*,fugitive,ene_fossil_extraction,activity,output,coal|crude oil|natural gas|unconventional oil,Domestic resource production.
+ind_coal,(other industrial energy use|chemical energy use|process heat food processing|process heat paper),coal,.*,combustion,ind_comb_coal,activity,input,delivered coal,Plain; cogen and CCS variants.
+ind_gas,(other industrial energy use|chemical energy use|process heat food processing|process heat paper),gas,.*,combustion,ind_comb_gas,activity,input,wholesale gas,Includes gas with solar.
+ind_gas_stationary,(construction|mining|agricultural) energy use,stationary,gas,combustion,ind_comb_gas,activity,input,wholesale gas,
+ind_gas_ammonia,ammonia,.*,.*,combustion,ind_comb_gas,activity,input,wholesale gas,No Korean ammonia-plant category.
+ind_gas_desal,desalinated water,gas,.*,combustion,ind_comb_gas,activity,input,wholesale gas,
+ind_gas_dac,process heat dac,.*,.*,combustion,ind_comb_gas,activity,input,wholesale gas,
+ind_oil,(other industrial energy use|chemical energy use|process heat food processing|process heat paper),refined liquids,.*,combustion,ind_comb_oil,activity,input,refined liquids industrial,
+ind_oil_stationary,(construction|mining|agricultural) energy use,stationary,refined liquids,combustion,ind_comb_oil,activity,input,refined liquids industrial,
+ind_oil_desal,desalinated water,refined liquids,.*,combustion,ind_comb_oil,activity,input,refined liquids industrial,
+ind_biomass,(other industrial energy use|chemical energy use|process heat food processing),biomass,.*,combustion,ind_comb_biomass,activity,input,delivered biomass,
+ind_biomass_stationary,(construction|agricultural) energy use,stationary,biomass,combustion,ind_comb_biomass,activity,input,delivered biomass,
+ind_h2,other industrial energy use,hydrogen,.*,combustion,ind_comb_h2,activity,input,H2 industrial|H2 wholesale delivery,
+ind_h2_stationary,(construction|mining|agricultural) energy use,stationary,hydrogen,combustion,ind_comb_h2,activity,input,H2 wholesale delivery,
+ind_electric,(other industrial energy use|chemical energy use|process heat food processing|process heat paper|desalinated water),electricity,.*,none,none_on_site,none,,,
+ind_electric_mobile,(construction|mining|agricultural) energy use,mobile,(electricity|hydrogen),none,none_on_site,none,,,Mobile hydrogen is fuel-cell machinery.
+ind_electric_stationary,(construction|mining|agricultural) energy use,stationary,electricity,none,none_on_site,none,,,
+ind_district_heat,(other industrial energy use|chemical energy use|alumina|process heat food processing|process heat paper),(district heat|heat),(district heat|heat),none,none_on_site,none,,,Bought district heat: counted at the heat plant (G15).
+ind_district_heat_stationary,(construction|mining|agricultural) energy use,stationary,heat,none,none_on_site,none,,,
+ind_cement,cement,.*,.*,process,ind_cement_process,activity,output,cement,Plain and CCS.
+ind_cement_heat,process heat cement,.*,.*,combustion,ind_cement_kiln,activity,input,delivered coal|wholesale gas|refined liquids industrial|delivered biomass|H2 industrial,Every kiln fuel shares one factor per GJ (C21).
+ind_steel_bf,iron and steel,BLASTFUR,.*,process,ind_steel_bf_bof,activity,output,iron and steel,Plain and CCS.
+ind_steel_eaf,iron and steel,EAF with scrap,.*,process,ind_steel_eaf,activity,output,iron and steel,
+ind_steel_dri,iron and steel,EAF with DRI,.*,process,ind_steel_dri,activity,output,iron and steel,Gas- and hydrogen-based DRI.
+ind_steel_finish,iron and steel,.*,.*,finishing,ind_steel_finishing,activity,output,iron and steel,All routes.
+ind_chem_feed,chemical feedstocks,.*,.*,process,ind_chem_process,activity,input,refined liquids industrial|delivered coal,oil-credits is an accounting input.
+ind_chem_booked,industrial processes,(adipic acid|nitric acid),.*,process,ind_chem_process,booked,,,
+ind_fert_booked,N fertilizer,.*,.*,process,ind_chem_process,booked,,,Fertilizer manufacture.
+ind_other_process,industrial processes,other industrial processes,.*,process,ind_other_process,activity,input,misc emissions sources,Index driver.
+ind_solvents,industrial processes,solvents,.*,process,slv_industrial,activity,input,misc emissions sources,Index driver.
+ind_fgas,industrial processes,(Al_Mg|HCFC_22_Prod|foams|semiconductors),.*,none,excluded_fgas,none,,,
+ind_feedstock_other,other industrial feedstocks,.*,.*,process,slv_industrial,booked,,,Non-energy oil products; process VOC is in the solvent and chemical groups.
+ind_asphalt,construction feedstocks,.*,.*,process,ind_asphalt,activity,input,refined liquids industrial,
+ind_construction_dust,construction,construction,construction,fugitive,oth_construction_dust,activity,output,construction,
+ind_paper,paper,.*,.*,process,ind_pulp_paper,activity,output,paper,
+ind_paper_booked,(waste biomass for paper|woodpulp_processing|sawnwood_processing|woodpulp_energy),.*,.*,process,ind_pulp_paper,booked,,,
+ind_food,food processing,.*,.*,process,ind_food_beverage,activity,output,food processing,
+ind_aggregators,(chemical|other industry),.*,.*,none,market_transfer,none,,,Service aggregators.
+trn_car_liquids,trn_pass_road_LDV_4W,Car,Liquids,exhaust,trn_car_liquids,activity,input,refined liquids enduse,
+trn_lct_liquids,trn_pass_road_LDV_4W,Large Car and Truck,Liquids,exhaust,trn_lct_liquids,activity,input,refined liquids enduse,
+trn_ldv_hybrid,trn_pass_road_LDV_4W,.*,Hybrid Liquids,exhaust,trn_ldv_hybrid,activity,input,refined liquids enduse,
+trn_ldv_ng,trn_pass_road_LDV_4W,.*,NG,exhaust,trn_road_ng,activity,input,delivered gas,
+trn_ldv_zev,trn_pass_road_LDV_4W,.*,(BEV|FCEV),exhaust,none_on_site,none,,,No exhaust; road dust still applies.
+trn_ldv_dust,trn_pass_road_LDV_4W,.*,.*,nonexhaust,trn_nonexhaust_ldv,activity,output,trn_pass_road_LDV_4W,Every powertrain.
+trn_ldv_retail,trn_pass_road_LDV_4W,.*,(Liquids|Hybrid Liquids),fuel_retail,ene_fuel_retail,activity,input,refined liquids enduse,
+trn_2w_liquids,trn_pass_road_LDV,2W and 3W,Liquids,exhaust,trn_2w_liquids,activity,input,refined liquids enduse,
+trn_2w_retail,trn_pass_road_LDV,2W and 3W,Liquids,fuel_retail,ene_fuel_retail,activity,input,refined liquids enduse,
+trn_2w_bev,trn_pass_road_LDV,2W and 3W,BEV,none,none_on_site,none,,,CAPSS has no motorcycle road dust.
+trn_bus_liquids,trn_pass_road,Bus,Liquids,exhaust,trn_bus_liquids,activity,input,refined liquids enduse,
+trn_bus_hybrid,trn_pass_road,Bus,Hybrid Liquids,exhaust,trn_bus_hybrid,activity,input,refined liquids enduse,
+trn_bus_ng,trn_pass_road,Bus,NG,exhaust,trn_road_ng,activity,input,delivered gas,
+trn_bus_zev,trn_pass_road,Bus,(BEV|FCEV),exhaust,none_on_site,none,,,
+trn_bus_dust,trn_pass_road,Bus,.*,nonexhaust,trn_nonexhaust_bus,activity,output,trn_pass_road,
+trn_truck_liquids,trn_freight_road,Medium truck,Liquids,exhaust,trn_truck_liquids,activity,input,refined liquids enduse,
+trn_truck_hybrid,trn_freight_road,Medium truck,Hybrid Liquids,exhaust,trn_truck_hybrid,activity,input,refined liquids enduse,
+trn_truck_ng,trn_freight_road,Medium truck,NG,exhaust,trn_road_ng,activity,input,delivered gas,CAPSS counts CNG trucks with CNG buses (G12).
+trn_truck_zev,trn_freight_road,Medium truck,(BEV|FCEV),exhaust,none_on_site,none,,,
+trn_truck_dust,trn_freight_road,Medium truck,.*,nonexhaust,trn_nonexhaust_truck,activity,output,trn_freight_road,
+trn_road_aggregators,(trn_pass_road_LDV|trn_pass_road|trn_pass|trn_freight),(4W|LDV|road),.*,none,market_transfer,none,,,Mode aggregators.
+trn_rail_diesel,(trn_freight|trn_pass),(Freight Rail|Passenger Rail),(Liquids|Hybrid Liquids),exhaust,trn_rail_diesel,activity,input,refined liquids enduse,
+trn_rail_clean,(trn_freight|trn_pass),(Freight Rail|Passenger Rail|HSR),(Electric|BEV|FCEV),none,none_on_site,none,,,
+trn_walk_cycle,trn_pass,(Walk|Cycle),.*,none,none_on_site,none,,,
+trn_air_domestic,trn_pass,Domestic Aviation,Liquids,exhaust,trn_aviation_domestic,activity,input,refined liquids enduse,
+trn_air_intl,trn_aviation_intl,International Aviation,Liquids,exhaust,trn_aviation_intl,activity,input,refined liquids enduse,
+trn_air_h2,(trn_pass|trn_aviation_intl),(Domestic Aviation|International Aviation),Hydrogen,exhaust,trn_aviation_h2,activity,input,LH2,
+trn_air_bev,(trn_pass|trn_aviation_intl),(Domestic Aviation|International Aviation),BEV,none,none_on_site,none,,,
+trn_ship,(trn_freight|trn_shipping_intl),(Domestic Ship|International Ship),(Liquids|Hybrid Liquids),exhaust,trn_shipping,activity,input,refined liquids enduse,Domestic and international marine fuel together.
+trn_ship_fishing_leisure,trn_freight,Domestic Ship,(Liquids|Hybrid Liquids),fishing_leisure,trn_shipping_fishing_leisure,activity,input,refined liquids enduse,Fishing and leisure boats on domestic marine fuel only (C23); a second process on the same paths as trn_ship.
+trn_ship_clean,(trn_freight|trn_shipping_intl),(Domestic Ship|International Ship),(BEV|FCEV),none,none_on_site,none,,,
+trn_nonroad_cons,(construction|mining) energy use,mobile,refined liquids,exhaust,trn_nonroad_construction,activity,input,refined liquids industrial,
+trn_nonroad_agr,agricultural energy use,mobile,refined liquids,exhaust,trn_nonroad_agriculture,activity,input,refined liquids industrial,
+bld_resid_gas,resid (heating|others) modern_d\d+,gas,.*,combustion,bld_resid_gas,activity,input,delivered gas,Every income decile.
+bld_resid_liquids,resid (heating|others) modern_d\d+,refined liquids,.*,combustion,bld_resid_liquids,activity,input,refined liquids enduse,
+bld_resid_coal,resid (heating|others) coal_d\d+,.*,.*,combustion,bld_resid_coal,activity,input,delivered coal,
+bld_resid_tradbio,resid (heating|others) TradBio_d\d+,.*,.*,combustion,bld_resid_biomass,activity,input,traditional biomass,
+bld_resid_biomass,resid (heating|others) modern_d\d+,biomass,.*,combustion,bld_resid_biomass,activity,input,delivered biomass,
+bld_resid_electric,resid .*,electricity,.*,none,none_on_site,none,,,
+bld_comm_gas,comm (heating|cooling|others),gas,.*,combustion,bld_comm_gas,activity,input,delivered gas,
+bld_comm_liquids,comm (heating|cooling|others),refined liquids,.*,combustion,bld_comm_liquids,activity,input,refined liquids enduse,
+bld_comm_biomass,comm (heating|cooling|others),biomass,.*,combustion,bld_comm_biomass,activity,input,delivered biomass,
+bld_comm_electric,comm (heating|cooling|others),electricity,.*,none,none_on_site,none,,,
+bld_district_heat,(comm (heating|others)|resid (heating|others) modern_d\d+),district heat,district heat,none,none_on_site,none,,,Bought district heat: counted at the heat plant (G15).
+agr_fertilizer,(Corn|FiberCrop|FodderGrass|FodderHerb|Fruits|Legumes|MiscCrop|NutsSeeds|OilCrop|OilPalm|OtherGrain|Rice|RootTuber|Soybean|SugarCrop|Vegetables|Wheat|biomass),.*_Korea,.*_(IRR|RFD)_(hi|lo),fertilizer,agr_fertilizer,activity,input,N fertilizer,Every crop; water regime and yield level.
+agr_burn_fruit,Fruits,.*,.*_(IRR|RFD)_(hi|lo),residue_burning,agr_burn_fruit,activity,output,Fruits,
+agr_burn_vegetable,Vegetables,.*,.*_(IRR|RFD)_(hi|lo),residue_burning,agr_burn_vegetable,activity,output,Vegetables,
+agr_burn_rice,Rice,.*,.*_(IRR|RFD)_(hi|lo),residue_burning,agr_burn_rice,activity,output,Rice,
+agr_burn_pulses,(Legumes|Soybean),.*,.*_(IRR|RFD)_(hi|lo),residue_burning,agr_burn_pulses,activity,output,Legumes|Soybean,
+agr_burn_cereals,(Corn|OtherGrain|Wheat),.*,.*_(IRR|RFD)_(hi|lo),residue_burning,agr_burn_cereals,activity,output,Corn|OtherGrain|Wheat,
+agr_burn_specialty,(FiberCrop|MiscCrop|NutsSeeds|OilCrop|RootTuber),.*,.*_(IRR|RFD)_(hi|lo),residue_burning,agr_burn_specialty,activity,output,FiberCrop|MiscCrop|NutsSeeds|OilCrop|RootTuber,
+agr_field_dust,(Corn|FiberCrop|Fruits|Legumes|MiscCrop|NutsSeeds|OilCrop|OtherGrain|Rice|RootTuber|Soybean|Vegetables|Wheat),.*,.*_(IRR|RFD)_(hi|lo),field_dust,agr_field_dust,activity,output,Corn|FiberCrop|Fruits|Legumes|MiscCrop|NutsSeeds|OilCrop|OtherGrain|Rice|RootTuber|Soybean|Vegetables|Wheat,Food crops only.
+agr_beef,Beef,.*,.*,manure,agr_beef,activity,output,Beef,Feed system and Mixed/Pastoral collapse.
+agr_dairy,Dairy,.*,.*,manure,agr_dairy,activity,output,Dairy,
+agr_swine,Pork,.*,.*,manure,agr_swine,activity,output,Pork,
+agr_poultry,Poultry,.*,.*,manure,agr_poultry,activity,output,Poultry,
+agr_sheepgoat,SheepGoat,.*,.*,manure,agr_other_livestock,activity,output,SheepGoat,
+agr_land_none,(Forest|Pasture),.*,.*,none,none_on_site,none,,,
+lnd_forest_fire,UnmanagedLand,ForestFire_Korea,.*,fire,lnd_forest_fire,activity,input,land-input,Including protected land.
+lnd_grass_fire,UnmanagedLand,GrasslandFires_Korea,.*,fire,lnd_grass_fire,activity,input,land-input,
+lnd_deforest_fire,UnmanagedLand,Deforest_Korea,.*,fire,lnd_deforestation_fire,activity,input,land-input,
+wst_incineration,urban processes,waste_incineration,.*,process,wst_incineration,activity,input,misc emissions sources,Index driver.
+wst_landfill,urban processes,(landfills|wastewater),.*,process,wst_landfill_wastewater,activity,input,misc emissions sources,Index driver.
+slv_domestic,urban processes,aerosols,.*,process,slv_domestic,activity,input,misc emissions sources,Index driver.
+urb_fgas,urban processes,fire_exting,.*,none,excluded_fgas,none,,,
+oth_population,population,population,population,process,oth_population_scaled,activity,output,population,
+none_water,(municipal water|municipal water abstraction|municipal water distribution|municipal water treatment|municipal wastewater treatment|industrial water abstraction|industrial water treatment|industrial wastewater treatment|irrigation water abstraction|Korea_desalinated water),.*,.*,none,none_on_site,none,,,Electric pumping and treatment.
+none_misc,(nuclearFuelGenII|nuclearFuelGenIII|carbon-storage|CO2 removal),.*,.*,none,none_on_site,none,,,DAC heat is counted in process heat dac.
+none_rooftop,elect_td_bld,rooftop_pv,.*,none,none_on_site,none,,,
+market_energy,(regional .*|total .*|delivered (biomass|coal|gas)|wholesale gas|refined liquids (enduse|industrial)|elect_td_(bld|ind|trn)|electricity_net_ownuse|gas pipeline|imported H2|H2 liquid truck|H2 pipeline|H2 wholesale delivery|airCO2),.*,.*,none,market_transfer,none,,,
+market_gas_processing,gas processing,natural gas,.*,none,market_transfer,none,,,
+market_h2_delivery,(H2 LDV|H2 MHDV|H2 industrial|LH2),H2 delivery,.*,none,market_transfer,none,,,
+market_ag,(FeedCrops|FodderHerb_Residue|Pasture_FodderGrass|Scavenging_Other|FoodDemand_.*|NonFoodDemand_.*|Labor_Total|Capital_Ag),.*,.*,none,market_transfer,none,,,
+market_resources,(Residue|Scavenging_Other_Rsrc|traditional biomass|distributed_solar|onshore wind resource|offshore wind resource|geothermal|Korea_water withdrawals|water_td_.*),.*,.*,none,market_transfer,none,,,Resources and water distribution.
+market_waste_biomass,biomass,generic waste biomass,.*,none,market_transfer,none,,,

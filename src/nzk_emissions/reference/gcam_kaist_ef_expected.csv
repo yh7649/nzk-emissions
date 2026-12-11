@@ -1,0 +1,685 @@
+group_id,pollutant,group_ief,group_ief_unit,activity_unit,group_status,factor_method,proxy_source_group_id,base_year,capss_base_year_kg,gcam_base_year_activity,modeled_base_year_kg
+pwr_coal,CO,0.0118093,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,2.09016e+07,1.76992,2.09016e+07
+pwr_coal,NOx,0.014535,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,2.57258e+07,1.76992,2.57258e+07
+pwr_coal,SOx,0.015016,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,2.65771e+07,1.76992,2.65771e+07
+pwr_coal,TSP,0.00106746,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,1.88931e+06,1.76992,1.88931e+06
+pwr_coal,PM10,0.00102118,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,1.80741e+06,1.76992,1.80741e+06
+pwr_coal,PM2.5,0.000811176,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,1.43572e+06,1.76992,1.43572e+06
+pwr_coal,VOCs,0.00147507,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,2.61075e+06,1.76992,2.61075e+06
+pwr_coal,NH3,1.3198e-05,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,23359.4,1.76992,23359.4
+pwr_coal,BC,1.52225e-05,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,26942.6,1.76992,26942.6
+pwr_gas,CO,0.0357346,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,4.55688e+07,1.2752,4.55688e+07
+pwr_gas,NOx,0.012637,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,1.61148e+07,1.2752,1.61148e+07
+pwr_gas,SOx,0.000305122,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,389093,1.2752,389093
+pwr_gas,TSP,0.000809713,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,1.03255e+06,1.2752,1.03255e+06
+pwr_gas,PM10,0.00080441,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,1.02579e+06,1.2752,1.02579e+06
+pwr_gas,PM2.5,0.00080441,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,1.02579e+06,1.2752,1.02579e+06
+pwr_gas,VOCs,0.00483939,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,6.1712e+06,1.2752,6.1712e+06
+pwr_gas,NH3,0.00118234,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,1.50772e+06,1.2752,1.50772e+06
+pwr_gas,BC,0.000308893,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,393902,1.2752,393902
+pwr_oil,CO,0.0307235,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,1.00702e+06,0.032777,1.00702e+06
+pwr_oil,NOx,0.0714211,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,2.34097e+06,0.032777,2.34097e+06
+pwr_oil,SOx,0.0218559,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,716371,0.032777,716371
+pwr_oil,TSP,0.00216585,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,70989.9,0.032777,70989.9
+pwr_oil,PM10,0.00161846,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,53048.2,0.032777,53048.2
+pwr_oil,PM2.5,0.000812132,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,26619.2,0.032777,26619.2
+pwr_oil,VOCs,0.00441144,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,144594,0.032777,144594
+pwr_oil,NH3,0.00204782,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,67121.3,0.032777,67121.3
+pwr_oil,BC,0.000167156,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,5478.85,0.032777,5478.85
+pwr_biomass,CO,0.00650302,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,423031,0.0650515,423031
+pwr_biomass,NOx,0.0239238,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,1.55628e+06,0.0650515,1.55628e+06
+pwr_biomass,SOx,0.000696023,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,45277.4,0.0650515,45277.4
+pwr_biomass,TSP,0.00069997,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,45534.1,0.0650515,45534.1
+pwr_biomass,PM10,0.000634211,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,41256.4,0.0650515,41256.4
+pwr_biomass,PM2.5,0.00052982,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,34465.6,0.0650515,34465.6
+pwr_biomass,VOCs,0.000124425,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,8094.05,0.0650515,8094.05
+pwr_biomass,NH3,0.00889746,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,578794,0.0650515,578794
+pwr_biomass,BC,,kg/GJ,EJ,not_estimated_by_capss,capss_2021_calibrated,,2021,0,0.0650515,
+ind_nh3_slip,CO,,kg/GJ,EJ,not_emitted,capss_2021_calibrated,,2021,0,3.0779,
+ind_nh3_slip,NOx,,kg/GJ,EJ,not_emitted,capss_2021_calibrated,,2021,0,3.0779,
+ind_nh3_slip,SOx,,kg/GJ,EJ,not_emitted,capss_2021_calibrated,,2021,0,3.0779,
+ind_nh3_slip,TSP,,kg/GJ,EJ,not_emitted,capss_2021_calibrated,,2021,0,3.0779,
+ind_nh3_slip,PM10,,kg/GJ,EJ,not_emitted,capss_2021_calibrated,,2021,0,3.0779,
+ind_nh3_slip,PM2.5,,kg/GJ,EJ,not_emitted,capss_2021_calibrated,,2021,0,3.0779,
+ind_nh3_slip,VOCs,,kg/GJ,EJ,not_emitted,capss_2021_calibrated,,2021,0,3.0779,
+ind_nh3_slip,NH3,0.00586671,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,1.80571e+07,3.0779,1.80571e+07
+ind_nh3_slip,BC,,kg/GJ,EJ,not_emitted,capss_2021_calibrated,,2021,0,3.0779,
+ene_refining,CO,0.00236438,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,1.21303e+07,5.13042,1.21303e+07
+ene_refining,NOx,0.00148539,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,7.62069e+06,5.13042,7.62069e+06
+ene_refining,SOx,0.0111495,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,5.72014e+07,5.13042,5.72014e+07
+ene_refining,TSP,0.000127497,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,654112,5.13042,654112
+ene_refining,PM10,3.3993e-05,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,174399,5.13042,174399
+ene_refining,PM2.5,1.01435e-05,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,52040.7,5.13042,52040.7
+ene_refining,VOCs,0.0127686,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,6.55083e+07,5.13042,6.55083e+07
+ene_refining,NH3,0.00433053,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,2.22174e+07,5.13042,2.22174e+07
+ene_refining,BC,1.27006e-06,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,6515.95,5.13042,6515.95
+ene_fuel_retail,CO,,kg/GJ,EJ,not_emitted,capss_2021_calibrated,,2021,0,0.698688,
+ene_fuel_retail,NOx,,kg/GJ,EJ,not_emitted,capss_2021_calibrated,,2021,0,0.698688,
+ene_fuel_retail,SOx,,kg/GJ,EJ,not_emitted,capss_2021_calibrated,,2021,0,0.698688,
+ene_fuel_retail,TSP,,kg/GJ,EJ,not_emitted,capss_2021_calibrated,,2021,0,0.698688,
+ene_fuel_retail,PM10,,kg/GJ,EJ,not_emitted,capss_2021_calibrated,,2021,0,0.698688,
+ene_fuel_retail,PM2.5,,kg/GJ,EJ,not_emitted,capss_2021_calibrated,,2021,0,0.698688,
+ene_fuel_retail,VOCs,0.0169271,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,1.18267e+07,0.698688,1.18267e+07
+ene_fuel_retail,NH3,,kg/GJ,EJ,not_emitted,capss_2021_calibrated,,2021,0,0.698688,
+ene_fuel_retail,BC,,kg/GJ,EJ,not_emitted,capss_2021_calibrated,,2021,0,0.698688,
+ene_biofuels,CO,0.00236438,kg/GJ,EJ,proxy_group,proxy_group,ene_refining,2021,0,0.0283087,66932.6
+ene_biofuels,NOx,0.00148539,kg/GJ,EJ,proxy_group,proxy_group,ene_refining,2021,0,0.0283087,42049.6
+ene_biofuels,SOx,,kg/GJ,EJ,not_emitted,proxy_group,ene_refining,2021,0,0.0283087,
+ene_biofuels,TSP,0.000127497,kg/GJ,EJ,proxy_group,proxy_group,ene_refining,2021,0,0.0283087,3609.27
+ene_biofuels,PM10,3.3993e-05,kg/GJ,EJ,proxy_group,proxy_group,ene_refining,2021,0,0.0283087,962.299
+ene_biofuels,PM2.5,1.01435e-05,kg/GJ,EJ,proxy_group,proxy_group,ene_refining,2021,0,0.0283087,287.151
+ene_biofuels,VOCs,0.0127686,kg/GJ,EJ,proxy_group,proxy_group,ene_refining,2021,0,0.0283087,361463
+ene_biofuels,NH3,0.00433053,kg/GJ,EJ,proxy_group,proxy_group,ene_refining,2021,0,0.0283087,122592
+ene_biofuels,BC,1.27006e-06,kg/GJ,EJ,proxy_group,proxy_group,ene_refining,2021,0,0.0283087,35.9538
+ene_synfuels,CO,0.00236438,kg/GJ,EJ,proxy_group,proxy_group,ene_refining,2021,0,0,
+ene_synfuels,NOx,0.00148539,kg/GJ,EJ,proxy_group,proxy_group,ene_refining,2021,0,0,
+ene_synfuels,SOx,0.0111495,kg/GJ,EJ,proxy_group,proxy_group,ene_refining,2021,0,0,
+ene_synfuels,TSP,0.000127497,kg/GJ,EJ,proxy_group,proxy_group,ene_refining,2021,0,0,
+ene_synfuels,PM10,3.3993e-05,kg/GJ,EJ,proxy_group,proxy_group,ene_refining,2021,0,0,
+ene_synfuels,PM2.5,1.01435e-05,kg/GJ,EJ,proxy_group,proxy_group,ene_refining,2021,0,0,
+ene_synfuels,VOCs,0.0127686,kg/GJ,EJ,proxy_group,proxy_group,ene_refining,2021,0,0,
+ene_synfuels,NH3,0.00433053,kg/GJ,EJ,proxy_group,proxy_group,ene_refining,2021,0,0,
+ene_synfuels,BC,1.27006e-06,kg/GJ,EJ,proxy_group,proxy_group,ene_refining,2021,0,0,
+ene_h2_smr,CO,0.0310905,kg/GJ,EJ,proxy_group,proxy_group,ind_comb_gas,2021,0,0,
+ene_h2_smr,NOx,0.0844442,kg/GJ,EJ,proxy_group,proxy_group,ind_comb_gas,2021,0,0,
+ene_h2_smr,SOx,0.00144216,kg/GJ,EJ,proxy_group,proxy_group,ind_comb_gas,2021,0,0,
+ene_h2_smr,TSP,0.000636065,kg/GJ,EJ,proxy_group,proxy_group,ind_comb_gas,2021,0,0,
+ene_h2_smr,PM10,0.000548487,kg/GJ,EJ,proxy_group,proxy_group,ind_comb_gas,2021,0,0,
+ene_h2_smr,PM2.5,0.000548487,kg/GJ,EJ,proxy_group,proxy_group,ind_comb_gas,2021,0,0,
+ene_h2_smr,VOCs,0.00415977,kg/GJ,EJ,proxy_group,proxy_group,ind_comb_gas,2021,0,0,
+ene_h2_smr,NH3,0.00118214,kg/GJ,EJ,proxy_group,proxy_group,ind_comb_gas,2021,0,0,
+ene_h2_smr,BC,0.000210619,kg/GJ,EJ,proxy_group,proxy_group,ind_comb_gas,2021,0,0,
+ene_gasification,CO,0.00355084,kg/GJ,EJ,proxy_group,proxy_group,ind_comb_biomass,2021,0,0.0107939,38327.5
+ene_gasification,NOx,0.0125943,kg/GJ,EJ,proxy_group,proxy_group,ind_comb_biomass,2021,0,0.0107939,135942
+ene_gasification,SOx,0.000816894,kg/GJ,EJ,proxy_group,proxy_group,ind_comb_biomass,2021,0,0.0107939,8817.48
+ene_gasification,TSP,0.000383021,kg/GJ,EJ,proxy_group,proxy_group,ind_comb_biomass,2021,0,0.0107939,4134.29
+ene_gasification,PM10,0.000280679,kg/GJ,EJ,proxy_group,proxy_group,ind_comb_biomass,2021,0,0.0107939,3029.62
+ene_gasification,PM2.5,0.000198174,kg/GJ,EJ,proxy_group,proxy_group,ind_comb_biomass,2021,0,0.0107939,2139.07
+ene_gasification,VOCs,6.13381e-05,kg/GJ,EJ,proxy_group,proxy_group,ind_comb_biomass,2021,0,0.0107939,662.077
+ene_gasification,NH3,0.00686701,kg/GJ,EJ,proxy_group,proxy_group,ind_comb_biomass,2021,0,0.0107939,74121.8
+ene_gasification,BC,,kg/GJ,EJ,proxy_source_blank,proxy_group,ind_comb_biomass,2021,0,0.0107939,
+ene_fossil_extraction,CO,0.026931,kg/GJ,EJ,gcam_gap_fill,gcam_gap_fill,,2021,0,0.069177,1.86301e+06
+ene_fossil_extraction,NOx,0.000255611,kg/GJ,EJ,gcam_gap_fill,gcam_gap_fill,,2021,0,0.069177,17682.4
+ene_fossil_extraction,SOx,0.0018717,kg/GJ,EJ,gcam_gap_fill,gcam_gap_fill,,2021,0,0.069177,129479
+ene_fossil_extraction,TSP,,kg/GJ,EJ,not_estimated_by_gcam,gcam_gap_fill,,2021,0,0.069177,
+ene_fossil_extraction,PM10,,kg/GJ,EJ,not_estimated_by_gcam,gcam_gap_fill,,2021,0,0.069177,
+ene_fossil_extraction,PM2.5,,kg/GJ,EJ,not_estimated_by_gcam,gcam_gap_fill,,2021,0,0.069177,
+ene_fossil_extraction,VOCs,0.0610758,kg/GJ,EJ,gcam_gap_fill,gcam_gap_fill,,2021,0,0.069177,4.22504e+06
+ene_fossil_extraction,NH3,0.00449826,kg/GJ,EJ,gcam_gap_fill,gcam_gap_fill,,2021,0,0.069177,311176
+ene_fossil_extraction,BC,1.6863e-06,kg/GJ,EJ,gcam_gap_fill,gcam_gap_fill,,2021,0,0.069177,116.653
+ind_comb_coal,CO,0.00277618,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,703193,0.253295,703193
+ind_comb_coal,NOx,0.0441805,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,1.11907e+07,0.253295,1.11907e+07
+ind_comb_coal,SOx,0.0569339,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,1.44211e+07,0.253295,1.44211e+07
+ind_comb_coal,TSP,0.031009,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,7.85443e+06,0.253295,7.85443e+06
+ind_comb_coal,PM10,0.0179915,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,4.55717e+06,0.253295,4.55717e+06
+ind_comb_coal,PM2.5,0.00693104,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,1.7556e+06,0.253295,1.7556e+06
+ind_comb_coal,VOCs,0.00049841,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,126245,0.253295,126245
+ind_comb_coal,NH3,3.02644e-06,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,766.584,0.253295,766.584
+ind_comb_coal,BC,0.000130068,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,32945.6,0.253295,32945.6
+ind_comb_gas,CO,0.0310905,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,1.04838e+07,0.337204,1.04838e+07
+ind_comb_gas,NOx,0.0844442,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,2.84749e+07,0.337204,2.84749e+07
+ind_comb_gas,SOx,0.00144216,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,486303,0.337204,486303
+ind_comb_gas,TSP,0.000636065,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,214484,0.337204,214484
+ind_comb_gas,PM10,0.000548487,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,184952,0.337204,184952
+ind_comb_gas,PM2.5,0.000548487,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,184952,0.337204,184952
+ind_comb_gas,VOCs,0.00415977,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,1.40269e+06,0.337204,1.40269e+06
+ind_comb_gas,NH3,0.00118214,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,398624,0.337204,398624
+ind_comb_gas,BC,0.000210619,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,71021.6,0.337204,71021.6
+ind_comb_oil,CO,0.025769,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,5.84017e+06,0.226635,5.84017e+06
+ind_comb_oil,NOx,0.14401,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,3.26376e+07,0.226635,3.26376e+07
+ind_comb_oil,SOx,0.0110154,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,2.49647e+06,0.226635,2.49647e+06
+ind_comb_oil,TSP,0.00199467,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,452062,0.226635,452062
+ind_comb_oil,PM10,0.00181537,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,411426,0.226635,411426
+ind_comb_oil,PM2.5,0.00132644,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,300618,0.226635,300618
+ind_comb_oil,VOCs,0.0036151,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,819309,0.226635,819309
+ind_comb_oil,NH3,0.00172586,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,391140,0.226635,391140
+ind_comb_oil,BC,0.000286127,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,64846.4,0.226635,64846.4
+ind_comb_biomass,CO,0.00355084,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,221240,0.0623063,221240
+ind_comb_biomass,NOx,0.0125943,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,784704,0.0623063,784704
+ind_comb_biomass,SOx,0.000816894,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,50897.6,0.0623063,50897.6
+ind_comb_biomass,TSP,0.000383021,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,23864.6,0.0623063,23864.6
+ind_comb_biomass,PM10,0.000280679,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,17488,0.0623063,17488
+ind_comb_biomass,PM2.5,0.000198174,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,12347.5,0.0623063,12347.5
+ind_comb_biomass,VOCs,6.13381e-05,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,3821.75,0.0623063,3821.75
+ind_comb_biomass,NH3,0.00686701,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,427858,0.0623063,427858
+ind_comb_biomass,BC,,kg/GJ,EJ,not_estimated_by_capss,capss_2021_calibrated,,2021,0,0.0623063,
+ind_comb_h2,CO,,kg/GJ,EJ,not_emitted,proxy_group,ind_comb_gas,2021,0,0,
+ind_comb_h2,NOx,0.0844442,kg/GJ,EJ,proxy_group,proxy_group,ind_comb_gas,2021,0,0,
+ind_comb_h2,SOx,,kg/GJ,EJ,not_emitted,proxy_group,ind_comb_gas,2021,0,0,
+ind_comb_h2,TSP,,kg/GJ,EJ,not_emitted,proxy_group,ind_comb_gas,2021,0,0,
+ind_comb_h2,PM10,,kg/GJ,EJ,not_emitted,proxy_group,ind_comb_gas,2021,0,0,
+ind_comb_h2,PM2.5,,kg/GJ,EJ,not_emitted,proxy_group,ind_comb_gas,2021,0,0,
+ind_comb_h2,VOCs,,kg/GJ,EJ,not_emitted,proxy_group,ind_comb_gas,2021,0,0,
+ind_comb_h2,NH3,,kg/GJ,EJ,not_emitted,proxy_group,ind_comb_gas,2021,0,0,
+ind_comb_h2,BC,,kg/GJ,EJ,not_emitted,proxy_group,ind_comb_gas,2021,0,0,
+ind_cement_kiln,CO,0.00517532,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,886598,0.171313,886598
+ind_cement_kiln,NOx,0.287404,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,4.92359e+07,0.171313,4.92359e+07
+ind_cement_kiln,SOx,0.0428329,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,7.33782e+06,0.171313,7.33782e+06
+ind_cement_kiln,TSP,0.00302255,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,517801,0.171313,517801
+ind_cement_kiln,PM10,0.00194711,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,333565,0.171313,333565
+ind_cement_kiln,PM2.5,0.00101426,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,173756,0.171313,173756
+ind_cement_kiln,VOCs,0.000660732,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,113192,0.171313,113192
+ind_cement_kiln,NH3,1.34753e-05,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,2308.5,0.171313,2308.5
+ind_cement_kiln,BC,1.91247e-05,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,3276.31,0.171313,3276.31
+ind_cement_process,CO,,kg/t,Mt,not_estimated_by_capss,capss_2021_calibrated,,2021,0,50.4499,
+ind_cement_process,NOx,,kg/t,Mt,not_estimated_by_capss,capss_2021_calibrated,,2021,0,50.4499,
+ind_cement_process,SOx,,kg/t,Mt,not_estimated_by_capss,capss_2021_calibrated,,2021,0,50.4499,
+ind_cement_process,TSP,0.00778591,kg/t,Mt,capss_2021_calibrated,capss_2021_calibrated,,2021,392798,50.4499,392798
+ind_cement_process,PM10,,kg/t,Mt,not_estimated_by_capss,capss_2021_calibrated,,2021,0,50.4499,
+ind_cement_process,PM2.5,,kg/t,Mt,not_estimated_by_capss,capss_2021_calibrated,,2021,0,50.4499,
+ind_cement_process,VOCs,,kg/t,Mt,not_estimated_by_capss,capss_2021_calibrated,,2021,0,50.4499,
+ind_cement_process,NH3,,kg/t,Mt,not_estimated_by_capss,capss_2021_calibrated,,2021,0,50.4499,
+ind_cement_process,BC,,kg/t,Mt,not_estimated_by_capss,capss_2021_calibrated,,2021,0,50.4499,
+ind_steel_bf_bof,CO,0.131443,kg/t,Mt,capss_2021_calibrated,capss_2021_calibrated,,2021,6.31427e+06,48.0379,6.31427e+06
+ind_steel_bf_bof,NOx,0.626174,kg/t,Mt,capss_2021_calibrated,capss_2021_calibrated,,2021,3.00801e+07,48.0379,3.00801e+07
+ind_steel_bf_bof,SOx,0.422797,kg/t,Mt,capss_2021_calibrated,capss_2021_calibrated,,2021,2.03103e+07,48.0379,2.03103e+07
+ind_steel_bf_bof,TSP,0.162592,kg/t,Mt,capss_2021_calibrated,capss_2021_calibrated,,2021,7.81056e+06,48.0379,7.81056e+06
+ind_steel_bf_bof,PM10,0.0994733,kg/t,Mt,capss_2021_calibrated,capss_2021_calibrated,,2021,4.77849e+06,48.0379,4.77849e+06
+ind_steel_bf_bof,PM2.5,0.0753536,kg/t,Mt,capss_2021_calibrated,capss_2021_calibrated,,2021,3.61983e+06,48.0379,3.61983e+06
+ind_steel_bf_bof,VOCs,0.371948,kg/t,Mt,capss_2021_calibrated,capss_2021_calibrated,,2021,1.78676e+07,48.0379,1.78676e+07
+ind_steel_bf_bof,NH3,0.0356868,kg/t,Mt,capss_2021_calibrated,capss_2021_calibrated,,2021,1.71432e+06,48.0379,1.71432e+06
+ind_steel_bf_bof,BC,0.000257156,kg/t,Mt,capss_2021_calibrated,capss_2021_calibrated,,2021,12353.2,48.0379,12353.2
+ind_steel_eaf,CO,,kg/t,Mt,not_estimated_by_capss,capss_2021_calibrated,,2021,0,21.9797,
+ind_steel_eaf,NOx,0.166229,kg/t,Mt,capss_2021_calibrated,capss_2021_calibrated,,2021,3.65367e+06,21.9797,3.65367e+06
+ind_steel_eaf,SOx,0.295583,kg/t,Mt,capss_2021_calibrated,capss_2021_calibrated,,2021,6.49683e+06,21.9797,6.49683e+06
+ind_steel_eaf,TSP,0.0175072,kg/t,Mt,capss_2021_calibrated,capss_2021_calibrated,,2021,384803,21.9797,384803
+ind_steel_eaf,PM10,0.0127624,kg/t,Mt,capss_2021_calibrated,capss_2021_calibrated,,2021,280514,21.9797,280514
+ind_steel_eaf,PM2.5,0.00930866,kg/t,Mt,capss_2021_calibrated,capss_2021_calibrated,,2021,204601,21.9797,204601
+ind_steel_eaf,VOCs,0.0916841,kg/t,Mt,capss_2021_calibrated,capss_2021_calibrated,,2021,2.01519e+06,21.9797,2.01519e+06
+ind_steel_eaf,NH3,,kg/t,Mt,not_emitted,capss_2021_calibrated,,2021,0,21.9797,
+ind_steel_eaf,BC,3.37904e-05,kg/t,Mt,capss_2021_calibrated,capss_2021_calibrated,,2021,742.703,21.9797,742.703
+ind_steel_dri,CO,,kg/t,Mt,proxy_source_blank,proxy_group,ind_steel_eaf,2021,0,0.400349,
+ind_steel_dri,NOx,0.166229,kg/t,Mt,proxy_group,proxy_group,ind_steel_eaf,2021,0,0.400349,66549.8
+ind_steel_dri,SOx,0.295583,kg/t,Mt,proxy_group,proxy_group,ind_steel_eaf,2021,0,0.400349,118336
+ind_steel_dri,TSP,0.0175072,kg/t,Mt,proxy_group,proxy_group,ind_steel_eaf,2021,0,0.400349,7008.98
+ind_steel_dri,PM10,0.0127624,kg/t,Mt,proxy_group,proxy_group,ind_steel_eaf,2021,0,0.400349,5109.42
+ind_steel_dri,PM2.5,0.00930866,kg/t,Mt,proxy_group,proxy_group,ind_steel_eaf,2021,0,0.400349,3726.71
+ind_steel_dri,VOCs,0.0916841,kg/t,Mt,proxy_group,proxy_group,ind_steel_eaf,2021,0,0.400349,36705.7
+ind_steel_dri,NH3,,kg/t,Mt,not_emitted,proxy_group,ind_steel_eaf,2021,0,0.400349,
+ind_steel_dri,BC,3.37904e-05,kg/t,Mt,proxy_group,proxy_group,ind_steel_eaf,2021,0,0.400349,13.528
+ind_steel_finishing,CO,0.0141107,kg/t,Mt,capss_2021_calibrated,capss_2021_calibrated,,2021,993650,70.4179,993650
+ind_steel_finishing,NOx,0.0307695,kg/t,Mt,capss_2021_calibrated,capss_2021_calibrated,,2021,2.16673e+06,70.4179,2.16673e+06
+ind_steel_finishing,SOx,0.00270269,kg/t,Mt,capss_2021_calibrated,capss_2021_calibrated,,2021,190318,70.4179,190318
+ind_steel_finishing,TSP,0.00138325,kg/t,Mt,capss_2021_calibrated,capss_2021_calibrated,,2021,97405.7,70.4179,97405.7
+ind_steel_finishing,PM10,0.000951814,kg/t,Mt,capss_2021_calibrated,capss_2021_calibrated,,2021,67024.8,70.4179,67024.8
+ind_steel_finishing,PM2.5,0.000661658,kg/t,Mt,capss_2021_calibrated,capss_2021_calibrated,,2021,46592.6,70.4179,46592.6
+ind_steel_finishing,VOCs,0.00192459,kg/t,Mt,capss_2021_calibrated,capss_2021_calibrated,,2021,135525,70.4179,135525
+ind_steel_finishing,NH3,0.000533902,kg/t,Mt,capss_2021_calibrated,capss_2021_calibrated,,2021,37596.3,70.4179,37596.3
+ind_steel_finishing,BC,0.000139473,kg/t,Mt,capss_2021_calibrated,capss_2021_calibrated,,2021,9821.38,70.4179,9821.38
+ind_chem_process,CO,0.00290864,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,6.12895e+06,2.10715,6.12895e+06
+ind_chem_process,NOx,0.0010145,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,2.1377e+06,2.10715,2.1377e+06
+ind_chem_process,SOx,0.000637913,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,1.34418e+06,2.10715,1.34418e+06
+ind_chem_process,TSP,0.00104002,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,2.19148e+06,2.10715,2.19148e+06
+ind_chem_process,PM10,0.000551262,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,1.16159e+06,2.10715,1.16159e+06
+ind_chem_process,PM2.5,0.000436618,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,920021,2.10715,920021
+ind_chem_process,VOCs,0.0254951,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,5.3722e+07,2.10715,5.3722e+07
+ind_chem_process,NH3,,kg/GJ,EJ,not_estimated_by_capss,capss_2021_calibrated,,2021,0,2.10715,
+ind_chem_process,BC,,kg/GJ,EJ,not_estimated_by_capss,capss_2021_calibrated,,2021,0,2.10715,
+ind_other_process,CO,7.53605e+08,kg/GCAM index unit,index,capss_2021_calibrated,capss_2021_calibrated,,2021,183664,0.000243714,183664
+ind_other_process,NOx,6.74622e+09,kg/GCAM index unit,index,capss_2021_calibrated,capss_2021_calibrated,,2021,1.64415e+06,0.000243714,1.64415e+06
+ind_other_process,SOx,2.0775e+10,kg/GCAM index unit,index,capss_2021_calibrated,capss_2021_calibrated,,2021,5.06317e+06,0.000243714,5.06317e+06
+ind_other_process,TSP,1.63048e+09,kg/GCAM index unit,index,capss_2021_calibrated,capss_2021_calibrated,,2021,397370,0.000243714,397370
+ind_other_process,PM10,1.07231e+09,kg/GCAM index unit,index,capss_2021_calibrated,capss_2021_calibrated,,2021,261336,0.000243714,261336
+ind_other_process,PM2.5,9.65076e+08,kg/GCAM index unit,index,capss_2021_calibrated,capss_2021_calibrated,,2021,235203,0.000243714,235203
+ind_other_process,VOCs,1.50721e+09,kg/GCAM index unit,index,capss_2021_calibrated,capss_2021_calibrated,,2021,367328,0.000243714,367328
+ind_other_process,NH3,,kg/GCAM index unit,index,not_emitted,capss_2021_calibrated,,2021,0,0.000243714,
+ind_other_process,BC,1.87467e+07,kg/GCAM index unit,index,capss_2021_calibrated,capss_2021_calibrated,,2021,4568.84,0.000243714,4568.84
+ind_pulp_paper,CO,0.217143,kg/t,Mt,capss_2021_calibrated,capss_2021_calibrated,,2021,2.35181e+06,10.8307,2.35181e+06
+ind_pulp_paper,NOx,,kg/t,Mt,not_estimated_by_capss,capss_2021_calibrated,,2021,0,10.8307,
+ind_pulp_paper,SOx,0.0107354,kg/t,Mt,capss_2021_calibrated,capss_2021_calibrated,,2021,116272,10.8307,116272
+ind_pulp_paper,TSP,0.00406078,kg/t,Mt,capss_2021_calibrated,capss_2021_calibrated,,2021,43981.1,10.8307,43981.1
+ind_pulp_paper,PM10,0.00245613,kg/t,Mt,capss_2021_calibrated,capss_2021_calibrated,,2021,26601.6,10.8307,26601.6
+ind_pulp_paper,PM2.5,0.0015988,kg/t,Mt,capss_2021_calibrated,capss_2021_calibrated,,2021,17316.1,10.8307,17316.1
+ind_pulp_paper,VOCs,0.000118539,kg/t,Mt,capss_2021_calibrated,capss_2021_calibrated,,2021,1283.86,10.8307,1283.86
+ind_pulp_paper,NH3,,kg/t,Mt,not_estimated_by_capss,capss_2021_calibrated,,2021,0,10.8307,
+ind_pulp_paper,BC,6.42149e-06,kg/t,Mt,capss_2021_calibrated,capss_2021_calibrated,,2021,69.5492,10.8307,69.5492
+ind_food_beverage,CO,,kg/Gcal,Pcal,not_emitted,capss_2021_calibrated,,2021,0,59.3608,
+ind_food_beverage,NOx,,kg/Gcal,Pcal,not_emitted,capss_2021_calibrated,,2021,0,59.3608,
+ind_food_beverage,SOx,,kg/Gcal,Pcal,not_emitted,capss_2021_calibrated,,2021,0,59.3608,
+ind_food_beverage,TSP,,kg/Gcal,Pcal,not_estimated_by_capss,capss_2021_calibrated,,2021,0,59.3608,
+ind_food_beverage,PM10,,kg/Gcal,Pcal,not_estimated_by_capss,capss_2021_calibrated,,2021,0,59.3608,
+ind_food_beverage,PM2.5,,kg/Gcal,Pcal,not_estimated_by_capss,capss_2021_calibrated,,2021,0,59.3608,
+ind_food_beverage,VOCs,0.994008,kg/Gcal,Pcal,capss_2021_calibrated,capss_2021_calibrated,,2021,5.90051e+07,59.3608,5.90051e+07
+ind_food_beverage,NH3,,kg/Gcal,Pcal,not_emitted,capss_2021_calibrated,,2021,0,59.3608,
+ind_food_beverage,BC,,kg/Gcal,Pcal,not_emitted,capss_2021_calibrated,,2021,0,59.3608,
+ind_asphalt,CO,0.00261343,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,154799,0.0592319,154799
+ind_asphalt,NOx,0.0119233,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,706239,0.0592319,706239
+ind_asphalt,SOx,0.00262179,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,155294,0.0592319,155294
+ind_asphalt,TSP,6.53793e-05,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,3872.54,0.0592319,3872.54
+ind_asphalt,PM10,6.14399e-05,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,3639.2,0.0592319,3639.2
+ind_asphalt,PM2.5,4.19611e-05,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,2485.43,0.0592319,2485.43
+ind_asphalt,VOCs,0.0156234,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,925403,0.0592319,925403
+ind_asphalt,NH3,0.000135756,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,8041.06,0.0592319,8041.06
+ind_asphalt,BC,7.12388e-06,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,421.961,0.0592319,421.961
+slv_industrial,CO,,kg/GCAM index unit,index,not_emitted,capss_2021_calibrated,,2021,0,0.000243714,
+slv_industrial,NOx,,kg/GCAM index unit,index,not_emitted,capss_2021_calibrated,,2021,0,0.000243714,
+slv_industrial,SOx,,kg/GCAM index unit,index,not_emitted,capss_2021_calibrated,,2021,0,0.000243714,
+slv_industrial,TSP,,kg/GCAM index unit,index,not_estimated_by_capss,capss_2021_calibrated,,2021,0,0.000243714,
+slv_industrial,PM10,,kg/GCAM index unit,index,not_estimated_by_capss,capss_2021_calibrated,,2021,0,0.000243714,
+slv_industrial,PM2.5,,kg/GCAM index unit,index,not_estimated_by_capss,capss_2021_calibrated,,2021,0,0.000243714,
+slv_industrial,VOCs,9.33116e+11,kg/GCAM index unit,index,capss_2021_calibrated,capss_2021_calibrated,,2021,2.27413e+08,0.000243714,2.27413e+08
+slv_industrial,NH3,,kg/GCAM index unit,index,not_emitted,capss_2021_calibrated,,2021,0,0.000243714,
+slv_industrial,BC,,kg/GCAM index unit,index,not_emitted,capss_2021_calibrated,,2021,0,0.000243714,
+slv_domestic,CO,,kg/GCAM index unit,index,not_emitted,capss_2021_calibrated,,2021,0,0.0008,
+slv_domestic,NOx,,kg/GCAM index unit,index,not_emitted,capss_2021_calibrated,,2021,0,0.0008,
+slv_domestic,SOx,,kg/GCAM index unit,index,not_emitted,capss_2021_calibrated,,2021,0,0.0008,
+slv_domestic,TSP,,kg/GCAM index unit,index,not_emitted,capss_2021_calibrated,,2021,0,0.0008,
+slv_domestic,PM10,,kg/GCAM index unit,index,not_emitted,capss_2021_calibrated,,2021,0,0.0008,
+slv_domestic,PM2.5,,kg/GCAM index unit,index,not_emitted,capss_2021_calibrated,,2021,0,0.0008,
+slv_domestic,VOCs,3.94955e+11,kg/GCAM index unit,index,capss_2021_calibrated,capss_2021_calibrated,,2021,3.15964e+08,0.0008,3.15964e+08
+slv_domestic,NH3,,kg/GCAM index unit,index,not_emitted,capss_2021_calibrated,,2021,0,0.0008,
+slv_domestic,BC,,kg/GCAM index unit,index,not_emitted,capss_2021_calibrated,,2021,0,0.0008,
+trn_car_liquids,CO,0.1691,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,6.16448e+07,0.364547,6.16448e+07
+trn_car_liquids,NOx,0.0656803,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,2.39436e+07,0.364547,2.39436e+07
+trn_car_liquids,SOx,0.000309804,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,112938,0.364547,112938
+trn_car_liquids,TSP,0.000422672,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,154084,0.364547,154084
+trn_car_liquids,PM10,0.000422672,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,154084,0.364547,154084
+trn_car_liquids,PM2.5,0.000388858,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,141757,0.364547,141757
+trn_car_liquids,VOCs,0.0303985,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,1.10817e+07,0.364547,1.10817e+07
+trn_car_liquids,NH3,0.00337731,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,1.23119e+06,0.364547,1.23119e+06
+trn_car_liquids,BC,0.000133137,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,48534.7,0.364547,48534.7
+trn_lct_liquids,CO,0.0239987,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,7.53625e+06,0.314028,7.53625e+06
+trn_lct_liquids,NOx,0.248846,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,7.81445e+07,0.314028,7.81445e+07
+trn_lct_liquids,SOx,0.000100703,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,31623.4,0.314028,31623.4
+trn_lct_liquids,TSP,0.00128444,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,403350,0.314028,403350
+trn_lct_liquids,PM10,0.00128444,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,403350,0.314028,403350
+trn_lct_liquids,PM2.5,0.00118168,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,371082,0.314028,371082
+trn_lct_liquids,VOCs,0.00649496,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,2.0396e+06,0.314028,2.0396e+06
+trn_lct_liquids,NH3,0.000665432,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,208964,0.314028,208964
+trn_lct_liquids,BC,0.000663995,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,208513,0.314028,208513
+trn_ldv_hybrid,CO,0.1691,kg/GJ,EJ,proxy_group,proxy_group,trn_car_liquids,2021,0,0,
+trn_ldv_hybrid,NOx,0.0656803,kg/GJ,EJ,proxy_group,proxy_group,trn_car_liquids,2021,0,0,
+trn_ldv_hybrid,SOx,0.000309804,kg/GJ,EJ,proxy_group,proxy_group,trn_car_liquids,2021,0,0,
+trn_ldv_hybrid,TSP,0.000422672,kg/GJ,EJ,proxy_group,proxy_group,trn_car_liquids,2021,0,0,
+trn_ldv_hybrid,PM10,0.000422672,kg/GJ,EJ,proxy_group,proxy_group,trn_car_liquids,2021,0,0,
+trn_ldv_hybrid,PM2.5,0.000388858,kg/GJ,EJ,proxy_group,proxy_group,trn_car_liquids,2021,0,0,
+trn_ldv_hybrid,VOCs,0.0303985,kg/GJ,EJ,proxy_group,proxy_group,trn_car_liquids,2021,0,0,
+trn_ldv_hybrid,NH3,0.00337731,kg/GJ,EJ,proxy_group,proxy_group,trn_car_liquids,2021,0,0,
+trn_ldv_hybrid,BC,0.000133137,kg/GJ,EJ,proxy_group,proxy_group,trn_car_liquids,2021,0,0,
+trn_road_ng,CO,0.0231813,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,1.00627e+06,0.0434088,1.00627e+06
+trn_road_ng,NOx,0.135108,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,5.86487e+06,0.0434088,5.86487e+06
+trn_road_ng,SOx,,kg/GJ,EJ,not_emitted,capss_2021_calibrated,,2021,0,0.0434088,
+trn_road_ng,TSP,0.000210076,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,9119.17,0.0434088,9119.17
+trn_road_ng,PM10,0.000210076,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,9119.17,0.0434088,9119.17
+trn_road_ng,PM2.5,0.00019327,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,8389.63,0.0434088,8389.63
+trn_road_ng,VOCs,0.19588,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,8.50294e+06,0.0434088,8.50294e+06
+trn_road_ng,NH3,0.000167505,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,7271.2,0.0434088,7271.2
+trn_road_ng,BC,,kg/GJ,EJ,not_estimated_by_capss,capss_2021_calibrated,,2021,0,0.0434088,
+trn_bus_liquids,CO,0.0244173,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,6.14821e+06,0.251797,6.14821e+06
+trn_bus_liquids,NOx,0.0843845,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,2.12478e+07,0.251797,2.12478e+07
+trn_bus_liquids,SOx,5.5585e-05,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,13996.1,0.251797,13996.1
+trn_bus_liquids,TSP,0.00123182,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,310169,0.251797,310169
+trn_bus_liquids,PM10,0.00123182,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,310169,0.251797,310169
+trn_bus_liquids,PM2.5,0.00113328,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,285356,0.251797,285356
+trn_bus_liquids,VOCs,0.00191079,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,481131,0.251797,481131
+trn_bus_liquids,NH3,0.000137222,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,34552.1,0.251797,34552.1
+trn_bus_liquids,BC,0.000727189,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,183104,0.251797,183104
+trn_bus_hybrid,CO,0.0244173,kg/GJ,EJ,proxy_group,proxy_group,trn_bus_liquids,2021,0,0,
+trn_bus_hybrid,NOx,0.0843845,kg/GJ,EJ,proxy_group,proxy_group,trn_bus_liquids,2021,0,0,
+trn_bus_hybrid,SOx,5.5585e-05,kg/GJ,EJ,proxy_group,proxy_group,trn_bus_liquids,2021,0,0,
+trn_bus_hybrid,TSP,0.00123182,kg/GJ,EJ,proxy_group,proxy_group,trn_bus_liquids,2021,0,0,
+trn_bus_hybrid,PM10,0.00123182,kg/GJ,EJ,proxy_group,proxy_group,trn_bus_liquids,2021,0,0,
+trn_bus_hybrid,PM2.5,0.00113328,kg/GJ,EJ,proxy_group,proxy_group,trn_bus_liquids,2021,0,0,
+trn_bus_hybrid,VOCs,0.00191079,kg/GJ,EJ,proxy_group,proxy_group,trn_bus_liquids,2021,0,0,
+trn_bus_hybrid,NH3,0.000137222,kg/GJ,EJ,proxy_group,proxy_group,trn_bus_liquids,2021,0,0,
+trn_bus_hybrid,BC,0.000727189,kg/GJ,EJ,proxy_group,proxy_group,trn_bus_liquids,2021,0,0,
+trn_truck_liquids,CO,0.0755558,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,2.92855e+07,0.387601,2.92855e+07
+trn_truck_liquids,NOx,0.402476,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,1.56e+08,0.387601,1.56e+08
+trn_truck_liquids,SOx,0.000197765,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,76653.9,0.387601,76653.9
+trn_truck_liquids,TSP,0.00655,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,2.53879e+06,0.387601,2.53879e+06
+trn_truck_liquids,PM10,0.00655,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,2.53879e+06,0.387601,2.53879e+06
+trn_truck_liquids,PM2.5,0.006026,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,2.33568e+06,0.387601,2.33568e+06
+trn_truck_liquids,VOCs,0.011462,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,4.44267e+06,0.387601,4.44267e+06
+trn_truck_liquids,NH3,0.000438227,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,169857,0.387601,169857
+trn_truck_liquids,BC,0.00364602,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,1.4132e+06,0.387601,1.4132e+06
+trn_truck_hybrid,CO,0.0755558,kg/GJ,EJ,proxy_group,proxy_group,trn_truck_liquids,2021,0,0,
+trn_truck_hybrid,NOx,0.402476,kg/GJ,EJ,proxy_group,proxy_group,trn_truck_liquids,2021,0,0,
+trn_truck_hybrid,SOx,0.000197765,kg/GJ,EJ,proxy_group,proxy_group,trn_truck_liquids,2021,0,0,
+trn_truck_hybrid,TSP,0.00655,kg/GJ,EJ,proxy_group,proxy_group,trn_truck_liquids,2021,0,0,
+trn_truck_hybrid,PM10,0.00655,kg/GJ,EJ,proxy_group,proxy_group,trn_truck_liquids,2021,0,0,
+trn_truck_hybrid,PM2.5,0.006026,kg/GJ,EJ,proxy_group,proxy_group,trn_truck_liquids,2021,0,0,
+trn_truck_hybrid,VOCs,0.011462,kg/GJ,EJ,proxy_group,proxy_group,trn_truck_liquids,2021,0,0,
+trn_truck_hybrid,NH3,0.000438227,kg/GJ,EJ,proxy_group,proxy_group,trn_truck_liquids,2021,0,0,
+trn_truck_hybrid,BC,0.00364602,kg/GJ,EJ,proxy_group,proxy_group,trn_truck_liquids,2021,0,0,
+trn_2w_liquids,CO,1.44226,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,2.90078e+07,0.0201127,2.90078e+07
+trn_2w_liquids,NOx,0.10333,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,2.07824e+06,0.0201127,2.07824e+06
+trn_2w_liquids,SOx,0.000615812,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,12385.6,0.0201127,12385.6
+trn_2w_liquids,TSP,0.00410621,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,82586.9,0.0201127,82586.9
+trn_2w_liquids,PM10,0.00410621,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,82586.9,0.0201127,82586.9
+trn_2w_liquids,PM2.5,0.00377771,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,75980,0.0201127,75980
+trn_2w_liquids,VOCs,0.146878,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,2.9541e+06,0.0201127,2.9541e+06
+trn_2w_liquids,NH3,0.00269217,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,54146.7,0.0201127,54146.7
+trn_2w_liquids,BC,,kg/GJ,EJ,not_estimated_by_capss,capss_2021_calibrated,,2021,0,0.0201127,
+trn_nonexhaust_ldv,CO,,g/pass-km,billion pass-km,not_emitted,capss_2021_calibrated,,2021,0,334.761,
+trn_nonexhaust_ldv,NOx,,g/pass-km,billion pass-km,not_emitted,capss_2021_calibrated,,2021,0,334.761,
+trn_nonexhaust_ldv,SOx,,g/pass-km,billion pass-km,not_emitted,capss_2021_calibrated,,2021,0,334.761,
+trn_nonexhaust_ldv,TSP,0.409346,g/pass-km,billion pass-km,capss_2021_calibrated,capss_2021_calibrated,,2021,1.37033e+08,334.761,1.37033e+08
+trn_nonexhaust_ldv,PM10,0.0843161,g/pass-km,billion pass-km,capss_2021_calibrated,capss_2021_calibrated,,2021,2.82257e+07,334.761,2.82257e+07
+trn_nonexhaust_ldv,PM2.5,0.0192096,g/pass-km,billion pass-km,capss_2021_calibrated,capss_2021_calibrated,,2021,6.43064e+06,334.761,6.43064e+06
+trn_nonexhaust_ldv,VOCs,,g/pass-km,billion pass-km,not_emitted,capss_2021_calibrated,,2021,0,334.761,
+trn_nonexhaust_ldv,NH3,,g/pass-km,billion pass-km,not_emitted,capss_2021_calibrated,,2021,0,334.761,
+trn_nonexhaust_ldv,BC,0.000201441,g/pass-km,billion pass-km,capss_2021_calibrated,capss_2021_calibrated,,2021,67434.7,334.761,67434.7
+trn_nonexhaust_bus,CO,,g/pass-km,billion pass-km,not_emitted,capss_2021_calibrated,,2021,0,500.246,
+trn_nonexhaust_bus,NOx,,g/pass-km,billion pass-km,not_emitted,capss_2021_calibrated,,2021,0,500.246,
+trn_nonexhaust_bus,SOx,,g/pass-km,billion pass-km,not_emitted,capss_2021_calibrated,,2021,0,500.246,
+trn_nonexhaust_bus,TSP,0.0205137,g/pass-km,billion pass-km,capss_2021_calibrated,capss_2021_calibrated,,2021,1.02619e+07,500.246,1.02619e+07
+trn_nonexhaust_bus,PM10,0.00716318,g/pass-km,billion pass-km,capss_2021_calibrated,capss_2021_calibrated,,2021,3.58335e+06,500.246,3.58335e+06
+trn_nonexhaust_bus,PM2.5,0.00106487,g/pass-km,billion pass-km,capss_2021_calibrated,capss_2021_calibrated,,2021,532696,500.246,532696
+trn_nonexhaust_bus,VOCs,,g/pass-km,billion pass-km,not_emitted,capss_2021_calibrated,,2021,0,500.246,
+trn_nonexhaust_bus,NH3,,g/pass-km,billion pass-km,not_emitted,capss_2021_calibrated,,2021,0,500.246,
+trn_nonexhaust_bus,BC,1.15312e-05,g/pass-km,billion pass-km,capss_2021_calibrated,capss_2021_calibrated,,2021,5768.43,500.246,5768.43
+trn_nonexhaust_truck,CO,,g/ton-km,billion ton-km,not_emitted,capss_2021_calibrated,,2021,0,183.181,
+trn_nonexhaust_truck,NOx,,g/ton-km,billion ton-km,not_emitted,capss_2021_calibrated,,2021,0,183.181,
+trn_nonexhaust_truck,SOx,,g/ton-km,billion ton-km,not_emitted,capss_2021_calibrated,,2021,0,183.181,
+trn_nonexhaust_truck,TSP,0.187047,g/ton-km,billion ton-km,capss_2021_calibrated,capss_2021_calibrated,,2021,3.42634e+07,183.181,3.42634e+07
+trn_nonexhaust_truck,PM10,0.0409249,g/ton-km,billion ton-km,capss_2021_calibrated,capss_2021_calibrated,,2021,7.49667e+06,183.181,7.49667e+06
+trn_nonexhaust_truck,PM2.5,0.00886108,g/ton-km,billion ton-km,capss_2021_calibrated,capss_2021_calibrated,,2021,1.62318e+06,183.181,1.62318e+06
+trn_nonexhaust_truck,VOCs,,g/ton-km,billion ton-km,not_emitted,capss_2021_calibrated,,2021,0,183.181,
+trn_nonexhaust_truck,NH3,,g/ton-km,billion ton-km,not_emitted,capss_2021_calibrated,,2021,0,183.181,
+trn_nonexhaust_truck,BC,9.32189e-05,g/ton-km,billion ton-km,capss_2021_calibrated,capss_2021_calibrated,,2021,17075.9,183.181,17075.9
+trn_rail_diesel,CO,0.129952,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,1.75304e+06,0.0134899,1.75304e+06
+trn_rail_diesel,NOx,0.317863,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,4.28794e+06,0.0134899,4.28794e+06
+trn_rail_diesel,SOx,0.00811246,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,109436,0.0134899,109436
+trn_rail_diesel,TSP,0.0205988,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,277876,0.0134899,277876
+trn_rail_diesel,PM10,0.0205988,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,277876,0.0134899,277876
+trn_rail_diesel,PM2.5,0.01895,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,255634,0.0134899,255634
+trn_rail_diesel,VOCs,0.0520642,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,702341,0.0134899,702341
+trn_rail_diesel,NH3,0.000578488,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,7803.75,0.0134899,7803.75
+trn_rail_diesel,BC,0.014615,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,197155,0.0134899,197155
+trn_aviation_domestic,CO,0.0108094,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,1.77061e+06,0.163803,1.77061e+06
+trn_aviation_domestic,NOx,0.0232918,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,3.81527e+06,0.163803,3.81527e+06
+trn_aviation_domestic,SOx,0.00176213,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,288641,0.163803,288641
+trn_aviation_domestic,TSP,0.000211664,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,34671.1,0.163803,34671.1
+trn_aviation_domestic,PM10,0.000211664,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,34671.1,0.163803,34671.1
+trn_aviation_domestic,PM2.5,0.000209491,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,34315.2,0.163803,34315.2
+trn_aviation_domestic,VOCs,0.00102619,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,168093,0.163803,168093
+trn_aviation_domestic,NH3,3.72177e-07,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,60.9638,0.163803,60.9638
+trn_aviation_domestic,BC,0.000156611,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,25653.4,0.163803,25653.4
+trn_aviation_intl,CO,0.0546037,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,824854,0.0151062,824854
+trn_aviation_intl,NOx,0.127442,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,1.92517e+06,0.0151062,1.92517e+06
+trn_aviation_intl,SOx,0.008317,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,125638,0.0151062,125638
+trn_aviation_intl,TSP,0.000894153,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,13507.2,0.0151062,13507.2
+trn_aviation_intl,PM10,0.000894153,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,13507.2,0.0151062,13507.2
+trn_aviation_intl,PM2.5,0.000870366,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,13147.9,0.0151062,13147.9
+trn_aviation_intl,VOCs,0.00409436,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,61850.3,0.0151062,61850.3
+trn_aviation_intl,NH3,5.36396e-06,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,81.0291,0.0151062,81.0291
+trn_aviation_intl,BC,0.000641572,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,9691.72,0.0151062,9691.72
+trn_aviation_h2,CO,,kg/GJ,EJ,not_emitted,proxy_group,trn_aviation_domestic,2021,0,0,
+trn_aviation_h2,NOx,0.0232918,kg/GJ,EJ,proxy_group,proxy_group,trn_aviation_domestic,2021,0,0,
+trn_aviation_h2,SOx,,kg/GJ,EJ,not_emitted,proxy_group,trn_aviation_domestic,2021,0,0,
+trn_aviation_h2,TSP,,kg/GJ,EJ,not_emitted,proxy_group,trn_aviation_domestic,2021,0,0,
+trn_aviation_h2,PM10,,kg/GJ,EJ,not_emitted,proxy_group,trn_aviation_domestic,2021,0,0,
+trn_aviation_h2,PM2.5,,kg/GJ,EJ,not_emitted,proxy_group,trn_aviation_domestic,2021,0,0,
+trn_aviation_h2,VOCs,,kg/GJ,EJ,not_emitted,proxy_group,trn_aviation_domestic,2021,0,0,
+trn_aviation_h2,NH3,,kg/GJ,EJ,not_emitted,proxy_group,trn_aviation_domestic,2021,0,0,
+trn_aviation_h2,BC,,kg/GJ,EJ,not_emitted,proxy_group,trn_aviation_domestic,2021,0,0,
+trn_shipping,CO,0.27924,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,1.21873e+08,0.436446,1.21873e+08
+trn_shipping,NOx,0.36661,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,1.60005e+08,0.436446,1.60005e+08
+trn_shipping,SOx,0.0180364,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,7.87192e+06,0.436446,7.87192e+06
+trn_shipping,TSP,0.0211693,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,9.23926e+06,0.436446,9.23926e+06
+trn_shipping,PM10,0.0211693,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,9.23926e+06,0.436446,9.23926e+06
+trn_shipping,PM2.5,0.0197807,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,8.63322e+06,0.436446,8.63322e+06
+trn_shipping,VOCs,0.115642,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,5.04713e+07,0.436446,5.04713e+07
+trn_shipping,NH3,3.36041e-05,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,14666.4,0.436446,14666.4
+trn_shipping,BC,0.00271479,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,1.18486e+06,0.436446,1.18486e+06
+trn_nonroad_construction,CO,1.87714,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,4.38145e+07,0.0233411,4.38145e+07
+trn_nonroad_construction,NOx,4.136,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,9.65389e+07,0.0233411,9.65389e+07
+trn_nonroad_construction,SOx,0.00219495,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,51232.5,0.0233411,51232.5
+trn_nonroad_construction,TSP,0.222626,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,5.19633e+06,0.0233411,5.19633e+06
+trn_nonroad_construction,PM10,0.222626,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,5.19633e+06,0.0233411,5.19633e+06
+trn_nonroad_construction,PM2.5,0.204816,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,4.78062e+06,0.0233411,4.78062e+06
+trn_nonroad_construction,VOCs,0.49786,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,1.16206e+07,0.0233411,1.16206e+07
+trn_nonroad_construction,NH3,0.0016518,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,38554.9,0.0233411,38554.9
+trn_nonroad_construction,BC,0.157962,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,3.68701e+06,0.0233411,3.68701e+06
+trn_nonroad_agriculture,CO,0.445687,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,6.59692e+06,0.0148017,6.59692e+06
+trn_nonroad_agriculture,NOx,1.0263,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,1.5191e+07,0.0148017,1.5191e+07
+trn_nonroad_agriculture,SOx,0.000265846,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,3934.97,0.0148017,3934.97
+trn_nonroad_agriculture,TSP,0.0842983,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,1.24776e+06,0.0148017,1.24776e+06
+trn_nonroad_agriculture,PM10,0.0842983,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,1.24776e+06,0.0148017,1.24776e+06
+trn_nonroad_agriculture,PM2.5,0.0775536,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,1.14793e+06,0.0148017,1.14793e+06
+trn_nonroad_agriculture,VOCs,0.12067,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,1.78613e+06,0.0148017,1.78613e+06
+trn_nonroad_agriculture,NH3,0.00336913,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,49868.8,0.0148017,49868.8
+trn_nonroad_agriculture,BC,0.0598125,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,885327,0.0148017,885327
+bld_resid_gas,CO,0.0170811,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,6.98044e+06,0.408665,6.98044e+06
+bld_resid_gas,NOx,0.0986619,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,4.03197e+07,0.408665,4.03197e+07
+bld_resid_gas,SOx,0.000266694,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,108988,0.408665,108988
+bld_resid_gas,TSP,0.000800081,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,326965,0.408665,326965
+bld_resid_gas,PM10,0.000800081,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,326965,0.408665,326965
+bld_resid_gas,PM2.5,0.000800081,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,326965,0.408665,326965
+bld_resid_gas,VOCs,0.00480048,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,1.96179e+06,0.408665,1.96179e+06
+bld_resid_gas,NH3,0.00136014,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,555841,0.408665,555841
+bld_resid_gas,BC,0.000307231,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,125555,0.408665,125555
+bld_resid_liquids,CO,0.0107504,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,1.25191e+06,0.116452,1.25191e+06
+bld_resid_liquids,NOx,0.0489129,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,5.69602e+06,0.116452,5.69602e+06
+bld_resid_liquids,SOx,0.000801219,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,93303.7,0.116452,93303.7
+bld_resid_liquids,TSP,0.00146194,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,170246,0.116452,170246
+bld_resid_liquids,PM10,0.00138137,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,160863,0.116452,160863
+bld_resid_liquids,PM2.5,0.00118201,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,137648,0.116452,137648
+bld_resid_liquids,VOCs,0.000900564,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,104873,0.116452,104873
+bld_resid_liquids,NH3,0.00155532,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,181120,0.116452,181120
+bld_resid_liquids,BC,0.000252672,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,29424.2,0.116452,29424.2
+bld_resid_coal,CO,1.66189,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,1.44701e+07,0.00870702,1.44701e+07
+bld_resid_coal,NOx,0.300895,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,2.6199e+06,0.00870702,2.6199e+06
+bld_resid_coal,SOx,0.531598,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,4.62863e+06,0.00870702,4.62863e+06
+bld_resid_coal,TSP,0.0309669,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,269629,0.00870702,269629
+bld_resid_coal,PM10,0.0237516,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,206806,0.00870702,206806
+bld_resid_coal,PM2.5,0.0123713,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,107717,0.00870702,107717
+bld_resid_coal,VOCs,0.00206446,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,17975.3,0.00870702,17975.3
+bld_resid_coal,NH3,1.44512e-05,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,125.827,0.00870702,125.827
+bld_resid_coal,BC,0.000232159,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,2021.41,0.00870702,2021.41
+bld_resid_biomass,CO,14.0686,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,6.18369e+07,0.0043954,6.18369e+07
+bld_resid_biomass,NOx,0.571752,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,2.51308e+06,0.0043954,2.51308e+06
+bld_resid_biomass,SOx,0.0149065,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,65519.8,0.0043954,65519.8
+bld_resid_biomass,TSP,0.912064,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,4.00889e+06,0.0043954,4.00889e+06
+bld_resid_biomass,PM10,0.449422,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,1.97539e+06,0.0043954,1.97539e+06
+bld_resid_biomass,PM2.5,0.302872,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,1.33124e+06,0.0043954,1.33124e+06
+bld_resid_biomass,VOCs,4.082,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,1.7942e+07,0.0043954,1.7942e+07
+bld_resid_biomass,NH3,0.00158135,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,6950.67,0.0043954,6950.67
+bld_resid_biomass,BC,0.0510562,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,224413,0.0043954,224413
+bld_comm_gas,CO,0.0998196,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,1.52456e+07,0.152731,1.52456e+07
+bld_comm_gas,NOx,0.126947,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,1.93888e+07,0.152731,1.93888e+07
+bld_comm_gas,SOx,0.000201939,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,30842.4,0.152731,30842.4
+bld_comm_gas,TSP,8.85123e-05,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,13518.6,0.152731,13518.6
+bld_comm_gas,PM10,8.85123e-05,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,13518.6,0.152731,13518.6
+bld_comm_gas,PM2.5,8.85123e-05,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,13518.6,0.152731,13518.6
+bld_comm_gas,VOCs,0.00309371,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,472507,0.152731,472507
+bld_comm_gas,NH3,0.000876552,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,133877,0.152731,133877
+bld_comm_gas,BC,3.39887e-05,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,5191.14,0.152731,5191.14
+bld_comm_liquids,CO,0.0188489,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,2.07875e+06,0.110285,2.07875e+06
+bld_comm_liquids,NOx,0.107178,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,1.18201e+07,0.110285,1.18201e+07
+bld_comm_liquids,SOx,0.0230202,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,2.53878e+06,0.110285,2.53878e+06
+bld_comm_liquids,TSP,0.000753224,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,83069.3,0.110285,83069.3
+bld_comm_liquids,PM10,0.00070265,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,77491.7,0.110285,77491.7
+bld_comm_liquids,PM2.5,0.000458269,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,50540.2,0.110285,50540.2
+bld_comm_liquids,VOCs,0.00215235,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,237371,0.110285,237371
+bld_comm_liquids,NH3,0.00253841,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,279948,0.110285,279948
+bld_comm_liquids,BC,7.55277e-05,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,8329.57,0.110285,8329.57
+bld_comm_biomass,CO,0.00181727,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,45282.3,0.0249177,45282.3
+bld_comm_biomass,NOx,0.00614696,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,153168,0.0249177,153168
+bld_comm_biomass,SOx,0.00150434,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,37484.7,0.0249177,37484.7
+bld_comm_biomass,TSP,0.000211401,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,5267.63,0.0249177,5267.63
+bld_comm_biomass,PM10,0.000188352,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,4693.31,0.0249177,4693.31
+bld_comm_biomass,PM2.5,0.000101919,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,2539.59,0.0249177,2539.59
+bld_comm_biomass,VOCs,8.09082e-05,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,2016.05,0.0249177,2016.05
+bld_comm_biomass,NH3,0.0110873,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,276270,0.0249177,276270
+bld_comm_biomass,BC,,kg/GJ,EJ,not_estimated_by_capss,capss_2021_calibrated,,2021,0,0.0249177,
+agr_fertilizer,CO,,kg/t N,Mt N,not_emitted,capss_2021_calibrated,,2021,0,0.227926,
+agr_fertilizer,NOx,,kg/t N,Mt N,not_estimated_by_capss,capss_2021_calibrated,,2021,0,0.227926,
+agr_fertilizer,SOx,,kg/t N,Mt N,not_emitted,capss_2021_calibrated,,2021,0,0.227926,
+agr_fertilizer,TSP,,kg/t N,Mt N,not_emitted,capss_2021_calibrated,,2021,0,0.227926,
+agr_fertilizer,PM10,,kg/t N,Mt N,not_emitted,capss_2021_calibrated,,2021,0,0.227926,
+agr_fertilizer,PM2.5,,kg/t N,Mt N,not_emitted,capss_2021_calibrated,,2021,0,0.227926,
+agr_fertilizer,VOCs,,kg/t N,Mt N,not_emitted,capss_2021_calibrated,,2021,0,0.227926,
+agr_fertilizer,NH3,82.5577,kg/t N,Mt N,capss_2021_calibrated,capss_2021_calibrated,,2021,1.8817e+07,0.227926,1.8817e+07
+agr_fertilizer,BC,,kg/t N,Mt N,not_emitted,capss_2021_calibrated,,2021,0,0.227926,
+agr_beef,CO,,kg/t,Mt,not_emitted,capss_2021_calibrated,,2021,0,0.345716,
+agr_beef,NOx,,kg/t,Mt,not_estimated_by_capss,capss_2021_calibrated,,2021,0,0.345716,
+agr_beef,SOx,,kg/t,Mt,not_emitted,capss_2021_calibrated,,2021,0,0.345716,
+agr_beef,TSP,7.36915,kg/t,Mt,capss_2021_calibrated,capss_2021_calibrated,,2021,2.54764e+06,0.345716,2.54764e+06
+agr_beef,PM10,2.45638,kg/t,Mt,capss_2021_calibrated,capss_2021_calibrated,,2021,849213,0.345716,849213
+agr_beef,PM2.5,1.63759,kg/t,Mt,capss_2021_calibrated,capss_2021_calibrated,,2021,566142,0.345716,566142
+agr_beef,VOCs,,kg/t,Mt,not_estimated_by_capss,capss_2021_calibrated,,2021,0,0.345716,
+agr_beef,NH3,148.239,kg/t,Mt,capss_2021_calibrated,capss_2021_calibrated,,2021,5.12488e+07,0.345716,5.12488e+07
+agr_beef,BC,0.0844996,kg/t,Mt,capss_2021_calibrated,capss_2021_calibrated,,2021,29212.9,0.345716,29212.9
+agr_dairy,CO,,kg/t,Mt,not_emitted,capss_2021_calibrated,,2021,0,2.04113,
+agr_dairy,NOx,,kg/t,Mt,not_estimated_by_capss,capss_2021_calibrated,,2021,0,2.04113,
+agr_dairy,SOx,,kg/t,Mt,not_emitted,capss_2021_calibrated,,2021,0,2.04113,
+agr_dairy,TSP,0.212473,kg/t,Mt,capss_2021_calibrated,capss_2021_calibrated,,2021,433684,2.04113,433684
+agr_dairy,PM10,0.0708243,kg/t,Mt,capss_2021_calibrated,capss_2021_calibrated,,2021,144561,2.04113,144561
+agr_dairy,PM2.5,0.0452488,kg/t,Mt,capss_2021_calibrated,capss_2021_calibrated,,2021,92358.6,2.04113,92358.6
+agr_dairy,VOCs,,kg/t,Mt,not_estimated_by_capss,capss_2021_calibrated,,2021,0,2.04113,
+agr_dairy,NH3,4.83966,kg/t,Mt,capss_2021_calibrated,capss_2021_calibrated,,2021,9.87835e+06,2.04113,9.87835e+06
+agr_dairy,BC,0.00233484,kg/t,Mt,capss_2021_calibrated,capss_2021_calibrated,,2021,4765.7,2.04113,4765.7
+agr_swine,CO,,kg/t,Mt,not_emitted,capss_2021_calibrated,,2021,0,1.41319,
+agr_swine,NOx,,kg/t,Mt,not_estimated_by_capss,capss_2021_calibrated,,2021,0,1.41319,
+agr_swine,SOx,,kg/t,Mt,not_emitted,capss_2021_calibrated,,2021,0,1.41319,
+agr_swine,TSP,8.28721,kg/t,Mt,capss_2021_calibrated,capss_2021_calibrated,,2021,1.17114e+07,1.41319,1.17114e+07
+agr_swine,PM10,2.7624,kg/t,Mt,capss_2021_calibrated,capss_2021_calibrated,,2021,3.90381e+06,1.41319,3.90381e+06
+agr_swine,PM2.5,0.451709,kg/t,Mt,capss_2021_calibrated,capss_2021_calibrated,,2021,638351,1.41319,638351
+agr_swine,VOCs,,kg/t,Mt,not_estimated_by_capss,capss_2021_calibrated,,2021,0,1.41319,
+agr_swine,NH3,56.218,kg/t,Mt,capss_2021_calibrated,capss_2021_calibrated,,2021,7.94468e+07,1.41319,7.94468e+07
+agr_swine,BC,9.03418e-05,kg/t,Mt,capss_2021_calibrated,capss_2021_calibrated,,2021,127.67,1.41319,127.67
+agr_poultry,CO,,kg/t,Mt,not_emitted,capss_2021_calibrated,,2021,0,1.78242,
+agr_poultry,NOx,,kg/t,Mt,not_estimated_by_capss,capss_2021_calibrated,,2021,0,1.78242,
+agr_poultry,SOx,,kg/t,Mt,not_emitted,capss_2021_calibrated,,2021,0,1.78242,
+agr_poultry,TSP,10.9718,kg/t,Mt,capss_2021_calibrated,capss_2021_calibrated,,2021,1.95564e+07,1.78242,1.95564e+07
+agr_poultry,PM10,0.858316,kg/t,Mt,capss_2021_calibrated,capss_2021_calibrated,,2021,1.52988e+06,1.78242,1.52988e+06
+agr_poultry,PM2.5,0.111615,kg/t,Mt,capss_2021_calibrated,capss_2021_calibrated,,2021,198945,1.78242,198945
+agr_poultry,VOCs,,kg/t,Mt,not_estimated_by_capss,capss_2021_calibrated,,2021,0,1.78242,
+agr_poultry,NH3,22.0333,kg/t,Mt,capss_2021_calibrated,capss_2021_calibrated,,2021,3.92726e+07,1.78242,3.92726e+07
+agr_poultry,BC,2.2323e-05,kg/t,Mt,capss_2021_calibrated,capss_2021_calibrated,,2021,39.7889,1.78242,39.7889
+agr_other_livestock,CO,,kg/t,Mt,not_emitted,capss_2021_calibrated,,2021,0,0.0014979,
+agr_other_livestock,NOx,,kg/t,Mt,not_estimated_by_capss,capss_2021_calibrated,,2021,0,0.0014979,
+agr_other_livestock,SOx,,kg/t,Mt,not_emitted,capss_2021_calibrated,,2021,0,0.0014979,
+agr_other_livestock,TSP,,kg/t,Mt,not_estimated_by_capss,capss_2021_calibrated,,2021,0,0.0014979,
+agr_other_livestock,PM10,,kg/t,Mt,not_estimated_by_capss,capss_2021_calibrated,,2021,0,0.0014979,
+agr_other_livestock,PM2.5,,kg/t,Mt,not_estimated_by_capss,capss_2021_calibrated,,2021,0,0.0014979,
+agr_other_livestock,VOCs,,kg/t,Mt,not_estimated_by_capss,capss_2021_calibrated,,2021,0,0.0014979,
+agr_other_livestock,NH3,1148.88,kg/t,Mt,capss_2021_calibrated,capss_2021_calibrated,,2021,1.72091e+06,0.0014979,1.72091e+06
+agr_other_livestock,BC,,kg/t,Mt,not_emitted,capss_2021_calibrated,,2021,0,0.0014979,
+agr_burn_fruit,CO,19.7986,kg/t,Mt,capss_2021_calibrated,capss_2021_calibrated,,2021,4.62163e+07,2.33432,4.62163e+07
+agr_burn_fruit,NOx,1.01797,kg/t,Mt,capss_2021_calibrated,capss_2021_calibrated,,2021,2.37627e+06,2.33432,2.37627e+06
+agr_burn_fruit,SOx,,kg/t,Mt,not_estimated_by_capss,capss_2021_calibrated,,2021,0,2.33432,
+agr_burn_fruit,TSP,2.49741,kg/t,Mt,capss_2021_calibrated,capss_2021_calibrated,,2021,5.82976e+06,2.33432,5.82976e+06
+agr_burn_fruit,PM10,1.37063,kg/t,Mt,capss_2021_calibrated,capss_2021_calibrated,,2021,3.19948e+06,2.33432,3.19948e+06
+agr_burn_fruit,PM2.5,1.14508,kg/t,Mt,capss_2021_calibrated,capss_2021_calibrated,,2021,2.67299e+06,2.33432,2.67299e+06
+agr_burn_fruit,VOCs,19.2142,kg/t,Mt,capss_2021_calibrated,capss_2021_calibrated,,2021,4.4852e+07,2.33432,4.4852e+07
+agr_burn_fruit,NH3,0.000899672,kg/t,Mt,capss_2021_calibrated,capss_2021_calibrated,,2021,2100.12,2.33432,2100.12
+agr_burn_fruit,BC,0.382772,kg/t,Mt,capss_2021_calibrated,capss_2021_calibrated,,2021,893512,2.33432,893512
+agr_burn_vegetable,CO,4.63516,kg/t,Mt,capss_2021_calibrated,capss_2021_calibrated,,2021,4.69116e+07,10.1208,4.69116e+07
+agr_burn_vegetable,NOx,0.0976075,kg/t,Mt,capss_2021_calibrated,capss_2021_calibrated,,2021,987867,10.1208,987867
+agr_burn_vegetable,SOx,,kg/t,Mt,not_estimated_by_capss,capss_2021_calibrated,,2021,0,10.1208,
+agr_burn_vegetable,TSP,0.281543,kg/t,Mt,capss_2021_calibrated,capss_2021_calibrated,,2021,2.84945e+06,10.1208,2.84945e+06
+agr_burn_vegetable,PM10,0.105308,kg/t,Mt,capss_2021_calibrated,capss_2021_calibrated,,2021,1.0658e+06,10.1208,1.0658e+06
+agr_burn_vegetable,PM2.5,0.0861115,kg/t,Mt,capss_2021_calibrated,capss_2021_calibrated,,2021,871518,10.1208,871518
+agr_burn_vegetable,VOCs,0.436522,kg/t,Mt,capss_2021_calibrated,capss_2021_calibrated,,2021,4.41796e+06,10.1208,4.41796e+06
+agr_burn_vegetable,NH3,,kg/t,Mt,not_estimated_by_capss,capss_2021_calibrated,,2021,0,10.1208,
+agr_burn_vegetable,BC,0.0227751,kg/t,Mt,capss_2021_calibrated,capss_2021_calibrated,,2021,230502,10.1208,230502
+agr_burn_pulses,CO,7.32228,kg/t,Mt,capss_2021_calibrated,capss_2021_calibrated,,2021,911849,0.124531,911849
+agr_burn_pulses,NOx,0.175661,kg/t,Mt,capss_2021_calibrated,capss_2021_calibrated,,2021,21875.2,0.124531,21875.2
+agr_burn_pulses,SOx,,kg/t,Mt,not_estimated_by_capss,capss_2021_calibrated,,2021,0,0.124531,
+agr_burn_pulses,TSP,13.8726,kg/t,Mt,capss_2021_calibrated,capss_2021_calibrated,,2021,1.72756e+06,0.124531,1.72756e+06
+agr_burn_pulses,PM10,5.53332,kg/t,Mt,capss_2021_calibrated,capss_2021_calibrated,,2021,689068,0.124531,689068
+agr_burn_pulses,PM2.5,4.6735,kg/t,Mt,capss_2021_calibrated,capss_2021_calibrated,,2021,581995,0.124531,581995
+agr_burn_pulses,VOCs,12.6476,kg/t,Mt,capss_2021_calibrated,capss_2021_calibrated,,2021,1.57501e+06,0.124531,1.57501e+06
+agr_burn_pulses,NH3,0.00924529,kg/t,Mt,capss_2021_calibrated,capss_2021_calibrated,,2021,1151.32,0.124531,1151.32
+agr_burn_pulses,BC,0.739624,kg/t,Mt,capss_2021_calibrated,capss_2021_calibrated,,2021,92105.9,0.124531,92105.9
+agr_burn_cereals,CO,41.9319,kg/t,Mt,capss_2021_calibrated,capss_2021_calibrated,,2021,9.38987e+06,0.223932,9.38987e+06
+agr_burn_cereals,NOx,0.988412,kg/t,Mt,capss_2021_calibrated,capss_2021_calibrated,,2021,221337,0.223932,221337
+agr_burn_cereals,SOx,,kg/t,Mt,not_estimated_by_capss,capss_2021_calibrated,,2021,0,0.223932,
+agr_burn_cereals,TSP,3.25477,kg/t,Mt,capss_2021_calibrated,capss_2021_calibrated,,2021,728846,0.223932,728846
+agr_burn_cereals,PM10,1.45931,kg/t,Mt,capss_2021_calibrated,capss_2021_calibrated,,2021,326786,0.223932,326786
+agr_burn_cereals,PM2.5,1.09918,kg/t,Mt,capss_2021_calibrated,capss_2021_calibrated,,2021,246141,0.223932,246141
+agr_burn_cereals,VOCs,4.72453,kg/t,Mt,capss_2021_calibrated,capss_2021_calibrated,,2021,1.05797e+06,0.223932,1.05797e+06
+agr_burn_cereals,NH3,0.000115391,kg/t,Mt,capss_2021_calibrated,capss_2021_calibrated,,2021,25.8397,0.223932,25.8397
+agr_burn_cereals,BC,0.208546,kg/t,Mt,capss_2021_calibrated,capss_2021_calibrated,,2021,46700.1,0.223932,46700.1
+agr_burn_specialty,CO,39.9752,kg/t,Mt,capss_2021_calibrated,capss_2021_calibrated,,2021,4.42489e+07,1.10691,4.42489e+07
+agr_burn_specialty,NOx,1.58935,kg/t,Mt,capss_2021_calibrated,capss_2021_calibrated,,2021,1.75927e+06,1.10691,1.75927e+06
+agr_burn_specialty,SOx,,kg/t,Mt,not_estimated_by_capss,capss_2021_calibrated,,2021,0,1.10691,
+agr_burn_specialty,TSP,8.32864,kg/t,Mt,capss_2021_calibrated,capss_2021_calibrated,,2021,9.21905e+06,1.10691,9.21905e+06
+agr_burn_specialty,PM10,3.00903,kg/t,Mt,capss_2021_calibrated,capss_2021_calibrated,,2021,3.33072e+06,1.10691,3.33072e+06
+agr_burn_specialty,PM2.5,2.53308,kg/t,Mt,capss_2021_calibrated,capss_2021_calibrated,,2021,2.80389e+06,1.10691,2.80389e+06
+agr_burn_specialty,VOCs,8.3076,kg/t,Mt,capss_2021_calibrated,capss_2021_calibrated,,2021,9.19576e+06,1.10691,9.19576e+06
+agr_burn_specialty,NH3,0.00146051,kg/t,Mt,capss_2021_calibrated,capss_2021_calibrated,,2021,1616.65,1.10691,1616.65
+agr_burn_specialty,BC,0.340767,kg/t,Mt,capss_2021_calibrated,capss_2021_calibrated,,2021,377199,1.10691,377199
+agr_burn_rice,CO,,kg/t,Mt,research_gap,research_gap,,2021,0,4.97429,
+agr_burn_rice,NOx,,kg/t,Mt,research_gap,research_gap,,2021,0,4.97429,
+agr_burn_rice,SOx,,kg/t,Mt,research_gap,research_gap,,2021,0,4.97429,
+agr_burn_rice,TSP,,kg/t,Mt,research_gap,research_gap,,2021,0,4.97429,
+agr_burn_rice,PM10,,kg/t,Mt,research_gap,research_gap,,2021,0,4.97429,
+agr_burn_rice,PM2.5,,kg/t,Mt,research_gap,research_gap,,2021,0,4.97429,
+agr_burn_rice,VOCs,,kg/t,Mt,research_gap,research_gap,,2021,0,4.97429,
+agr_burn_rice,NH3,,kg/t,Mt,research_gap,research_gap,,2021,0,4.97429,
+agr_burn_rice,BC,,kg/t,Mt,research_gap,research_gap,,2021,0,4.97429,
+agr_field_dust,CO,,kg/t,Mt,not_emitted,capss_2021_calibrated,,2021,0,18.8848,
+agr_field_dust,NOx,,kg/t,Mt,not_emitted,capss_2021_calibrated,,2021,0,18.8848,
+agr_field_dust,SOx,,kg/t,Mt,not_emitted,capss_2021_calibrated,,2021,0,18.8848,
+agr_field_dust,TSP,1.44433,kg/t,Mt,capss_2021_calibrated,capss_2021_calibrated,,2021,2.72758e+07,18.8848,2.72758e+07
+agr_field_dust,PM10,0.499577,kg/t,Mt,capss_2021_calibrated,capss_2021_calibrated,,2021,9.43441e+06,18.8848,9.43441e+06
+agr_field_dust,PM2.5,0.0999154,kg/t,Mt,capss_2021_calibrated,capss_2021_calibrated,,2021,1.88688e+06,18.8848,1.88688e+06
+agr_field_dust,VOCs,,kg/t,Mt,not_emitted,capss_2021_calibrated,,2021,0,18.8848,
+agr_field_dust,NH3,,kg/t,Mt,not_emitted,capss_2021_calibrated,,2021,0,18.8848,
+agr_field_dust,BC,1.99831e-05,kg/t,Mt,capss_2021_calibrated,capss_2021_calibrated,,2021,377.376,18.8848,377.376
+lnd_forest_fire,CO,76.791,kg/km2,thous km2,capss_2021_calibrated,capss_2021_calibrated,,2021,1.0799e+06,14.0629,1.0799e+06
+lnd_forest_fire,NOx,2.17847,kg/km2,thous km2,capss_2021_calibrated,capss_2021_calibrated,,2021,30635.6,14.0629,30635.6
+lnd_forest_fire,SOx,,kg/km2,thous km2,not_estimated_by_capss,capss_2021_calibrated,,2021,0,14.0629,
+lnd_forest_fire,TSP,9.36741,kg/km2,thous km2,capss_2021_calibrated,capss_2021_calibrated,,2021,131733,14.0629,131733
+lnd_forest_fire,PM10,5.93633,kg/km2,thous km2,capss_2021_calibrated,capss_2021_calibrated,,2021,83482,14.0629,83482
+lnd_forest_fire,PM2.5,5.34269,kg/km2,thous km2,capss_2021_calibrated,capss_2021_calibrated,,2021,75133.8,14.0629,75133.8
+lnd_forest_fire,VOCs,13.1797,kg/km2,thous km2,capss_2021_calibrated,capss_2021_calibrated,,2021,185345,14.0629,185345
+lnd_forest_fire,NH3,,kg/km2,thous km2,not_estimated_by_capss,capss_2021_calibrated,,2021,0,14.0629,
+lnd_forest_fire,BC,0.50696,kg/km2,thous km2,capss_2021_calibrated,capss_2021_calibrated,,2021,7129.33,14.0629,7129.33
+lnd_grass_fire,CO,418.017,kg/km2,thous km2,gcam_gap_fill,gcam_gap_fill,,2021,0,10.1904,4.25976e+06
+lnd_grass_fire,NOx,25.8773,kg/km2,thous km2,gcam_gap_fill,gcam_gap_fill,,2021,0,10.1904,263700
+lnd_grass_fire,SOx,3.18489,kg/km2,thous km2,gcam_gap_fill,gcam_gap_fill,,2021,0,10.1904,32455.3
+lnd_grass_fire,TSP,,kg/km2,thous km2,not_estimated_by_gcam,gcam_gap_fill,,2021,0,10.1904,
+lnd_grass_fire,PM10,,kg/km2,thous km2,not_estimated_by_gcam,gcam_gap_fill,,2021,0,10.1904,
+lnd_grass_fire,PM2.5,,kg/km2,thous km2,not_estimated_by_gcam,gcam_gap_fill,,2021,0,10.1904,
+lnd_grass_fire,VOCs,62.3981,kg/km2,thous km2,gcam_gap_fill,gcam_gap_fill,,2021,0,10.1904,635861
+lnd_grass_fire,NH3,3.4503,kg/km2,thous km2,gcam_gap_fill,gcam_gap_fill,,2021,0,10.1904,35159.9
+lnd_grass_fire,BC,2.45502,kg/km2,thous km2,gcam_gap_fill,gcam_gap_fill,,2021,0,10.1904,25017.7
+lnd_deforestation_fire,CO,0.000282451,kg/km2,thous km2,gcam_gap_fill,gcam_gap_fill,,2021,0,14.0629,3.97208
+lnd_deforestation_fire,NOx,7.74463e-06,kg/km2,thous km2,gcam_gap_fill,gcam_gap_fill,,2021,0,14.0629,0.108912
+lnd_deforestation_fire,SOx,,kg/km2,thous km2,not_estimated_by_gcam,gcam_gap_fill,,2021,0,14.0629,
+lnd_deforestation_fire,TSP,,kg/km2,thous km2,not_estimated_by_gcam,gcam_gap_fill,,2021,0,14.0629,
+lnd_deforestation_fire,PM10,,kg/km2,thous km2,not_estimated_by_gcam,gcam_gap_fill,,2021,0,14.0629,
+lnd_deforestation_fire,PM2.5,,kg/km2,thous km2,not_estimated_by_gcam,gcam_gap_fill,,2021,0,14.0629,
+lnd_deforestation_fire,VOCs,5.72283e-05,kg/km2,thous km2,gcam_gap_fill,gcam_gap_fill,,2021,0,14.0629,0.804796
+lnd_deforestation_fire,NH3,,kg/km2,thous km2,not_estimated_by_gcam,gcam_gap_fill,,2021,0,14.0629,
+lnd_deforestation_fire,BC,,kg/km2,thous km2,not_estimated_by_gcam,gcam_gap_fill,,2021,0,14.0629,
+wst_incineration,CO,2.79428e+09,kg/GCAM index unit,index,capss_2021_calibrated,capss_2021_calibrated,,2021,2.23542e+06,0.0008,2.23542e+06
+wst_incineration,NOx,1.34457e+10,kg/GCAM index unit,index,capss_2021_calibrated,capss_2021_calibrated,,2021,1.07566e+07,0.0008,1.07566e+07
+wst_incineration,SOx,1.72751e+09,kg/GCAM index unit,index,capss_2021_calibrated,capss_2021_calibrated,,2021,1.38201e+06,0.0008,1.38201e+06
+wst_incineration,TSP,5.23035e+08,kg/GCAM index unit,index,capss_2021_calibrated,capss_2021_calibrated,,2021,418428,0.0008,418428
+wst_incineration,PM10,3.93209e+08,kg/GCAM index unit,index,capss_2021_calibrated,capss_2021_calibrated,,2021,314567,0.0008,314567
+wst_incineration,PM2.5,3.19767e+08,kg/GCAM index unit,index,capss_2021_calibrated,capss_2021_calibrated,,2021,255813,0.0008,255813
+wst_incineration,VOCs,6.49423e+10,kg/GCAM index unit,index,capss_2021_calibrated,capss_2021_calibrated,,2021,5.19539e+07,0.0008,5.19539e+07
+wst_incineration,NH3,,kg/GCAM index unit,index,not_estimated_by_capss,capss_2021_calibrated,,2021,0,0.0008,
+wst_incineration,BC,4.86653e+06,kg/GCAM index unit,index,capss_2021_calibrated,capss_2021_calibrated,,2021,3893.23,0.0008,3893.23
+wst_landfill_wastewater,CO,,kg/GCAM index unit,index,not_emitted,capss_2021_calibrated,,2021,0,0.0016,
+wst_landfill_wastewater,NOx,,kg/GCAM index unit,index,not_emitted,capss_2021_calibrated,,2021,0,0.0016,
+wst_landfill_wastewater,SOx,,kg/GCAM index unit,index,not_emitted,capss_2021_calibrated,,2021,0,0.0016,
+wst_landfill_wastewater,TSP,,kg/GCAM index unit,index,not_emitted,capss_2021_calibrated,,2021,0,0.0016,
+wst_landfill_wastewater,PM10,,kg/GCAM index unit,index,not_emitted,capss_2021_calibrated,,2021,0,0.0016,
+wst_landfill_wastewater,PM2.5,,kg/GCAM index unit,index,not_emitted,capss_2021_calibrated,,2021,0,0.0016,
+wst_landfill_wastewater,VOCs,1.51353e+09,kg/GCAM index unit,index,capss_2021_calibrated,capss_2021_calibrated,,2021,2.42165e+06,0.0016,2.42165e+06
+wst_landfill_wastewater,NH3,1.43515e+07,kg/GCAM index unit,index,capss_2021_calibrated,capss_2021_calibrated,,2021,22962.5,0.0016,22962.5
+wst_landfill_wastewater,BC,,kg/GCAM index unit,index,not_emitted,capss_2021_calibrated,,2021,0,0.0016,
+oth_construction_dust,CO,,kg/GJ,EJ,not_emitted,capss_2021_calibrated,,2021,0,0.0870961,
+oth_construction_dust,NOx,,kg/GJ,EJ,not_emitted,capss_2021_calibrated,,2021,0,0.0870961,
+oth_construction_dust,SOx,,kg/GJ,EJ,not_emitted,capss_2021_calibrated,,2021,0,0.0870961,
+oth_construction_dust,TSP,0.685805,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,5.9731e+07,0.0870961,5.9731e+07
+oth_construction_dust,PM10,0.384842,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,3.35183e+07,0.0870961,3.35183e+07
+oth_construction_dust,PM2.5,0.0384842,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,3.35183e+06,0.0870961,3.35183e+06
+oth_construction_dust,VOCs,,kg/GJ,EJ,not_emitted,capss_2021_calibrated,,2021,0,0.0870961,
+oth_construction_dust,NH3,,kg/GJ,EJ,not_emitted,capss_2021_calibrated,,2021,0,0.0870961,
+oth_construction_dust,BC,3.75062e-07,kg/GJ,EJ,capss_2021_calibrated,capss_2021_calibrated,,2021,32.6665,0.0870961,32.6665
+oth_population_scaled,CO,0.31564,kg/person,thous,capss_2021_calibrated,capss_2021_calibrated,,2021,1.63596e+07,51830,1.63596e+07
+oth_population_scaled,NOx,0.0130337,kg/person,thous,capss_2021_calibrated,capss_2021_calibrated,,2021,675536,51830,675536
+oth_population_scaled,SOx,0.000213573,kg/person,thous,capss_2021_calibrated,capss_2021_calibrated,,2021,11069.5,51830,11069.5
+oth_population_scaled,TSP,0.461263,kg/person,thous,capss_2021_calibrated,capss_2021_calibrated,,2021,2.39073e+07,51830,2.39073e+07
+oth_population_scaled,PM10,0.216636,kg/person,thous,capss_2021_calibrated,capss_2021_calibrated,,2021,1.12283e+07,51830,1.12283e+07
+oth_population_scaled,PM2.5,0.0846381,kg/person,thous,capss_2021_calibrated,capss_2021_calibrated,,2021,4.38679e+06,51830,4.38679e+06
+oth_population_scaled,VOCs,0.114766,kg/person,thous,capss_2021_calibrated,capss_2021_calibrated,,2021,5.9483e+06,51830,5.9483e+06
+oth_population_scaled,NH3,0.249133,kg/person,thous,capss_2021_calibrated,capss_2021_calibrated,,2021,1.29126e+07,51830,1.29126e+07
+oth_population_scaled,BC,0.00632404,kg/person,thous,capss_2021_calibrated,capss_2021_calibrated,,2021,327775,51830,327775

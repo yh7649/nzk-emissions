@@ -1,0 +1,106 @@
+group_id,pollutant,action,reason
+ind_comb_h2,CO,not_emitted,"Hydrogen contains no carbon or sulfur, so burning it forms NOx only; the proxy fossil factor is kept for NOx."
+ind_comb_h2,SOx,not_emitted,"Hydrogen contains no carbon or sulfur, so burning it forms NOx only; the proxy fossil factor is kept for NOx."
+ind_comb_h2,TSP,not_emitted,"Hydrogen contains no carbon or sulfur, so burning it forms NOx only; the proxy fossil factor is kept for NOx."
+ind_comb_h2,PM10,not_emitted,"Hydrogen contains no carbon or sulfur, so burning it forms NOx only; the proxy fossil factor is kept for NOx."
+ind_comb_h2,PM2.5,not_emitted,"Hydrogen contains no carbon or sulfur, so burning it forms NOx only; the proxy fossil factor is kept for NOx."
+ind_comb_h2,VOCs,not_emitted,"Hydrogen contains no carbon or sulfur, so burning it forms NOx only; the proxy fossil factor is kept for NOx."
+ind_comb_h2,NH3,not_emitted,"Hydrogen contains no carbon or sulfur, so burning it forms NOx only; the proxy fossil factor is kept for NOx."
+ind_comb_h2,BC,not_emitted,"Hydrogen contains no carbon or sulfur, so burning it forms NOx only; the proxy fossil factor is kept for NOx."
+trn_aviation_h2,CO,not_emitted,"Hydrogen contains no carbon or sulfur, so burning it forms NOx only; the proxy fossil factor is kept for NOx."
+trn_aviation_h2,SOx,not_emitted,"Hydrogen contains no carbon or sulfur, so burning it forms NOx only; the proxy fossil factor is kept for NOx."
+trn_aviation_h2,TSP,not_emitted,"Hydrogen contains no carbon or sulfur, so burning it forms NOx only; the proxy fossil factor is kept for NOx."
+trn_aviation_h2,PM10,not_emitted,"Hydrogen contains no carbon or sulfur, so burning it forms NOx only; the proxy fossil factor is kept for NOx."
+trn_aviation_h2,PM2.5,not_emitted,"Hydrogen contains no carbon or sulfur, so burning it forms NOx only; the proxy fossil factor is kept for NOx."
+trn_aviation_h2,VOCs,not_emitted,"Hydrogen contains no carbon or sulfur, so burning it forms NOx only; the proxy fossil factor is kept for NOx."
+trn_aviation_h2,NH3,not_emitted,"Hydrogen contains no carbon or sulfur, so burning it forms NOx only; the proxy fossil factor is kept for NOx."
+trn_aviation_h2,BC,not_emitted,"Hydrogen contains no carbon or sulfur, so burning it forms NOx only; the proxy fossil factor is kept for NOx."
+ene_biofuels,SOx,not_emitted,Refinery SOx comes from recovering crude-oil sulfur; biomass feedstocks carry negligible sulfur.
+agr_beef,CO,not_emitted,Manure handling burns nothing and holds no sulfur to oxidize; CO and SOx are combustion products.
+agr_beef,SOx,not_emitted,Manure handling burns nothing and holds no sulfur to oxidize; CO and SOx are combustion products.
+agr_dairy,CO,not_emitted,Manure handling burns nothing and holds no sulfur to oxidize; CO and SOx are combustion products.
+agr_dairy,SOx,not_emitted,Manure handling burns nothing and holds no sulfur to oxidize; CO and SOx are combustion products.
+agr_swine,CO,not_emitted,Manure handling burns nothing and holds no sulfur to oxidize; CO and SOx are combustion products.
+agr_swine,SOx,not_emitted,Manure handling burns nothing and holds no sulfur to oxidize; CO and SOx are combustion products.
+agr_poultry,CO,not_emitted,Manure handling burns nothing and holds no sulfur to oxidize; CO and SOx are combustion products.
+agr_poultry,SOx,not_emitted,Manure handling burns nothing and holds no sulfur to oxidize; CO and SOx are combustion products.
+agr_other_livestock,CO,not_emitted,Manure handling burns nothing and holds no sulfur to oxidize; CO and SOx are combustion products.
+agr_other_livestock,SOx,not_emitted,Manure handling burns nothing and holds no sulfur to oxidize; CO and SOx are combustion products.
+agr_other_livestock,BC,not_emitted,Black carbon forms only in incomplete combustion; manure handling burns nothing.
+agr_fertilizer,CO,not_emitted,"Applying synthetic N burns nothing; CO, SOx and BC are combustion products."
+agr_fertilizer,SOx,not_emitted,"Applying synthetic N burns nothing; CO, SOx and BC are combustion products."
+agr_fertilizer,BC,not_emitted,"Applying synthetic N burns nothing; CO, SOx and BC are combustion products."
+agr_fertilizer,TSP,not_emitted,Field-operation dust is booked in agr_field_dust; fertilizer application itself is not a PM source in CAPSS or the EMEP guidebook.
+agr_fertilizer,PM10,not_emitted,Field-operation dust is booked in agr_field_dust; fertilizer application itself is not a PM source in CAPSS or the EMEP guidebook.
+agr_fertilizer,PM2.5,not_emitted,Field-operation dust is booked in agr_field_dust; fertilizer application itself is not a PM source in CAPSS or the EMEP guidebook.
+agr_fertilizer,VOCs,not_emitted,"Synthetic N application releases NH3 and soil NO, not NMVOC."
+agr_field_dust,CO,not_emitted,"Mechanical soil dust from tillage and harvest; no combustion, evaporation or nitrogen chemistry."
+agr_field_dust,NOx,not_emitted,"Mechanical soil dust from tillage and harvest; no combustion, evaporation or nitrogen chemistry."
+agr_field_dust,SOx,not_emitted,"Mechanical soil dust from tillage and harvest; no combustion, evaporation or nitrogen chemistry."
+agr_field_dust,VOCs,not_emitted,"Mechanical soil dust from tillage and harvest; no combustion, evaporation or nitrogen chemistry."
+agr_field_dust,NH3,not_emitted,"Mechanical soil dust from tillage and harvest; no combustion, evaporation or nitrogen chemistry."
+ene_fuel_retail,CO,not_emitted,Refueling losses are evaporative VOC only; nothing burns at the pump.
+ene_fuel_retail,NOx,not_emitted,Refueling losses are evaporative VOC only; nothing burns at the pump.
+ene_fuel_retail,SOx,not_emitted,Refueling losses are evaporative VOC only; nothing burns at the pump.
+ene_fuel_retail,TSP,not_emitted,Refueling losses are evaporative VOC only; nothing burns at the pump.
+ene_fuel_retail,PM10,not_emitted,Refueling losses are evaporative VOC only; nothing burns at the pump.
+ene_fuel_retail,PM2.5,not_emitted,Refueling losses are evaporative VOC only; nothing burns at the pump.
+ene_fuel_retail,NH3,not_emitted,Refueling losses are evaporative VOC only; nothing burns at the pump.
+ene_fuel_retail,BC,not_emitted,Refueling losses are evaporative VOC only; nothing burns at the pump.
+ind_food_beverage,CO,not_emitted,"Process emissions only (baking, brewing VOC); fuel burned at food plants is booked in ind_comb_* groups."
+ind_food_beverage,NOx,not_emitted,"Process emissions only (baking, brewing VOC); fuel burned at food plants is booked in ind_comb_* groups."
+ind_food_beverage,SOx,not_emitted,"Process emissions only (baking, brewing VOC); fuel burned at food plants is booked in ind_comb_* groups."
+ind_food_beverage,NH3,not_emitted,"Process emissions only (baking, brewing VOC); fuel burned at food plants is booked in ind_comb_* groups."
+ind_food_beverage,BC,not_emitted,"Process emissions only (baking, brewing VOC); fuel burned at food plants is booked in ind_comb_* groups."
+ind_nh3_slip,CO,not_emitted,The group is unreacted NH3 from SCR/SNCR by definition; the stack's other pollutants are booked in the plant's combustion group.
+ind_nh3_slip,NOx,not_emitted,The group is unreacted NH3 from SCR/SNCR by definition; the stack's other pollutants are booked in the plant's combustion group.
+ind_nh3_slip,SOx,not_emitted,The group is unreacted NH3 from SCR/SNCR by definition; the stack's other pollutants are booked in the plant's combustion group.
+ind_nh3_slip,TSP,not_emitted,The group is unreacted NH3 from SCR/SNCR by definition; the stack's other pollutants are booked in the plant's combustion group.
+ind_nh3_slip,PM10,not_emitted,The group is unreacted NH3 from SCR/SNCR by definition; the stack's other pollutants are booked in the plant's combustion group.
+ind_nh3_slip,PM2.5,not_emitted,The group is unreacted NH3 from SCR/SNCR by definition; the stack's other pollutants are booked in the plant's combustion group.
+ind_nh3_slip,VOCs,not_emitted,The group is unreacted NH3 from SCR/SNCR by definition; the stack's other pollutants are booked in the plant's combustion group.
+ind_nh3_slip,BC,not_emitted,The group is unreacted NH3 from SCR/SNCR by definition; the stack's other pollutants are booked in the plant's combustion group.
+ind_other_process,NH3,not_emitted,"Lime, glass and nonferrous process emissions have no nitrogen source that forms NH3."
+ind_steel_eaf,NH3,not_emitted,Electric-arc melting has no nitrogen source that forms NH3.
+ind_steel_dri,NH3,not_emitted,Hydrogen or gas direct reduction has no nitrogen source that forms NH3 (proxy source EAF is also blank).
+oth_construction_dust,CO,not_emitted,"Mechanical dust from earthworks, handling and storage piles; machinery exhaust is booked in trn_nonroad_construction."
+oth_construction_dust,NOx,not_emitted,"Mechanical dust from earthworks, handling and storage piles; machinery exhaust is booked in trn_nonroad_construction."
+oth_construction_dust,SOx,not_emitted,"Mechanical dust from earthworks, handling and storage piles; machinery exhaust is booked in trn_nonroad_construction."
+oth_construction_dust,VOCs,not_emitted,"Mechanical dust from earthworks, handling and storage piles; machinery exhaust is booked in trn_nonroad_construction."
+oth_construction_dust,NH3,not_emitted,"Mechanical dust from earthworks, handling and storage piles; machinery exhaust is booked in trn_nonroad_construction."
+slv_domestic,CO,not_emitted,"Household paints, cleaners and dry cleaning release evaporative VOC only."
+slv_domestic,NOx,not_emitted,"Household paints, cleaners and dry cleaning release evaporative VOC only."
+slv_domestic,SOx,not_emitted,"Household paints, cleaners and dry cleaning release evaporative VOC only."
+slv_domestic,TSP,not_emitted,"Household paints, cleaners and dry cleaning release evaporative VOC only."
+slv_domestic,PM10,not_emitted,"Household paints, cleaners and dry cleaning release evaporative VOC only."
+slv_domestic,PM2.5,not_emitted,"Household paints, cleaners and dry cleaning release evaporative VOC only."
+slv_domestic,NH3,not_emitted,"Household paints, cleaners and dry cleaning release evaporative VOC only."
+slv_domestic,BC,not_emitted,"Household paints, cleaners and dry cleaning release evaporative VOC only."
+slv_industrial,CO,not_emitted,Industrial solvent use is evaporative; nothing burns and no nitrogen chemistry occurs. Spray-painting PM is a real gap and stays blank.
+slv_industrial,NOx,not_emitted,Industrial solvent use is evaporative; nothing burns and no nitrogen chemistry occurs. Spray-painting PM is a real gap and stays blank.
+slv_industrial,SOx,not_emitted,Industrial solvent use is evaporative; nothing burns and no nitrogen chemistry occurs. Spray-painting PM is a real gap and stays blank.
+slv_industrial,NH3,not_emitted,Industrial solvent use is evaporative; nothing burns and no nitrogen chemistry occurs. Spray-painting PM is a real gap and stays blank.
+slv_industrial,BC,not_emitted,Industrial solvent use is evaporative; nothing burns and no nitrogen chemistry occurs. Spray-painting PM is a real gap and stays blank.
+trn_nonexhaust_ldv,CO,not_emitted,Road dust resuspension is mechanical; exhaust is booked in the vehicle groups.
+trn_nonexhaust_ldv,NOx,not_emitted,Road dust resuspension is mechanical; exhaust is booked in the vehicle groups.
+trn_nonexhaust_ldv,SOx,not_emitted,Road dust resuspension is mechanical; exhaust is booked in the vehicle groups.
+trn_nonexhaust_ldv,VOCs,not_emitted,Road dust resuspension is mechanical; exhaust is booked in the vehicle groups.
+trn_nonexhaust_ldv,NH3,not_emitted,Road dust resuspension is mechanical; exhaust is booked in the vehicle groups.
+trn_nonexhaust_bus,CO,not_emitted,Road dust resuspension is mechanical; exhaust is booked in the vehicle groups.
+trn_nonexhaust_bus,NOx,not_emitted,Road dust resuspension is mechanical; exhaust is booked in the vehicle groups.
+trn_nonexhaust_bus,SOx,not_emitted,Road dust resuspension is mechanical; exhaust is booked in the vehicle groups.
+trn_nonexhaust_bus,VOCs,not_emitted,Road dust resuspension is mechanical; exhaust is booked in the vehicle groups.
+trn_nonexhaust_bus,NH3,not_emitted,Road dust resuspension is mechanical; exhaust is booked in the vehicle groups.
+trn_nonexhaust_truck,CO,not_emitted,Road dust resuspension is mechanical; exhaust is booked in the vehicle groups.
+trn_nonexhaust_truck,NOx,not_emitted,Road dust resuspension is mechanical; exhaust is booked in the vehicle groups.
+trn_nonexhaust_truck,SOx,not_emitted,Road dust resuspension is mechanical; exhaust is booked in the vehicle groups.
+trn_nonexhaust_truck,VOCs,not_emitted,Road dust resuspension is mechanical; exhaust is booked in the vehicle groups.
+trn_nonexhaust_truck,NH3,not_emitted,Road dust resuspension is mechanical; exhaust is booked in the vehicle groups.
+trn_road_ng,SOx,not_emitted,Pipeline natural gas is near sulfur-free; CAPSS and the EMEP guidebook give CNG vehicles no SOx.
+wst_landfill_wastewater,CO,not_emitted,Landfill and wastewater treatment release VOC and NH3 from decay; flaring and incineration are booked in wst_incineration.
+wst_landfill_wastewater,NOx,not_emitted,Landfill and wastewater treatment release VOC and NH3 from decay; flaring and incineration are booked in wst_incineration.
+wst_landfill_wastewater,SOx,not_emitted,Landfill and wastewater treatment release VOC and NH3 from decay; flaring and incineration are booked in wst_incineration.
+wst_landfill_wastewater,TSP,not_emitted,Landfill and wastewater treatment release VOC and NH3 from decay; flaring and incineration are booked in wst_incineration.
+wst_landfill_wastewater,PM10,not_emitted,Landfill and wastewater treatment release VOC and NH3 from decay; flaring and incineration are booked in wst_incineration.
+wst_landfill_wastewater,PM2.5,not_emitted,Landfill and wastewater treatment release VOC and NH3 from decay; flaring and incineration are booked in wst_incineration.
+wst_landfill_wastewater,BC,not_emitted,Landfill and wastewater treatment release VOC and NH3 from decay; flaring and incineration are booked in wst_incineration.

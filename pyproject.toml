@@ -1,0 +1,82 @@
+[build-system]
+requires = ["flit_core >=3.2,<4"]
+build-backend = "flit_core.buildapi"
+
+[project]
+name = "nzk-emissions"
+version = "1.0.0"
+description = "GCAM scenario activity to national air pollutant emissions by source group, spatially allocated for InMAP (primary PM2.5 and its precursors)"
+authors = [
+  { name = "Yehyun Hong" },
+]
+license = { file = "LICENSE" }
+readme = "README.md"
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+]
+requires-python = ">=3.11"
+# What `nzk-emissions build` imports, besides the spatial extra. Everything else is an extra, so
+# APHIAM's install stays light. KEPCO's power factors come from a separate, optional package,
+# nzk-emissions-kepco (factors/power_factors.py), used only with --power-factors kepco. By
+# default power uses factors calibrated to CAPSS 2021.
+dependencies = [
+    "pandas==3.0.3",
+    "numpy==2.4.6",
+    "pyarrow==24.0.0",
+    "requests==2.34.2",
+    "openpyxl==3.1.5",
+]
+
+[project.scripts]
+nzk-emissions = "nzk_emissions.run.cli:main"
+
+[project.optional-dependencies]
+dev = [
+    "pytest==8.4.2",
+    "ruff==0.14.4",
+]
+# Spatial allocation (nzk_emissions.spatial). Pins here and above match APHIAM where shared,
+# so the two install into one environment.
+spatial = [
+    "geopandas==1.1.4",
+    "shapely==2.1.2",
+    "pyogrio==0.13.0",
+    "pyproj==3.7.2",
+    "scipy==1.17.1",
+    "rasterio==1.4.3",
+]
+# Running on its own from GCAM scenarios (`nzk-emissions build --scenarios`): APHIAM's GCAM
+# reader, pinned, so a scenario gives the same activity as when APHIAM runs the build. It needs
+# read access to APHIAM's repository, which is not public.
+standalone = [
+    "aphiam @ git+https://github.com/yh7649/APHIAM.git@1e26f0c00f7c03096aa4de3342d5e4660b1c596e",
+]
+
+[tool.flit.module]
+name = "nzk_emissions"
+
+[tool.flit.sdist]
+include = ["src/nzk_emissions/reference/*.csv"]
+
+[tool.ruff]
+line-length = 99
+src = ["src"]
+include = ["pyproject.toml", "src/**/*.py", "tests/**/*.py"]
+
+[tool.ruff.lint]
+extend-select = ["I"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["nzk_emissions"]
+force-sort-within-sections = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# Test this checkout's src/, also from a git worktree whose shared venv has an editable
+# install of another checkout (tests/test_environment.py checks it).
+pythonpath = ["src"]
+# --import-mode=importlib: test files are imported by path, so tests/ needs no __init__.py.
+# -ra lists every skip and expected failure with its reason: data-dependent tests skip without
+# the workspace, and `make test STRICT=1` turns those skips into failures (tests/conftest.py).
+addopts = "--import-mode=importlib -ra"
