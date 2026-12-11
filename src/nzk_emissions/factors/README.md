@@ -2,17 +2,17 @@
 
 ## What this step does
 
-GCAM-KAIST says how much each technology does (fuel burned, cement made, kilometers driven).
-This step sorts its technologies into 77 emission factor groups and gives each group one
-factor per pollutant. The factor is CAPSS 2021 (the Korean national inventory) divided by the
-group's 2021 activity, so 2021 reproduces CAPSS. The refinery process rows of CAPSS 2021 come
-from the 2022 edition (C29). Groups CAPSS does not cover take a related group's implied factor or use GCAM-KAIST's own rate. In `nzk-emissions build`, every scenario
-uses `ref`'s rate from the expected factor table (C27). With
-`--power-factors kepco` and the KEPCO plug-in, power uses the KEPCO emission factors instead.
-Factor times activity gives the national mass per group, pollutant, scenario and year. Two
+GCAM-KAIST says how much each technology does (fuel burned, cement made, kilometers driven). This
+step sorts its technologies into 77 emission factor groups and gives each group one factor per
+pollutant. The factor is CAPSS 2021 (the Korean national inventory) divided by the group's 2021
+activity, so 2021 reproduces CAPSS. The refinery process rows of CAPSS 2021 come from the 2022
+edition (C29). Groups CAPSS does not cover take a related group's implied factor or use GCAM-KAIST's
+own rate. In `nzk-emissions build`, every scenario uses `ref`'s rate from the expected factor table
+(C27). With `--power-factors kepco` and the KEPCO plug-in, power uses the KEPCO emission factors
+instead. Factor times activity gives the national mass per group, pollutant, scenario and year. Two
 ship groups hold mass at 2021 instead: fishing and leisure boats all of it (C23), and cargo and
-passenger ships the part on the open sea (C22). A missing factor stays blank with its reason,
-never zero.
+passenger ships the part on the open sea (C22). A missing factor stays blank with its reason, never
+zero.
 
 ## Reads
 
@@ -117,9 +117,11 @@ Most grouping and mapping decisions are rows of the rule tables in `reference/`.
 `mapping.py` only applies them, first match wins.
 
 C31 proposes rebuilding grass fire's PM2.5 from GCAM-KAIST's BC and OC. Until the project owner
-decides it, that PM2.5 stays a blank gap (C14). Two of this folder's decisions are also applied elsewhere. `spatial/allocation.py` puts
-C22's held mass on the open sea, and `gcam_nonco2/capss_editions.py` applies C29's splice to the
-2021 edition of the non-CO2 files.
+decides it, that PM2.5 stays a blank gap (C14).
+
+Two of this folder's decisions are also applied elsewhere. `spatial/allocation.py` puts C22's held
+mass on the open sea, and `gcam_nonco2/capss_editions.py` applies C29's splice to the 2021
+edition of the non-CO2 files.
 
 ## Start reading at
 

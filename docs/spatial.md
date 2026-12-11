@@ -82,30 +82,28 @@ district's weighted road length gets 60 t.
   here and summed up, so a cell split by a district border keeps both districts' mass.
 - **Boundaries:** the 2021-10-01 행정동 boundaries (Statistics Korea, via admdongkor), dissolved
   to the 250 districts of CAPSS 2021, one to one.
-- **Water** (P8 (ships-near-coast-and-at-sea)): water within 12 nautical miles of a district
-  takes that district's ship emissions, and CAPSS's 바다 goes to the Korean EEZ inside the grid
-  box.
-  Both follow AIS ship density, one layer per vessel class. Cargo ships (화물) follow the
-  commercial layer, passenger ships (여객) the passenger layer, and fishing boats (어선) the
-  fishing layer. Leisure boats (레저) follow the fishing layer for now
-  (P22 (leisure-boats-placement)). Each class takes its CAPSS share of its group's mass per
-  district and pollutant. In every vessel class, an AIS pixel more than 100 times the largest of its 8 neighbours is taken for a signal that is not ship
-  traffic and dropped. The cause of these spikes is not known. In the fishing layer, touching
-  spikes are also dropped as one group. Two touching pixels are in one group unless one is
-  more than 100 times the other. A group is dropped when each pixel around it is more than 100
-  times lower than the group pixel it touches, and a lane whose values fall off gradually is
-  kept. In the clipped rasters (which reach China and Japan) this drops 1,559 fishing pixels
-  (1,305 alone and 254 in 80 groups of 2 to 51) holding 99.96% of that layer's weight, no
-  passenger pixels, and 102,509 commercial pixels holding 6.4%. Inside Korea it removes 99.97%
-  of the fishing weight and 6.8% of the commercial weight. The share of each class's activity
-  that lies inside the grid, in the surrogate metadata, is measured after the spikes are dropped.
-  Each AIS pixel (0.005°) is spread over the working-grid pixels it covers. AIS density on a
-  district's coastal land (quays, and the land part of pixels that straddle the coast, within
-  1 km of the district's water) moves to the nearest water pixel of the same district. Density
-  farther inland is dropped. In 김포시, 98% of the AIS falls on land pixels, nearly all of it
-  more than 1 km from the district's water. A district whose water has no AIS (보성군 and
-  순천시) spreads its ships evenly over that water (the `water` surrogate), never over its land.
-  An inland district has no water of its own and keeps its AIS on the land pixels where it falls.
+- **Water** (P8 (ships-near-coast-and-at-sea)): water within 12 nautical miles of a district takes
+  that district's ship emissions, and CAPSS's 바다 goes to the Korean EEZ inside the grid box. Both
+  follow AIS ship density, one layer per vessel class. Cargo ships (화물) follow the commercial layer,
+  passenger ships (여객) the passenger layer, and fishing boats (어선) the fishing layer. Leisure boats
+  (레저) follow the fishing layer for now (P22 (leisure-boats-placement)). Each class takes its CAPSS
+  share of its group's mass per district and pollutant. In every vessel class, an AIS pixel more
+  than 100 times the largest of its 8 neighbours is taken for a signal that is not ship traffic and
+  dropped. The cause of these spikes is not known. In the fishing layer, touching spikes are also
+  dropped as one group. Two touching pixels are in one group unless one is more than 100 times the
+  other. A group is dropped when each pixel around it is more than 100 times lower than the group
+  pixel it touches, and a lane whose values fall off gradually is kept. In the clipped rasters
+  (which reach China and Japan) this drops 1,559 fishing pixels (1,305 alone and 254 in 80 groups of
+  2 to 51) holding 99.96% of that layer's weight, no passenger pixels, and 102,509 commercial pixels
+  holding 6.4%. Inside Korea it removes 99.97% of the fishing weight and 6.8% of the commercial
+  weight. The share of each class's activity that lies inside the grid, in the surrogate metadata,
+  is measured after the spikes are dropped. Each AIS pixel (0.005°) is spread over the working-grid
+  pixels it covers. AIS density on a district's coastal land (quays, and the land part of pixels
+  that straddle the coast, within 1 km of the district's water) moves to the nearest water pixel of
+  the same district. Density farther inland is dropped. In 김포시, 98% of the AIS falls on land pixels,
+  nearly all of it more than 1 km from the district's water. A district whose water has no AIS (보성군
+  and 순천시) spreads its ships evenly over that water (the `water` surrogate), never over its land. An
+  inland district has no water of its own and keeps its AIS on the land pixels where it falls.
 
 ## 3. Constant in time
 

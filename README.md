@@ -183,7 +183,8 @@ the unfamiliar words.
 - **Bundle version 2.** This release writes `aphiam/emissions-bundle/2`
   ([`docs/bundle.md`](docs/bundle.md) §3). APHIAM 1.0.0 reads it, and its Korea configuration
   pins nzk-emissions v1.0.1.
-- **Not public:** GCAM-KAIST's scenarios (KAIST's) and the research code behind the design. Korea is the only region the rules describe.
+- **Not public:** GCAM-KAIST's scenarios (KAIST's) and the research code behind the design. Korea is
+  the only region the rules describe.
 
 Open work is in [`docs/roadmap.md`](docs/roadmap.md).
 
@@ -191,7 +192,7 @@ Open work is in [`docs/roadmap.md`](docs/roadmap.md).
 
 | Repository | What it is | Access |
 |---|---|---|
-| APHIAM | The region-neutral framework: reads GCAM scenarios, runs InMAP and the health step on this package's bundle | Not public yet |
+| [APHIAM](https://github.com/yh7649/APHIAM) | The region-neutral framework: reads GCAM scenarios, runs InMAP and the health step on this package's bundle | Public |
 | [nzk-emissions-kepco](https://github.com/yh7649/nzk-emissions-kepco) | Optional plug-in with the KEPCO emission factors for power plants (K10 (kepco-as-plugin)) | Public |
 | A separate research repository | The analyses behind the design choices: inventory comparisons, factor cross-checks | Private |
 

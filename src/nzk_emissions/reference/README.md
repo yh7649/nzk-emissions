@@ -263,19 +263,19 @@ reads it, its columns with units, its source and license, and how it is made.
   `location_source` (GPPD id or OpenStreetMap element), `stack_height_m` (m), `stack_diameter_m`
   (m), `exit_gas_temperature_k` (K), `exit_gas_velocity_m_s` (m/s), `stack_source` and `note`.
   Leave the four stack columns blank to use the type's default.
-- **Source and license:** WRI Global Power Plant Database v1.3.0 (CC BY 4.0) for 52 power-plant
-  rows and OpenStreetMap (ODbL 1.0) for the others. Goseong Green Power, which neither lists by
-  name, was added by hand from its OpenStreetMap way, found by a Nominatim search
-  (`ADDED_POWER_PLANTS` in `spatial/facilities.py`). The stack values of 13 coal plants are the
-  medians of their stacks in CREA (2021) appendix 2, Table A2: 10 from
-  `kepco_stack_properties.csv` below (신서천 under P16 (shin-seocheon-crea-stacks)), Boryeong and
-  Shin Boryeong transcribed by hand from Table A2 under P17 (boryeong-crea-stacks), because the
-  plug-in's rows for them are still unmatched, and Goseong Green Power's units 1-2. An OpenStreetMap power plant's type comes from its name unless a named source (a
-  company page, a government document, a Global Energy Monitor page or news that names the
+- **Source and license:** WRI Global Power Plant Database v1.3.0 (CC BY 4.0) for 52 power-plant rows
+  and OpenStreetMap (ODbL 1.0) for the others. Goseong Green Power, which neither lists by name, was
+  added by hand from its OpenStreetMap way, found by a Nominatim search (`ADDED_POWER_PLANTS` in
+  `spatial/facilities.py`). The stack values of 13 coal plants are the medians of their stacks in
+  CREA (2021) appendix 2, Table A2: 10 from `kepco_stack_properties.csv` below (신서천 under P16
+  (shin-seocheon-crea-stacks)), Boryeong and Shin Boryeong transcribed by hand from Table A2 under
+  P17 (boryeong-crea-stacks), because the plug-in's rows for them are still unmatched, and Goseong
+  Green Power's units 1-2. An OpenStreetMap power plant's type comes from its name unless a named
+  source (a company page, a government document, a Global Energy Monitor page or news that names the
   plant) states its fuel. Eight rows were retyped that way on 2026-12-10 (`OSM_RETYPED` in
-  `spatial/facilities.py`), five to `power_coal`, one to `power_oil` and two to
-  `power_biomass`, and each cites its source and URL in `note`. Rows still typed from the name
-  say "Fuel classed from the plant name." in `note`.
+  `spatial/facilities.py`), five to `power_coal`, one to `power_oil` and two to `power_biomass`, and
+  each cites its source and URL in `note`. Rows still typed from the name say "Fuel classed from the
+  plant name." in `note`.
 - **Made:** by `spatial/facilities.py`. `make facilities-check` rebuilds it from the sources and
   fails if the result differs.
 
