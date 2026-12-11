@@ -95,8 +95,9 @@ then this package, and tag a release the configuration can pin.
   never varies by scenario.** For the APHIAM bundle, it applies its factors to the activity
   APHIAM passes (an `aphiam/gcam-activity/1` folder), as APHIAM's interface asks. For
   GCAM-KAIST, the non-CO2 step reads calibration-year activity and GCAM-KAIST's own values from
-  one gcamdata build made with `gcam.KOREA_NONCO2_CAPSS = "none"`. It reads them only to divide
-  each emission factor group's CAPSS emissions among the group's technologies. GCAM then
+  one gcamdata build made with `gcam.KOREA_NONCO2_CAPSS = "none"`, or of a GCAM-KAIST commit
+  with no CAPSS layer. It reads them only to divide each emission factor group's CAPSS emissions
+  among the group's technologies. GCAM then
   applies those factors to each scenario's own activity. Only `gcam_nonco2/gcam_db/` queries
   GCAM databases, for checks.
 
