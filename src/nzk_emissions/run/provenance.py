@@ -57,7 +57,7 @@ _TAKEN: ContextVar[dict[str, object] | None] = ContextVar("nzk_emissions_produce
 
 
 def _git(checkout: Path, *args: str) -> str | None:
-    """Run a git command in ``checkout``; None when git is missing or the folder is not a checkout."""
+    """Run a git command in ``checkout``. Returns None if git is missing or this is not a checkout."""
     try:
         result = subprocess.run(
             ["git", "-C", str(checkout), *args], capture_output=True, text=True, check=True
@@ -148,7 +148,7 @@ def _record() -> dict[str, object]:
         record["uncommitted_changes"] = _uncommitted(checkout, PACKAGE_DIR)
         record["source"] = checkout.as_uri()
         return record
-    # Case 2: the code runs from an installed copy; pip recorded the commit of a git install.
+    # Case 2: the code runs from an installed copy, and pip recorded the commit of a git install.
     if distribution is None:
         return record
     direct = distribution.read_text("direct_url.json")

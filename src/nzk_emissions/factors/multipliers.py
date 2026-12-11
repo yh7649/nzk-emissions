@@ -119,7 +119,7 @@ def validate_ef_multipliers(ef_multipliers: pd.DataFrame, groups: pd.DataFrame) 
             errors.append(
                 f"multiplier {multiplier_id}: years must be distinct and after {BASE_YEAR}"
             )
-        # float() reads 'nan' and 'inf'; either would turn a factor into a missing or
+        # float() reads 'nan' and 'inf', and either would turn a factor into a missing or
         # unbounded mass that the spatial allocation cannot handle.
         if not np.isfinite(multipliers.to_numpy()).all():
             errors.append(f"multiplier {multiplier_id}: multipliers must be finite numbers")
@@ -147,7 +147,7 @@ def ef_multiplier_values(ef_multipliers: pd.DataFrame, cells: pd.DataFrame) -> p
                 mask &= cells[column] == first[column]
         if not mask.any():
             continue
-        # The multiplier starts at 1.0 in 2021; np.interp is linear between points and flat after
+        # The multiplier starts at 1.0 in 2021. np.interp is linear between points and flat after
         # the last one.
         xs = np.concatenate([[BASE_YEAR], rows["year"].to_numpy(dtype=float)])
         ys = np.concatenate([[1.0], rows["multiplier"].to_numpy(dtype=float)])

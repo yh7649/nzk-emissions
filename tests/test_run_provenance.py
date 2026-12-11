@@ -51,7 +51,7 @@ SPELLINGS = {
 
 @pytest.fixture(autouse=True)
 def _plain_git(monkeypatch: pytest.MonkeyPatch) -> None:
-    # A git hook or wrapper may point git at another repository; these repositories are ours.
+    # A git hook or wrapper may point git at another repository, but these repositories are ours.
     for name in ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_CEILING_DIRECTORIES"):
         monkeypatch.delenv(name, raising=False)
 
@@ -63,7 +63,7 @@ def git(where: Path, *args: str) -> str:
 
 
 def repository(folder: Path, files: dict[str, str]) -> str:
-    """A git repository at ``folder`` with ``files`` committed; returns its HEAD."""
+    """A git repository at ``folder`` with ``files`` committed. Returns its HEAD."""
     folder.mkdir(parents=True, exist_ok=True)
     git(folder, "init", "-q")
     for name, text in files.items():
@@ -76,7 +76,7 @@ def repository(folder: Path, files: dict[str, str]) -> str:
 
 
 def checkout(folder: Path) -> tuple[Path, str]:
-    """A checkout of this package (``src/nzk_emissions`` tracked); its package and HEAD."""
+    """A checkout of this package (``src/nzk_emissions`` tracked). Returns its package and HEAD."""
     head = repository(folder, {"src/nzk_emissions/__init__.py": f'__version__ = "{VERSION}"\n'})
     return folder / "src" / "nzk_emissions", head
 
@@ -120,7 +120,7 @@ def test_a_checkout_reports_its_head_while_another_checkout_is_installed(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     # The shared venv's editable install points at the main checkout, at another commit and
-    # an older version; the code runs from a worktree's src/ on PYTHONPATH.
+    # an older version. The code runs from a worktree's src/ on PYTHONPATH.
     main_head = repository(tmp_path / "main", {"src/nzk_emissions/__init__.py": ""})
     package, head = checkout(tmp_path / "worktree")
     editable = {"url": (tmp_path / "main").as_uri(), "dir_info": {"editable": True}}

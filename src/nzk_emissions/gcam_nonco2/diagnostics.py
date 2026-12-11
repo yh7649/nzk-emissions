@@ -28,7 +28,7 @@ from nzk_emissions.gcam_nonco2.settings import RESOLVED
 def calibration_year_spread(members: pd.DataFrame, years: tuple[int, ...]) -> dict[str, float]:
     """Largest relative difference between scenarios in each calibration year's activity.
 
-    The files are calibrated on one scenario's activity; this says how much the others differ in
+    The files are calibrated on one scenario's activity. This says how much the others differ in
     the calibration years (0 when they agree, as ref and nz should).
     """
     spread = {}
@@ -56,7 +56,7 @@ def coefficient_series(
 
     The coefficient is the calibration-year mass over the emission object's driver (the named
     input, or its output). The investigation found GCAM-KAIST's own coefficients swinging 2-11x
-    between calibration years; this table shows how far ours move, and where.
+    between calibration years. This table shows how far ours move, and where.
     """
     flows = activity.loc[activity["scenario"] == scenario]
     inputs = (

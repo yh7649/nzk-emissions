@@ -65,7 +65,7 @@ DISTRICT_RASTER_FILENAME = "gcam_kaist_district_raster.npy"
 LAND_RASTER_FILENAME = "gcam_kaist_land_raster.npy"
 SHIP_MIX_FILENAME = "gcam_kaist_ship_class_mix.csv"
 METADATA_FILENAME = "gcam_kaist_surrogates.metadata.json"
-# ESA WorldCover is a 10 m raster; its overview level 2 (8x coarser, about 0.00067 degrees)
+# ESA WorldCover is a 10 m raster. Its overview level 2 (8x coarser, about 0.00067 degrees)
 # still gives nine samples per working pixel and is far faster to read.
 WORLDCOVER_OVERVIEW = 2
 # The shapefiles inside the Geofabrik OpenStreetMap extract that each layer selector reads.
@@ -98,7 +98,7 @@ def _bin_raster(
 
     ``layers`` maps a name to a function that turns raster values into weights (for example
     "is this land-cover class cropland?"), so one pass over a large raster serves several layers.
-    The raster is read in blocks of rows to keep memory down; nodata counts as zero.
+    The raster is read in blocks of rows to keep memory down, and nodata counts as zero.
     """
     totals = {name: np.zeros(grid.size, dtype=np.float64) for name in layers}
     options = {} if overview_level is None else {"overview_level": overview_level}
@@ -149,7 +149,7 @@ def _segments(geometries: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarra
     parts, owner = shapely.get_parts(geometries, return_index=True)
     parts = shapely.segmentize(parts, SEGMENT_DEGREES)
     coords, part = shapely.get_coordinates(parts, return_index=True)
-    # Consecutive coordinates of the same line form a segment; pairs across two lines do not.
+    # Consecutive coordinates of the same line form a segment, but pairs across two lines do not.
     same = part[1:] == part[:-1]
     start, end = coords[:-1][same], coords[1:][same]
     mid = (start + end) / 2
@@ -408,7 +408,7 @@ def build_surrogates(  # noqa: PLR0912
 
     surfaces: dict[str, np.ndarray] = {}
     # Land-cover surrogates (cropland, built-up, ...) share the same six WorldCover tiles, so
-    # each tile is read once for all of them; the selector lists the WorldCover classes.
+    # each tile is read once for all of them. The selector lists the WorldCover classes.
     landcover = tables.surrogates.loc[tables.surrogates["kind"] == "landcover"]
     if not landcover.empty:
         classes = {
@@ -427,7 +427,7 @@ def build_surrogates(  # noqa: PLR0912
             for surrogate_id, surface in binned.items():
                 surfaces[surrogate_id] += surface
 
-    # Every other surrogate kind is built on its own; the road layers are built together.
+    # Every other surrogate kind is built on its own, but the road layers are built together.
     roads = tables.surrogates.loc[tables.surrogates["kind"] == "osm_roads"]
     road_surfaces = _road_layers(raw_dir, tables.road_weights) if not roads.empty else {}
     for row in tables.surrogates.itertuples(index=False):
@@ -460,7 +460,7 @@ def build_surrogates(  # noqa: PLR0912
         [district_cell_weights(surfaces[sid], districts, sid) for sid in surfaces],
         ignore_index=True,
     )
-    # Per surrogate and district: total weight and number of cells; a district missing here has
+    # Per surrogate and district: total weight and number of cells. A district missing here has
     # none of that layer and falls back along the gap-filling order in allocation.py.
     coverage = (
         weights.groupby(["surrogate_id", "district_id"], as_index=False)

@@ -6,7 +6,7 @@ This is the front door of the model. `nzk-emissions build` takes the GCAM-KAIST 
 one or more scenarios (how much fuel each technology burns or how much it produces, by year),
 makes sure the raw inputs are on disk, and then calls the other steps in order: emission
 factors (`factors/`), then spatial allocation (`spatial/`). APHIAM calls this command for
-South Korea; you can also run it on your own from a folder of GCAM scenarios.
+South Korea. You can also run it on your own from a folder of GCAM scenarios.
 
 ## Reads
 

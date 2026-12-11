@@ -58,7 +58,7 @@ def sha256(path: Path) -> str:
 
 
 def source_path(sources: pd.DataFrame, file_id: str, raw_dir: Path = SPATIAL_RAW_DIR) -> Path:
-    """The local path of one source file, by its ``file_id``; fails if it was never fetched."""
+    """The local path of one source file, by its ``file_id``. Fails if it was never fetched."""
     rows = sources.loc[sources["file_id"] == file_id, "path"]
     if rows.empty:
         raise SpatialSourceError(f"unknown spatial source file {file_id}")
@@ -81,12 +81,12 @@ def fetch(sources: pd.DataFrame, raw_dir: Path = SPATIAL_RAW_DIR) -> list[str]:
             with requests.get(row.url, stream=True, timeout=120) as response:
                 response.raise_for_status()
                 with partial.open("wb") as handle:
-                    # iter_content undoes any gzip transfer encoding; response.raw would not.
+                    # iter_content undoes any gzip transfer encoding, but response.raw would not.
                     for chunk in response.iter_content(chunk_size=1 << 20):
                         handle.write(chunk)
             partial.rename(target)
             notes.append(f"downloaded {row.path}")
-        # A blank sha256 cell means the checksum is not recorded yet; nothing to compare.
+        # A blank sha256 cell means the checksum is not recorded yet, so there is nothing to compare.
         digest = sha256(target)
         if row.sha256 and digest != row.sha256:
             notes.append(f"checksum differs for {row.path}: {digest}")

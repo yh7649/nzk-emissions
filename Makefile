@@ -13,14 +13,15 @@ export PYTHONPATH := $(CURDIR)/src$(if $(PYTHONPATH),:$(PYTHONPATH))
 export NZK_EMISSIONS_HOME ?= $(CURDIR)
 
 # ACTIVITY=<folder>  an APHIAM activity folder (manifest.json, schema aphiam/gcam-activity/1),
-#                    for `make all` and `make activity`; APHIAM's `make activity` writes one
+#                    for `make all` and `make activity`. APHIAM's `make activity` writes one
 # SCENARIOS=<folder> instead of ACTIVITY: GCAM scenarios (XML files or BaseX folders), read with
-#                    APHIAM's reader (`make install-standalone`); `make all SCENARIOS=scenarios`
+#                    APHIAM's reader (`make install-standalone`). Example:
+#                    `make all SCENARIOS=scenarios`
 # GCAMDATA_OUT=<folder> GCAM_KAIST=<folder>  for `make gcam-nonco2`: a gcamdata build's outputs/
 #                    folder and the gcam-kaist9 checkout that made it (its input/gcamdata/xml/):
-#                    the calibration-year activity and GCAM-KAIST's own emissions come from them;
-#                    ACTIVITY or SCENARIOS, if also set, give the XML files the years after 2021;
-#                    also for `make gcamdata-tables`, from a build made with
+#                    the calibration-year activity and GCAM-KAIST's own emissions come from them.
+#                    ACTIVITY or SCENARIOS, if also set, give the XML files the years after 2021.
+#                    Also for `make gcamdata-tables`, from a build made with
 #                    gcam.KOREA_NONCO2_CAPSS = "none" (calibration years only, capss_only)
 # Optional overrides:
 #   BASEX="java -cp /path/to/BaseX.jar org.basex.BaseX"  BaseX for `make gcam-emissions`
@@ -86,7 +87,7 @@ install-standalone:  ## Add APHIAM's GCAM reader at the pinned commit (replacing
 all: require-input  ## Fetch missing inputs, then build the emissions bundle for every scenario in ACTIVITY or SCENARIOS
 	$(PYTHON_INTERPRETER) -m nzk_emissions.run.cli build $(if $(ACTIVITY),--activity "$(ACTIVITY)",--scenarios "$(SCENARIOS)") $(if $(EF_MULTIPLIERS),--ef-multipliers "$(EF_MULTIPLIERS)",) $(if $(OUTPUT_DIR),--output-dir "$(OUTPUT_DIR)",) $(POWER_OPTION)
 
-# The map layers are fetched even when an input file fails; the target still fails after them.
+# The map layers are fetched even when an input file fails, and the target still fails after them.
 inputs:  ## Fetch CAPSS from its publishers and the pinned OpenStreetMap extract from the release, then the open map layers (about 2 GB)
 	$(PYTHON_INTERPRETER) -m nzk_emissions.run.input_files --fetch; status=$$?; \
 		$(PYTHON_INTERPRETER) -m nzk_emissions.spatial.sources --fetch && exit $$status
@@ -119,10 +120,10 @@ $(SURROGATE_WEIGHTS): $(wildcard $(REFERENCE)/gcam_kaist_spatial_*.csv) $(REFERE
 surrogates:  ## Rebuild the per-district surrogate weights on the 0.01-degree grid (about 7 GB RAM)
 	$(PYTHON_INTERPRETER) -m nzk_emissions.spatial.surrogates
 
-facilities-check:  ## Rebuild the facility table from GPPD and OpenStreetMap (coal stacks copied, not rebuilt); fail if it differs
+facilities-check:  ## Rebuild the facility table from GPPD and OpenStreetMap (coal stacks copied, not rebuilt), and fail if it differs
 	$(PYTHON_INTERPRETER) -m nzk_emissions.spatial.facilities --check
 
-##@ Emission factors (factors/; the expected factor table pins their values)
+##@ Emission factors (factors/, values pinned by the expected factor table)
 
 ef-groups:  ## Calibrate on ref (or CALIBRATION_SCENARIO=label), apply to every scenario, write diagnostics
 	$(PYTHON_INTERPRETER) -m nzk_emissions.factors.cli $(if $(EF_MULTIPLIERS),--ef-multipliers "$(EF_MULTIPLIERS)",) $(if $(CALIBRATION_SCENARIO),--calibration-scenario $(CALIBRATION_SCENARIO),) $(POWER_OPTION)
@@ -138,7 +139,7 @@ capss-editions:  ## Fetch every CAPSS edition (1999-2023) from air.go.kr, check 
 gcam-emissions:  ## GCAM-KAIST's own emissions from the BaseX databases SCENARIO_DBS (in DB_PATH, or registered in BaseX)
 	$(PYTHON_INTERPRETER) -m nzk_emissions.gcam_nonco2.gcam_db.nonco2_by_sector --scenario-dbs $(SCENARIO_DBS) $(if $(DB_PATH),--db-path "$(DB_PATH)",)
 
-gcam-nonco2: $(if $(GCAMDATA_OUT),,require-input)  ## CAPSS-based non-CO2 input files for GCAM-KAIST, 2005, 2010, 2015 and 2021 (ACTIVITY=<folder with those years> or SCENARIOS=<folder>; or GCAMDATA_OUT=<gcamdata outputs/> GCAM_KAIST=<gcam-kaist9 checkout>, with ACTIVITY or SCENARIOS for the years after 2021; POWER_FACTORS=kepco for KEPCO's 2021 power)
+gcam-nonco2: $(if $(GCAMDATA_OUT),,require-input)  ## CAPSS-based non-CO2 input files for GCAM-KAIST, 2005, 2010, 2015 and 2021 (ACTIVITY=<folder with those years> or SCENARIOS=<folder>, or GCAMDATA_OUT=<gcamdata outputs/> GCAM_KAIST=<gcam-kaist9 checkout> with ACTIVITY or SCENARIOS for the years after 2021. Add POWER_FACTORS=kepco for KEPCO's 2021 power)
 	$(PYTHON_INTERPRETER) -m nzk_emissions.gcam_nonco2.cli $(if $(ACTIVITY),--activity "$(ACTIVITY)",$(if $(SCENARIOS),--scenarios "$(SCENARIOS)",)) $(if $(GCAMDATA_OUT),--gcamdata-out "$(GCAMDATA_OUT)",) $(if $(GCAM_KAIST),--gcam-kaist "$(GCAM_KAIST)",) $(POWER_OPTION)
 
 gcamdata-tables:  ## The four tables GCAM-KAIST's gcamdata reads, for a pull request: the capss_only gcam-nonco2 build of the calibration years from GCAMDATA_OUT (a gcamdata build made with gcam.KOREA_NONCO2_CAPSS = "none") and GCAM_KAIST, only from a clean checkout at the release tag (README.md, Refreshing the gcamdata CSVs)
@@ -164,7 +165,7 @@ format:  ## Apply the formatter
 lint:  ## Lint and check import ordering
 	$(PYTHON_INTERPRETER) -m ruff check src tests
 
-test:  ## Run the tests, listing each skip; data tests need NZK_EMISSIONS_HOME, STRICT=1 fails any skip
+test:  ## Run the tests, listing each skip. Data tests need NZK_EMISSIONS_HOME, and STRICT=1 fails any skip
 	$(PYTHON_INTERPRETER) -m pytest -q
 
 check:  ## Everything that must pass before a commit: formatting (checked, not applied), lint, tests

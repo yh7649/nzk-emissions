@@ -99,7 +99,7 @@ def test_a_source_file_comes_from_its_source_and_is_never_packaged(tmp_path: Pat
     assert (raw / "capss/a.xlsx").read_bytes() == b"alpha"
     assert package(files, tmp_path / "dist", raw) == []
 
-    # The publisher replaced the file: never kept; a required file stops, an optional one is noted.
+    # The publisher replaced the file, so it is never kept. A required file stops, and an optional one is noted.
     (raw / "capss/a.xlsx").unlink()
     (publisher / "a.xlsx").write_bytes(b"replaced")
     with pytest.raises(InputFileError, match="checksum"):

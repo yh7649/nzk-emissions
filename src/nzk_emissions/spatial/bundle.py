@@ -190,7 +190,7 @@ def build_bundle(  # noqa: PLR0912, PLR0915
     point_shares, facilities = point_allocation(tables, inputs, gridding_matrices)
     # 3. How much: national mass per group, pollutant, scenario and year (factors/projection.py).
     # C2 (calibrate-each-scenario-on-its-own-2021): each scenario's factors come from its own
-    # 2021 activity; base_check_by_group says where that activity differs from the expected
+    # 2021 activity. base_check_by_group says where that activity differs from the expected
     # factor table's.
     (
         projection,
@@ -213,7 +213,7 @@ def build_bundle(  # noqa: PLR0912, PLR0915
             + "); see diagnostics/unassigned_capss.csv"
         )
     if not unmatched.empty:
-        # The factor rules are written for GCAM-KAIST's Korea structure; a scenario from
+        # The factor rules are written for GCAM-KAIST's Korea structure. A scenario from
         # another GCAM build can carry technologies they do not name.
         print(
             f"warning: {len(unmatched)} GCAM technologies with activity match no factor "
@@ -279,7 +279,7 @@ def build_bundle(  # noqa: PLR0912, PLR0915
     factor_tables = {}
     for scenario, group_factors in group_factors_by_scenario.items():
         # The per-technology table is the emission factor table a run used (docs/bundle.md
-        # §2); the group table beside it has the expected factor table's columns.
+        # §2). The group table beside it has the expected factor table's columns.
         path = factor_dir / f"{scenario}.csv"
         technologies[scenario].to_csv(path, index=False)
         factor_tables[scenario] = str(path.relative_to(output_dir))
@@ -292,8 +292,8 @@ def build_bundle(  # noqa: PLR0912, PLR0915
     group_district_rows: list[pd.DataFrame] = []
     for scenario in sorted(projection["scenario"].unique()):
         group_factors = group_factors_by_scenario[scenario]
-        # group_status says why a factor is blank (not_estimated_by_capss, research_gap, ...);
-        # the summary carries it so every gap stays visible (P14).
+        # group_status says why a factor is blank (not_estimated_by_capss, research_gap, ...).
+        # The summary carries it so every gap stays visible (P14).
         status = group_factors.set_index(["group_id", "pollutant"])["group_status"]
         valued = set(
             group_factors.loc[
@@ -434,7 +434,7 @@ def build_bundle(  # noqa: PLR0912, PLR0915
                 "point_features": int(len(points)),
             }
             # Both files carry one emissions modeling sector, the source group they hold
-            # (InMAP uses it as the SCC); allocation_geometry says which is which.
+            # (InMAP uses it as the SCC). allocation_geometry says which is which.
             job_inputs = {
                 "scenario": scenario,
                 "year": year,
@@ -470,7 +470,7 @@ def build_bundle(  # noqa: PLR0912, PLR0915
             )
             jobs.append(job)
 
-    # 5. Diagnostics (for people; no step reads them) and the manifest.
+    # 5. Diagnostics (for people only, read by no step) and the manifest.
     used = pd.concat(picks, ignore_index=True).merge(
         inputs.districts[["district_id", "province", "district"]], on="district_id"
     )
@@ -573,7 +573,7 @@ def _gap_fill_summary(
     """Share of each group's first-year mass allocated as its rule specifies, versus gap fills.
 
     "As specified" is the rule's primary surrogate (grid groups) or a facility of the rule's
-    own type (point groups); the rest is broken down by the gap-filling step that took it, and a
+    own type (point groups). The rest is broken down by the gap-filling step that took it, and a
     point group's ground-level fraction (P10) is listed as ``ground_level``.
     """
     rows = []

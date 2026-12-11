@@ -159,7 +159,7 @@ def make_technology() -> Callable[..., dict[str, object]]:
 # ---------------------------------------------------------------- a stand-in for the KEPCO plug-in
 
 # One synthetic row in the plug-in's table: a coal NOx factor per MWh generated. The value is
-# made up; KEPCO's real factors are in nzk-emissions-kepco.
+# made up. KEPCO's real factors are in nzk-emissions-kepco.
 MOCK_KEPCO_ROW = {
     "uncalibrated_id": "mock_coal_nox",
     "group_id": "pwr_coal",

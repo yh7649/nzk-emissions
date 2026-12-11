@@ -295,7 +295,7 @@ PM_ORDER = ("BC", "PM2.5", "PM10", "TSP")
 def pm_order_violations(group_factors: pd.DataFrame, rtol: float = 1e-6) -> list[str]:
     """Groups whose modeled base-year mass breaks BC <= PM2.5 <= PM10 <= TSP.
 
-    Calibrated rows inherit CAPSS's own order; rows with uncalibrated factors model their own
+    Calibrated rows inherit CAPSS's own order. Rows with uncalibrated factors model their own
     mass, so a species replaced by a KEPCO factor can end up below one that was not (K6,
     power-bc-from-kepco-pm25).
     """

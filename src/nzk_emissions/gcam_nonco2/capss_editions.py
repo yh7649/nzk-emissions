@@ -63,7 +63,7 @@ HEADER_POLLUTANTS = {
     "BC": "BC",
 }
 FILE_PATTERN = re.compile(r"capss_(\d{4})_sigungu_source_fuel(_recalculated)?\.(xlsx|csv)$")
-# Coverage at or above this share of the base edition's (2021) mass counts as complete; below
+# Coverage at or above this share of the base edition's (2021) mass counts as complete. Below
 # it the group and pollutant is a gap that year (status ``partial_coverage`` in ``masses``).
 COMPLETE_COVERAGE = 0.99
 EDITIONS_FILENAME = "capss_editions.csv"
@@ -130,7 +130,7 @@ def _header_pollutants(labels: list[object]) -> dict[int, str]:
 def read_edition(path: Path) -> tuple[pd.DataFrame, Edition]:
     """One edition as kg per district x category x fuel row, with what it reports.
 
-    The frame has every pollutant column the factor step uses; those the edition does not
+    The frame has every pollutant column the factor step uses. Those the edition does not
     report are NaN. N2 (editions-as-published): the values are read as published, with no
     adjustment for method changes between editions.
     """
@@ -242,7 +242,7 @@ def coverage(base_edition: GroupMass, edition: Edition) -> pd.DataFrame:
     """Share of each group-pollutant's base-edition mass in level-1 categories the edition carries.
 
     ``base_edition`` is ``group_mass`` of the base edition (2021). A group the base edition does
-    not estimate for a pollutant has NaN coverage; a pollutant the edition does not report has
+    not estimate for a pollutant has NaN coverage, and a pollutant the edition does not report has
     coverage 0.
     """
     long = base_edition.by_class.melt(

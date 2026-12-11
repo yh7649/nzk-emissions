@@ -79,7 +79,7 @@ def expected_frame(group_factors: pd.DataFrame) -> pd.DataFrame:
 def validate_expected(expected: pd.DataFrame, groups: pd.DataFrame) -> None:
     """Check the expected factor table against the group table and the never-zero rule.
 
-    A valued status needs a positive factor; a gap status stays blank, never zero. A group the
+    A valued status needs a positive factor, and a gap status stays blank, never zero. A group the
     table does not list at all is allowed (``groups_missing_from_expected``): the factor check
     then fails until it is added. A group listed with some species missing, or a row for a
     group that no longer emits, is not.
@@ -95,7 +95,7 @@ def validate_expected(expected: pd.DataFrame, groups: pd.DataFrame) -> None:
         extra = sorted(present - wanted)[:10]
         errors.append(f"rows disagree with the groups (missing {missing}, extra {extra})")
     # C14 (leave-real-gaps-blank): a row with a value status must be positive (a zero would be a
-    # missing factor passed off as a measurement); a gap status must be blank.
+    # missing factor passed off as a measurement), and a gap status must be blank.
     for row in expected.itertuples(index=False):
         value = str(row.group_ief)
         if row.group_status in VALUE_STATUSES:

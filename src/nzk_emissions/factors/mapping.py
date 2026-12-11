@@ -174,7 +174,7 @@ def group_activity(activity: pd.DataFrame, technology_map: pd.DataFrame) -> pd.D
     (a fuel input in EJ, or an output such as Mt of cement or billion pass-km) to its group, so
     collapsed and mixed technologies share one activity and one factor.
     """
-    # Only 'activity' members add a flow; 'booked' members are emissions counted inside
+    # Only 'activity' members add a flow. 'booked' members are emissions counted inside
     # another member's factor (IE, included elsewhere) and 'none' members emit nothing on site.
     members = technology_map.loc[technology_map["role"] == "activity"]
     frames = []
@@ -290,7 +290,7 @@ def load_capss(path: Path = DEFAULT_CAPSS_PATH) -> pd.DataFrame:
         frame = frame.iloc[:, :16]
     else:
         # The workbook has a title block above the table: find the header row (first cell
-        # 시도, province), whose next row holds the pollutant names; data start below that.
+        # 시도, province), whose next row holds the pollutant names. Data start below that.
         raw = pd.read_excel(path, header=None, dtype=str)
         header_rows = raw.index[raw.iloc[:, 0].astype(str).str.strip() == "시도"]
         if header_rows.empty:
@@ -321,7 +321,7 @@ def map_capss(capss: pd.DataFrame, rules: pd.DataFrame) -> tuple[pd.DataFrame, p
 
     Returns every row with its rule (blank if none matched) and the unmatched rows. The
     mapping choices (the C, G and K decisions in the module header) are rows of the CAPSS rule
-    table; the factor is national, so districts are summed away here (``spatial/`` uses them
+    table. The factor is national, so districts are summed away here (``spatial/`` uses them
     for spatial allocation).
     """
     national = capss.groupby(
@@ -391,7 +391,7 @@ def assign_capss(mapped: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
             if mass == 0:
                 continue
             weights = pd.Series(0.0, index=candidates)
-            # Use the narrowest category that has direct mass for these groups; widen if none.
+            # Use the narrowest category that has direct mass for these groups, and widen if none.
             for keys in (
                 ("capss_level1", "capss_level2", "capss_level3"),
                 ("capss_level1", "capss_level2"),
@@ -501,7 +501,7 @@ def gcam_emissions_by_member(
 ) -> pd.DataFrame:
     """Attribute GCAM-KAIST's own base-year emissions to group and member technology.
 
-    Agricultural waste burning emissions go to the residue-burning process; everything
+    Agricultural waste burning emissions go to the residue-burning process. Everything
     else goes to the technology's first emitting process in rule order.
     """
     # Only GCAM species whose mass compares with CAPSS's (mass_comparable, set by

@@ -33,7 +33,7 @@ from nzk_emissions.config.paths import INTERIM_DIR
 from nzk_emissions.gcam_nonco2.gcam_db.basex import BaseXQueryError, run_query
 
 # GCAM-KAIST species -> CAPSS pollutant. The _AGR (agriculture) and _AWB (crop residue
-# burning) forms are the same pollutant. GCAM numbers SO2 by world region group; Korea's is SO2_2.
+# burning) forms are the same pollutant. GCAM numbers SO2 by world region group, and Korea's is SO2_2.
 POLLUTANT_ALIASES = {
     "SO2_2": "SOx",
     "SO2_2_AWB": "SOx",
@@ -56,7 +56,7 @@ POLLUTANT_ALIASES = {
 
 
 def _emissions_to_kg(value: float, unit: str) -> float | None:
-    """A mass in GCAM's unit as kg; None for a unit that is not a species mass (MTC)."""
+    """A mass in GCAM's unit as kg, or None for a unit that is not a species mass (MTC)."""
     multiplier = {
         "Tg": 1_000_000_000.0,
         "Mt": 1_000_000_000.0,
@@ -118,7 +118,7 @@ def build_nonco2_by_sector_tables(
     """Query every scenario database and write the detail and by-sector tables.
 
     The databases are read from ``db_path`` (the folder that holds them), or else from BaseX's
-    own database folder. Emissions stay in GCAM's units (mostly Tg) in ``gcam_emissions``;
+    own database folder. Emissions stay in GCAM's units (mostly Tg) in ``gcam_emissions``.
     ``emissions_kg`` is the same mass in kg, blank for a unit that is not a species mass.
     """
     frames = [

@@ -72,7 +72,7 @@ def _pure(text: str) -> PurePath:
 
 
 def _resolve(text: str, base_dir: Path) -> Path | None:
-    """Where a configuration path points from the folder GCAM ran in; None if not here."""
+    """Where a configuration path points from the folder GCAM ran in, or None if not here."""
     pure = _pure(text)
     if not pure.parts:
         return None
@@ -98,7 +98,7 @@ def read_configuration(config: Path, *, gcam_dir: Path | None = None) -> Configu
 
     Relative paths resolve from ``gcam_dir``, the folder GCAM ran in (default: the
     configuration's folder). With ``BatchMode`` 1, GCAM adds each batch ``FileSet`` after the
-    configuration's ``ScenarioComponents``; they are listed after them, in the batch file's
+    configuration's ``ScenarioComponents``. They are listed after them, in the batch file's
     order, so a global file a batch adds counts as loading after the non-CO2 files.
     """
     root = _parse(config, "configuration")
@@ -266,7 +266,7 @@ def loaded_versions(
     """Which version of each non-CO2 file the run loaded, and the version the check compares with.
 
     The loaded files are found from the configuration and hashed the way the build hashes them
-    (the body after the header comment); ``loaded_version`` names the row of
+    (the body after the header comment). ``loaded_version`` names the row of
     ``gcam_kaist_nonco2_versions.csv`` with that body among the rows of the file's variant (by
     default the variant the configuration loads), ``compared_version`` the version of the
     tables in ``--nonco2-dir``. A body recorded only under the other variant is named with that
@@ -282,7 +282,7 @@ def loaded_versions(
     for name, column in ((core, "core_sha256"), (pm, "extension_sha256")):
         named = files.loc[files["name"] == name]
         if named.empty:
-            continue  # not loaded; load_order reports a missing core file
+            continue  # not loaded. load_order reports a missing core file
         entry = named.iloc[-1]
         expected = compared.get(column)
         if expected is None and nonco2_dir is not None and (nonco2_dir / name).is_file():

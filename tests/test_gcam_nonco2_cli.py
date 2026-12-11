@@ -132,7 +132,7 @@ def test_the_nonco2_files_on_gcam_kaist_reproduce_capss_and_the_factor_build(bui
     # N8 (new-species-write-resolved-part): 2005 PM10 carries the vehicle exhaust whose road dust the edition leaves out.
     pm10 = checks.set_index(["pollutant", "year"]).loc[("PM10", 2005)]
     assert pm10["written_kg"] == pytest.approx(pm10["capss_total_kg"], rel=2e-3)
-    # The build carries the latest recorded version, or is labeled as newer than it; content
+    # The build carries the latest recorded version, or is labeled as newer than it. Content
     # matching an older row is a regression (docs/gcam_nonco2.md §4).
     metadata = json.loads((kepco("gcam_kaist_nonco2.metadata.json")).read_text())
     latest = nonco2_versions.load_versions().iloc[-1]["version"]

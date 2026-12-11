@@ -37,7 +37,7 @@ from nzk_emissions.gcam_nonco2.settings import (
 from nzk_emissions.gcam_nonco2.versions import VERSIONS_FILENAME, version_note
 
 # Each GCAM table name (as in the data system's headers) and the XML it becomes. A calibration
-# year's mass goes in ``input-emissions`` (Tg); a later year's read-in coefficient in
+# year's mass goes in ``input-emissions`` (Tg), and a later year's read-in coefficient goes in
 # ``emiss-coef`` (Tg per unit of driver).
 TABLES = {
     # table: (sector element, subsector element, technology element, value element, driver)
@@ -95,7 +95,7 @@ TABLES = {
         "output",
     ),
 }
-# Reading order of the files' sectors; GCAM matches by name, so this is for readers only.
+# Reading order of the files' sectors. GCAM matches by name, so this is for readers only.
 # (sector element or None for any, name pattern). A supplysector no group names goes after
 # urban processes, an AgSupplySector with the crops.
 SECTOR_GROUPS = (

@@ -18,7 +18,7 @@ def test_species_names_follow_gcam_kaist() -> None:
     assert gcam_emission_objects.species_name("NH3", "manure") == "NH3_AGR"
     assert gcam_emission_objects.species_name("BC", "residue_burning") == "BC_AWB"
     assert gcam_emission_objects.species_name("TSP", "combustion") is None
-    # GCAM's agricultural SO2 has no region number; crop burning keeps it.
+    # GCAM's agricultural SO2 has no region number, but crop burning keeps it.
     assert gcam_emission_objects.species_name("SOx", "fertilizer") == "SO2_AGR"
     assert gcam_emission_objects.species_name("SOx", "residue_burning") == "SO2_2_AWB"
     assert gcam_emission_objects.parse_species("SO2_AGR") == ("SOx", "_AGR")

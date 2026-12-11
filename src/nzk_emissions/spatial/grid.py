@@ -83,7 +83,7 @@ class Grid:
         return np.where(inside, row * self.nx + col, -1)
 
     def accumulate(self, lon: np.ndarray, lat: np.ndarray, weight: np.ndarray) -> np.ndarray:
-        """Sum point weights into a north-up array; points outside the grid are dropped."""
+        """Sum point weights into a north-up array. Points outside the grid are dropped."""
         index = self.flat_index(lon, lat)
         keep = index >= 0
         summed = np.bincount(index[keep], weights=np.asarray(weight)[keep], minlength=self.size)
@@ -95,7 +95,7 @@ class Grid:
 
 
 # P1 (grid-format-and-boundaries): the emissions grid is fixed at 0.01 degrees over 124-132 E,
-# 32-39 N (800 x 700 cells); config/constants.py says why these numbers.
+# 32-39 N (800 x 700 cells), and config/constants.py says why these numbers.
 EMISSIONS_GRID = Grid(
     west=EMISSIONS_GRID_WEST,
     north=EMISSIONS_GRID_NORTH,

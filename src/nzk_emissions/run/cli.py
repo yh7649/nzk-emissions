@@ -97,11 +97,11 @@ def activity_from_scenarios(
     years: Sequence[int] = ACTIVITY_YEARS,
     emissions: bool = False,
 ) -> Path:
-    """Read GCAM scenarios with APHIAM's reader into an activity folder; return the folder.
+    """Read GCAM scenarios with APHIAM's reader into an activity folder, and return the folder.
 
     One GCAM XML file (``.xml``, ``.zip``) or one BaseX database folder per scenario, labeled
     by its name, as in APHIAM's scenarios/ folder. BaseX folders need ``APHIAM_BASEX``.
-    ``years`` defaults to the build's; the CAPSS-based non-CO2 input files also need 2005 and 2010.
+    ``years`` defaults to the build's. The CAPSS-based non-CO2 input files also need 2005 and 2010.
     """
     # APHIAM's reader, not one of this package's own, so a scenario gives the same activity
     # whether APHIAM or this command reads it.
@@ -114,7 +114,7 @@ def activity_from_scenarios(
         ) from error
     if not scenarios_dir.is_dir():
         raise ActivityError(f"{scenarios_dir} is not a folder of GCAM scenarios")
-    # GCAM's own emissions are read only for ``--mass-source gcam``; an older reader lacks the
+    # GCAM's own emissions are read only for ``--mass-source gcam``. An older reader lacks the
     # argument, so it is passed only when wanted.
     extra = {"emissions": True} if emissions else {}
     try:
@@ -150,11 +150,11 @@ def build(
     mass_source: str = "package",
     power_factors: str | None = None,
 ) -> Path:
-    """Turn every scenario into the emissions bundle; return the manifest path.
+    """Turn every scenario into the emissions bundle, and return the manifest path.
 
     Give exactly one of ``activity_dir`` (an APHIAM activity folder) and ``scenarios_dir``
     (GCAM scenarios, read with APHIAM's reader into the workspace first). ``mass_source``
-    ``gcam`` allocates GCAM's own emission masses instead of computing them; the activity folder
+    ``gcam`` allocates GCAM's own emission masses instead of computing them. The activity folder
     must then hold GCAM's emissions tables (``spatial/gcam_mass.py``). ``power_factors``
     (``capss_only`` or ``kepco``) chooses power's factors. Without it the choice is
     ``POWER_FACTORS`` in ``config/constants.py`` (``factors/power_factors.py``).
@@ -165,7 +165,7 @@ def build(
 
     if (activity_dir is None) == (scenarios_dir is None):
         raise ActivityError("give exactly one of an activity folder and a scenarios folder")
-    # package: mass = GCAM activity x this package's Korean factors (S1, own-korean-factors);
+    # package: mass = GCAM activity x this package's Korean factors (S1, own-korean-factors).
     # gcam: allocate GCAM-KAIST's own masses instead, for comparison.
     if mass_source not in {"package", "gcam"}:
         raise ActivityError(f"mass_source is package or gcam, not {mass_source!r}")
@@ -195,7 +195,7 @@ def build(
         surrogates.build_surrogates()
     # Step 4: factors calibrated on each scenario's own 2021 activity (C2,
     # calibrate-each-scenario-on-its-own-2021), national masses per group and year, allocated to
-    # the grid; years default to 2021 and every 5 years to 2050.
+    # the grid. Years default to 2021 and every 5 years to 2050.
     manifest = bundle.build_bundle(
         ef_multipliers_path=ef_multipliers_path,
         years=tuple(years) if years else BUNDLE_YEARS,

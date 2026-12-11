@@ -42,7 +42,7 @@ SCENARIOS_DIR = WORKSPACE_ROOT / "scenarios"
 SCENARIO_ACTIVITY_DIR = INTERIM_DIR / "scenario_activity"
 SCENARIO_ACTIVITY_CACHE_DIR = INTERIM_DIR / "scenario_activity_cache"
 
-# CAPSS, the Korean national inventory, as downloaded; CAPSS 2021 by district, category and fuel
+# CAPSS, the Korean national inventory, as downloaded. CAPSS 2021 by district, category and fuel
 # is the edition every factor is calibrated on.
 CAPSS_RAW_DIR = RAW_DIR / "capss"
 DEFAULT_CAPSS_PATH = CAPSS_RAW_DIR / "capss_2021_sigungu_source_fuel.xlsx"

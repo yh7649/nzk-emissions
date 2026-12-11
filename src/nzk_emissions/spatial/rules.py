@@ -74,7 +74,7 @@ FACILITY_COLUMNS = (
     "note",
 )
 
-# P10 (elevated-sources): a rule's allocation_geometry says stack (point) or ground level (grid);
+# P10 (elevated-sources): a rule's allocation_geometry says stack (point) or ground level (grid).
 # "none" is for the bookkeeping groups that emit nothing on site.
 ALLOCATION_GEOMETRIES = {"grid", "point", "none"}
 # P12 (surrogate-located-power-point-sources): what a point group does in a district with no listed
@@ -123,7 +123,7 @@ def _read(path: Path, columns: tuple[str, ...]) -> pd.DataFrame:
 
 
 def load_spatial_tables(reference_dir: Path = REFERENCE_DIR) -> SpatialTables:
-    """Read the five tables, keeping only the expected columns; fail if one is missing."""
+    """Read the five tables, keeping only the expected columns, and fail if one is missing."""
     return SpatialTables(
         rules=_read(reference_dir / RULES_FILENAME, RULE_COLUMNS),
         surrogates=_read(reference_dir / SURROGATES_FILENAME, SURROGATE_COLUMNS),

@@ -35,7 +35,7 @@ from nzk_emissions.gcam_nonco2.settings import (
 from nzk_emissions.run.activity import EMISSION_COLUMNS
 from nzk_emissions.run.cli import STANDALONE_INSTALL
 
-# OBJECT_KEY: the columns that name a GCAM technology in the run; KEY adds species and year (one
+# OBJECT_KEY: the columns that name a GCAM technology in the run. KEY adds species and year (one
 # entry).
 OBJECT_KEY = ["sector", "subsector", "technology"]
 KEY = [*OBJECT_KEY, "species", "year"]
@@ -102,7 +102,7 @@ def _require_calibration_years(table: pd.DataFrame, path: Path) -> None:
 def read_run(path: Path, *, scenario: str | None = None, date: str | None = None) -> pd.DataFrame:
     """South Korea's non-CO2 emissions by technology from a GCAM run, 2005-2100, every unit.
 
-    The calibration-year emissions are in Tg; the other units (CO2 in MTC, F-gases in Gg) only say
+    The calibration-year emissions are in Tg. The other units (CO2 in MTC, F-gases in Gg) only say
     which technologies run after 2021. Raises :class:`CheckError` when the run is empty, lacks a
     calibration year, has no scenario ``scenario`` (a CSV is filtered by it too) or holds two runs
     of one scenario name.

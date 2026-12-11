@@ -129,7 +129,7 @@ def test_a_written_zero_the_run_still_reports_is_a_problem() -> None:
         2021: "zero_written",
     }
     extra = run_compare.not_in_file(input_emissions, input_emissions.iloc[:0], run)
-    assert extra.empty  # a zero entry covers the key; the comparison is where it shows
+    assert extra.empty  # a zero entry covers the key, and the comparison is where it shows
     summary = check_cli.summarize(comparison, extra, None)
     assert summary["zero_not_taken"] == 1
     assert summary["zero_not_taken_emission_objects"] == [
@@ -695,7 +695,7 @@ def test_the_version_the_run_loaded_is_named_and_compared(tmp_path: Path) -> Non
             "extension_sha256": [pm, pm + "x"],
         }
     )
-    # the run loaded 0.3.0's core file and the PM file; the tables compared are 0.4.0
+    # the run loaded 0.3.0's core file and the PM file, but the tables compared are 0.4.0
     _nonco2_file(tmp_path / "input" / "Korea" / settings.CORE_XML, "<scenario>old</scenario>\n")
     config = tmp_path / "exe" / "configuration.xml"
     config.parent.mkdir()

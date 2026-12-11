@@ -98,7 +98,7 @@ def test_kept_bc_and_oc_are_scaled_down_to_the_written_pm25() -> None:
 def test_written_bc_above_its_pm25_fails_unless_a_factor_step_fix_is_pending(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    # No group waits for a factor-step fix today (K6 (power-bc-from-kepco-pm25) landed); register one for the test.
+    # No group waits for a factor-step fix today (K6 (power-bc-from-kepco-pm25) landed), so register one for the test.
     monkeypatch.setattr(carbon_cap, "PENDING_BC_OVER_PM25", {"pwr_oil": "K6"})
     written = pd.DataFrame(
         [_carbon_row("oil", "PM2.5", 100.0), _carbon_row("oil", "BC", 300.0, groups="mystery")]

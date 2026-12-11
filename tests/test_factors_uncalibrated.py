@@ -328,7 +328,7 @@ def test_the_factor_step_route_without_uncalibrated_factors_puts_2021_power_on_c
 
 def test_a_moved_uncalibrated_factor_fails_the_expected_factor_check() -> None:
     # group_ief of an uncalibrated row is only the implied factor of the other technologies,
-    # so a changed KEPCO value shows in modeled_base_year_kg alone; the check must still see it.
+    # so a changed KEPCO value shows in modeled_base_year_kg alone, but the check must still see it.
     tables = _tables()
     grouped = group_scenarios(ACTIVITY, tables)
     first, _ = calibrate(grouped, "a", tables, CAPSS)
@@ -429,8 +429,8 @@ def _pm_tables() -> EFTables:
 
 
 def test_bc_follows_the_kepco_pm25_it_is_part_of() -> None:
-    # K6: BC on a technology with a KEPCO PM2.5 factor is that PM2.5 times CAPSS's BC/PM2.5;
-    # the technologies without one keep the calibrated BC, so the group's BC/PM2.5 is CAPSS's.
+    # K6: BC on a technology with a KEPCO PM2.5 factor is that PM2.5 times CAPSS's BC/PM2.5.
+    # The technologies without one keep the calibrated BC, so the group's BC/PM2.5 is CAPSS's.
     tables = _pm_tables()
     validate_ef_tables(tables)
     capss = CAPSS.assign(**{"PM2.5": 1.0e5, "BC": 2.0e4})

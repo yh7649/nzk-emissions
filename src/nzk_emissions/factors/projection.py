@@ -60,7 +60,7 @@ def project(
 
     S1 (own-korean-factors): mass in kg = Korean factor x GCAM-KAIST activity, not GCAM-KAIST's own
     air pollutant emissions. ``emissions_constant_ef_kg`` keeps the 2021 factor (F1,
-    constant-factors-from-2021); ``emissions_kg`` applies the multipliers, which are 1 unless a
+    constant-factors-from-2021), and ``emissions_kg`` applies the multipliers, which are 1 unless a
     multiplier table is given. A row with uncalibrated factors sums its member technologies
     instead: each covered technology's uncalibrated factor times its own flow, with no CAPSS
     scaling, and the group's implied emission factor for every other technology, so it needs
@@ -301,7 +301,7 @@ def technology_factors(
 
 
 # A scenario's base-year activity must match the expected factor table's to within this
-# relative tolerance (0.1%); otherwise it likely comes from another GCAM-KAIST build.
+# relative tolerance (0.1%). Otherwise it likely comes from another GCAM-KAIST build.
 BASE_YEAR_RTOL = 1e-3
 
 

@@ -148,7 +148,7 @@ class SpatialInputs:
 
 
 def load_spatial_inputs(surrogates_dir: Path = SPATIAL_INTERIM_DIR) -> SpatialInputs:
-    """Read the surrogate step's outputs; fail with the command to run if any is missing."""
+    """Read the surrogate step's outputs, and fail with the command to run if any is missing."""
     paths = [
         surrogates_dir / n
         for n in (DISTRICTS_FILENAME, DISTRICT_RASTER_FILENAME, WEIGHTS_FILENAME)
@@ -239,7 +239,7 @@ def district_shares(
     in proportion to its CAPSS 2021 mass there, pollutant by pollutant. A pollutant the group's
     CAPSS rows never emit borrows the mean share pattern of the pollutants they do, so a
     proxy factor's mass lands where the group's activity is. P9 (allocation-for-new-technologies): a
-    ``borrowed_group`` rule copies another group's shares; a ``national`` rule spreads the
+    ``borrowed_group`` rule copies another group's shares, and a ``national`` rule spreads the
     national total over its surrogate. P3 (constant-district-shares): the result is built once and
     used for every year.
 
@@ -260,7 +260,7 @@ def district_shares(
             sel = rows.loc[rows["pollutant"] == pollutant]
             for district_id, kg in zip(sel["district_id"], sel["kg"]):
                 matrix[p, position[district_id]] += kg
-        # Normalize each pollutant's row to shares; rows with no CAPSS mass take the mean pattern.
+        # Normalize each pollutant's row to shares. Rows with no CAPSS mass take the mean pattern.
         totals = matrix.sum(axis=1)
         has = totals > 0
         if has.any():
@@ -373,8 +373,8 @@ def point_allocation(
     P10 (elevated-sources), P11 (facility-list), P12 (surrogate-located-power-point-sources). Mass goes
     to the district's facilities of the rule's type, else to any facility of the same family (for
     example another fuel's power plant). A district with neither gets a surrogate-located point
-    source at the peak cell of its gridding-matrix row when the rule says ``surrogate_located``;
-    under ``grid`` it has no row here and its mass stays on the ground grid (fuel depots, cement
+    source at the peak cell of its gridding-matrix row when the rule says ``surrogate_located``.
+    Under ``grid`` it has no row here and its mass stays on the ground grid (fuel depots, cement
     grinding, and other low releases). Several facilities in one district split the mass by
     capacity (MW) when all have one, else equally.
 
@@ -396,7 +396,7 @@ def point_allocation(
     if (facilities["district_id"] == 0).any():
         bad = facilities.loc[facilities["district_id"] == 0, "facility_id"].tolist()
         raise AllocationError(f"facilities in unknown districts: {bad}")
-    # Check that each facility's coordinates lie in the district it is listed under; a pixel
+    # Check that each facility's coordinates lie in the district it is listed under. A pixel
     # outside every district or in the open sea (a plant on reclaimed land) is let through.
     index = WORKING_GRID.flat_index(facilities["longitude"], facilities["latitude"])
     on_grid = inputs.raster.ravel()[index]
@@ -514,7 +514,7 @@ def stack_maps(
         point_maps.setdefault(group_id, sparse.csr_matrix((len(district_ids), len(point_ids))))
     point_meta = point_shares.drop_duplicates("point_id").set_index("point_id").loc[point_ids]
     # The stack's label: how its groups reach it, without the capacity split, or "mixed" when
-    # they reach it in different ways; point_allocation.csv has each group's full method.
+    # they reach it in different ways. point_allocation.csv has each group's full method.
     base = point_shares["method"].str.removesuffix("_by_capacity")
     methods = base.groupby(point_shares["point_id"]).unique().loc[point_ids]
     point_meta["method"] = [m[0] if len(m) == 1 else "mixed" for m in methods]
@@ -537,11 +537,11 @@ def allocate(
 
     Each group's national mass is split over the districts by its share matrix
     (``district_shares``). A point group's district mass goes to its stacks, except its
-    ground-level fraction (P10, elevated-sources) and what no stack takes; ground mass goes to
+    ground-level fraction (P10, elevated-sources) and what no stack takes. Ground mass goes to
     the cells of the rule's surrogate (``gridding_matrix``). P3 (constant-district-shares): the same share matrices serve every
-    scenario-year; only the national masses change. A group or pollutant with no mass allocates
-    nothing (P14, missing-factors-add-nothing; ``group_mass_table`` has already refused a missing
-    mass). Returns the ground grid per pollutant (kg per cell), the stack masses
+    scenario-year. Only the national masses change. A group or pollutant with no mass allocates
+    nothing (P14, missing-factors-add-nothing). ``group_mass_table`` has already refused a missing
+    mass. Returns the ground grid per pollutant (kg per cell), the stack masses
     (pollutant x stack) and each group's district masses (pollutant x district).
     """
     geometry_of = dict(zip(active["group_id"], active["allocation_geometry"]))
@@ -565,7 +565,7 @@ def allocate(
         by_district[group_id] = districts_kg
         key = surrogate_of[group_id]
         if geometry_of[group_id] == "point":
-            # P10: the ground-level fraction stays on the ground; the rest goes to the stacks.
+            # P10: the ground-level fraction stays on the ground, and the rest goes to the stacks.
             at_ground = districts_kg * stacks.ground_fraction.get(group_id, 0.0)
             stacked = districts_kg - at_ground
             point_mass += stacked @ stacks.maps[group_id]

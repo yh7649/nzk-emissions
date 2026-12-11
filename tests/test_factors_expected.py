@@ -34,7 +34,7 @@ def test_packaged_tables_and_expected_factors_are_consistent() -> None:
 
     expected = load_expected()
     assert list(expected.columns) == list(EXPECTED_COLUMNS)
-    # A missing factor stays blank with its status; it never becomes zero.
+    # A missing factor stays blank with its status. It never becomes zero.
     blank = expected.loc[expected["group_status"].isin(BLANK_STATUSES)]
     assert (blank["group_ief"] == "").all()
     valued = expected.loc[expected["group_status"].isin(VALUE_STATUSES), "group_ief"].astype(float)
@@ -129,7 +129,7 @@ def test_expected_factors_may_lack_a_whole_new_group_but_not_part_of_one(
 
 def test_a_rebuild_on_the_workspace_data_gives_the_expected_factors(tmp_path: Path) -> None:
     """``make ef-groups-check`` as a test: CAPSS 2021 and the imported activity rebuild the
-    expected factor table. A failure lists every factor that moved; if the change is intended,
+    expected factor table. A failure lists every factor that moved. If the change is intended,
     update ``gcam_kaist_ef_expected.csv`` in the same commit and say why."""
     from nzk_emissions.run.activity import ACTIVITY_FILENAME, DEFAULT_OUTPUT_DIR
 

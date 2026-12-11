@@ -212,7 +212,7 @@ def build_nonco2_files(  # noqa: PLR0915
     gcamdata_tables: Path | None = None,
     release: bool = False,
 ) -> dict[str, object]:
-    """Build every table and both XML files; returns the metadata it writes.
+    """Build every table and both XML files, and return the metadata it writes.
 
     ``gcam_emissions_path`` is the extract of GCAM-KAIST's own Korean calibration-year emissions
     (``make gcam-emissions``, ``gcam_db/``). It is required: by it the build zeroes the GCAM values
@@ -222,7 +222,7 @@ def build_nonco2_files(  # noqa: PLR0915
     would count some sources twice.
 
     ``scenario`` is the label of the scenario whose 2005, 2010, 2015 and 2021 activity the files are calibrated
-    on (default ``ref``); it must be in both the activity folder and the extract.
+    on (default ``ref``). It must be in both the activity folder and the extract.
 
     ``variant`` (``VARIANTS``: ``capss_only`` or ``kepco``) is the power-factor choice. It
     decides whether KEPCO's (uncalibrated) factors are used, and every file the build
@@ -308,7 +308,7 @@ def build_nonco2_files(  # noqa: PLR0915
     existing = gcam_input_emissions(gcam_emissions, scenario, years)
     editions = {t.year: t.edition for t in per_year}
     # GCAM's OC is decided with the CAPSS species, by the PM2.5 it is part of (N9,
-    # zero-gcam-values-booked-elsewhere; N17, bc-and-oc-within-pm25), unless the files write OC
+    # zero-gcam-values-booked-elsewhere, and N17, bc-and-oc-within-pm25), unless the files write OC
     # there (N23, biomass-bc-oc-shares-of-pm25).
     with_oc = pd.concat([existing, gcam_oc(gcam_emissions, scenario, years)], ignore_index=True)
     decided = zero_or_keep(
@@ -327,7 +327,7 @@ def build_nonco2_files(  # noqa: PLR0915
     )
     # --- 4. N17 (bc-and-oc-within-pm25): kept BC and OC scaled to fit the written PM2.5.
     capped, decided, cap_table = cap_carbon(written, decided)
-    # GCAM reads calibration-year emissions in Tg; the build works in kg.
+    # GCAM reads calibration-year emissions in Tg, and the build works in kg.
     written["value"] = written["kg"] / KG_PER_TG
     capped["value"] = capped["kg"] / KG_PER_TG
     zeroed = decided.loc[decided["decision"] == "zero"].copy()
@@ -482,7 +482,7 @@ def build_nonco2_files(  # noqa: PLR0915
         frame.to_csv(output_dir / variant_file(f"{name}.csv", variant), index=False)
 
     # --- 10. Write the two XML files: the core file and the PM extension, each with a header
-    # naming its version (matched on the body's SHA-256), variant and inputs; then the metadata.
+    # naming its version (matched on the body's SHA-256), variant and inputs. Then the metadata.
     xml_rows = xml_entries(input_emission_table, coefficient_rows, read_in_overrides)
     twice = xml_rows.duplicated([*EMISSION_OBJECT_KEY, "year", "species"], keep=False)
     if twice.any():
@@ -652,7 +652,7 @@ def build_nonco2_files(  # noqa: PLR0915
 
 
 def build_parser() -> argparse.ArgumentParser:
-    """The ``gcam-nonco2`` command line; its description is this module's first line."""
+    """The ``gcam-nonco2`` command line. Its description is this module's first line."""
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     source = parser.add_mutually_exclusive_group()
     source.add_argument(

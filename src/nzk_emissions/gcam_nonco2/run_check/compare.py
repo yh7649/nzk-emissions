@@ -45,7 +45,7 @@ from nzk_emissions.gcam_nonco2.settings import CORE_SPECIES
 # GCAM writes its output to about six significant figures.
 RELATIVE_TOLERANCE = 1e-4
 # GCAM reports nothing for a technology's emissions below this (found in the test run in core
-# GCAM 9; docs/gcam_nonco2.md, "For GCAM-KAIST").
+# GCAM 9, see docs/gcam_nonco2.md, "For GCAM-KAIST").
 REPORT_FLOOR_TG = 1e-10
 # A written 2021 entry that moves the run's 2021 value by more than this must move later periods.
 CHANGED_TOLERANCE = 1e-3
@@ -106,7 +106,7 @@ def compare_kept(
 ) -> pd.DataFrame:
     """Each GCAM value the build kept against what the run reports.
 
-    The build read these from GCAM-KAIST's own databases; the national totals hold only if the
+    The build read these from GCAM-KAIST's own databases. The national totals hold only if the
     run still has them. ``status``: ``matches``, ``differs``, ``missing`` or
     ``below_report_floor``, as for the written entries.
     """

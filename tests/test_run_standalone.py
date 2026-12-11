@@ -136,7 +136,7 @@ def installed_reader_commit() -> str | None:
 
 def test_the_installed_reader_is_the_pinned_one() -> None:
     """The parity test above compares this package's call with the installed reader, so it
-    passes on any APHIAM; only the pin makes a scenario give APHIAM's activity. A skip here
+    passes on any APHIAM. Only the pin makes a scenario give APHIAM's activity. A skip here
     fails under ``make test STRICT=1``."""
     spec = pinned_reader()
     pin = spec.rsplit("@", 1)[1]

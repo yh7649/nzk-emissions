@@ -67,7 +67,7 @@ def load_boundaries(path: Path) -> gpd.GeoDataFrame:
     dissolved = dong.dissolve(by=["sgg", "sidonm", "sggnm"], as_index=False)[
         ["sgg", "sidonm", "sggnm", "geometry"]
     ]
-    # Number the districts 1, 2, ... in statistical-code order; 0 means "no district".
+    # Number the districts 1, 2, ... in statistical-code order, and 0 means "no district".
     dissolved = dissolved.sort_values("sgg").reset_index(drop=True)
     dissolved["district_id"] = np.arange(1, len(dissolved) + 1, dtype=np.int16)
     if dissolved["district_id"].max() >= OPEN_SEA_ID:
@@ -79,7 +79,7 @@ def load_boundaries(path: Path) -> gpd.GeoDataFrame:
 
 
 def match_capss_names(boundaries: gpd.GeoDataFrame, capss_districts: pd.DataFrame) -> pd.Series:
-    """Map every CAPSS (province, district) to a district id; raise on any gap."""
+    """Map every CAPSS (province, district) to a district id, and raise on any gap."""
     lookup = {
         district_key(s, g): int(i)
         for s, g, i in zip(
@@ -143,7 +143,7 @@ def assign_water(
     water = (land_ids == 0) & ~_mask(foreign_land.geometry, grid)
     eez_mask = _mask(eez.geometry, grid)
     ids = land_ids.copy()
-    # Near water goes to the nearest district; farther water inside the EEZ is the open sea (바다).
+    # Near water goes to the nearest district. Farther water inside the EEZ is the open sea (바다).
     # Water beyond both stays 0 and receives no emissions.
     ids[water & near] = nearest[water & near]
     ids[water & ~near & eez_mask] = OPEN_SEA_ID

@@ -58,7 +58,7 @@ def test_old_editions_that_leave_a_process_out_block_and_proxies_follow_their_so
         ]
     )
     capss = pd.DataFrame([zero, {**zero, "NOx": 5.0}], index=["wood", "gas"])
-    # CAPSS 2021 estimates wood NOx; the 2010 edition has none (a fuel it did not separate).
+    # CAPSS 2021 estimates wood NOx, but the 2010 edition has none (a fuel it did not separate).
     base_edition_kg = pd.DataFrame(
         [{**zero, "NOx": 2.0}, {**zero, "NOx": 6.0}], index=["wood", "gas"]
     )

@@ -32,7 +32,7 @@ import pandas as pd
 from nzk_emissions.config.constants import GCAM_REGION
 from nzk_emissions.config.paths import INTERIM_DIR, WORKSPACE_ROOT
 
-# The activity folder layout this package reads; it is APHIAM's schema, changed only with APHIAM.
+# The activity folder layout this package reads. It is APHIAM's schema, changed only with APHIAM.
 ACTIVITY_SCHEMA = "aphiam/gcam-activity/1"
 ACTIVITY_COLUMNS = [
     "scenario",
@@ -118,8 +118,8 @@ def read_activity_folder(activity_dir: Path) -> tuple[pd.DataFrame, dict[str, ob
     return pd.concat(frames, ignore_index=True)[ACTIVITY_COLUMNS], manifest
 
 
-# The columns of GCAM's own emissions tables (optional in an activity folder); value is in GCAM's
-# unit, given per row in ``unit``.
+# The columns of GCAM's own emissions tables (optional in an activity folder). The value column is
+# in GCAM's unit, given per row in ``unit``.
 EMISSION_COLUMNS = [
     "scenario",
     "sector_type",
@@ -137,7 +137,7 @@ def read_emission_tables(activity_dir: Path) -> pd.DataFrame:
     """GCAM's own non-CO2 emissions per technology, from an activity folder that has them.
 
     APHIAM writes them (``<label>.emissions.csv``, manifest key ``emissions_table``) only for a
-    run that takes its masses from GCAM (``aphiam run activity --emissions-mass gcam``); they are an
+    run that takes its masses from GCAM (``aphiam run activity --emissions-mass gcam``). They are an
     optional part of ``aphiam/gcam-activity/1``.
     """
     _, manifest = read_activity_folder(activity_dir)

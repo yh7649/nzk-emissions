@@ -244,8 +244,8 @@ def group_status(
                 other = (partner[group.group_id], pollutant)
                 if other in cover.index and pd.notna(cover.at[other, "coverage"]):
                     share = np.nanmin([share, cover.at[other, "coverage"]])
-            value = np.nan  # the factor; stays NaN (never 0) unless calibrated below
-            # The first status that applies wins. Only ``capss_edition_calibrated`` gets a factor; the
+            value = np.nan  # the factor, which stays NaN (never 0) unless calibrated below
+            # The first status that applies wins. Only ``capss_edition_calibrated`` gets a factor. The
             # gap statuses keep GCAM-KAIST's own value (N4, gap-keeps-gcam-value) and
             # ``not_estimated_by_capss`` adds nothing (N5, no-estimate-does-not-block).
             if group.factor_method == "capss_2021_calibrated":
@@ -307,7 +307,7 @@ def group_status(
         if source is not None:
             table.at[index, "factor"] = source
             continue
-        # Only a source CAPSS has no estimate for adds nothing; any other gap blocks.
+        # Only a source CAPSS has no estimate for adds nothing. Any other gap blocks.
         reason = source_status.get((row["proxy_source_group_id"], row["pollutant"]), "")
         table.at[index, "status"] = (
             "proxy_source_blank"

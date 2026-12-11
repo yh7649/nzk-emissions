@@ -53,7 +53,7 @@ ACTIVITY_YEARS = (2015, 2021, 2025, 2030, 2035, 2040, 2045, 2050)
 BUNDLE_YEARS = (2021, 2025, 2030, 2035, 2040, 2045, 2050)
 
 # The scenario label (the scenario file's name) the factor build (``make ef-groups``) and the
-# non-CO2 files calibrate on unless told otherwise; the bundle calibrates every scenario itself.
+# non-CO2 files calibrate on unless told otherwise. The bundle calibrates every scenario itself.
 DEFAULT_CALIBRATION_SCENARIO = "ref"
 
 # ------------------------------------------------------------------------------------ pollutants
@@ -64,7 +64,7 @@ DEFAULT_CALIBRATION_SCENARIO = "ref"
 CAPSS_POLLUTANTS = ("CO", "NOx", "SOx", "TSP", "PM10", "PM2.5", "VOCs", "NH3", "BC")
 
 # The same pollutants in snake_case, for column names that carry a pollutant and a unit
-# (``pm25_kg``, ``nox_share``); the stored pollutant values keep CAPSS's names above.
+# (``pm25_kg``, ``nox_share``). The stored pollutant values keep CAPSS's names above.
 POLLUTANT_COLUMN = {p: p.lower().replace(".", "") for p in CAPSS_POLLUTANTS}
 
 # The pollutants InMAP takes, and the field name each has in the emissions bundle's files: the
@@ -74,7 +74,7 @@ INMAP_POLLUTANTS = list(INMAP_FIELDS)
 
 # ------------------------------------------------------------------------------------------ units
 
-# Megawatt-hours in an exajoule (GCAM reports energy in EJ; KEPCO's power factors are per MWh).
+# Megawatt-hours in an exajoule (GCAM reports energy in EJ, and KEPCO's power factors are per MWh).
 MWH_PER_EJ = 1e18 / 3.6e9
 
 # Kilograms in a teragram (GCAM reports emissions in Tg).

@@ -95,7 +95,7 @@ def summarize(
     future_periods: list[int] | None = None,
     variant: str | None = None,
 ) -> dict:
-    """Counts a person reads first; ``problems`` is zero when the run took the files cleanly.
+    """Counts a person reads first. ``problems`` is zero when the run took the files cleanly.
 
     ``variant`` names the non-CO2 files looked for in ``order`` and ``configuration`` (by default
     the variant the configuration loads).
@@ -289,7 +289,7 @@ def default_output_dir(run: Path, scenario: str | None, variant: str) -> Path:
 
 
 def check(args: argparse.Namespace) -> list[dict]:
-    """Run every comparison and write the tables; the summaries, one per scenario."""
+    """Run every comparison and write the tables. Returns the summaries, one per scenario."""
     configuration = order = versions = None
     if args.config:
         configuration = read_configuration(args.config, gcam_dir=args.gcam_dir)
@@ -356,7 +356,7 @@ def check(args: argparse.Namespace) -> list[dict]:
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Run the check; exit 0 clean, 1 something to look at, 2 nothing could be compared."""
+    """Run the check. Exit 0 clean, 1 something to look at, 2 nothing could be compared."""
     args = build_parser().parse_args(argv)
     try:
         reports = check(args)

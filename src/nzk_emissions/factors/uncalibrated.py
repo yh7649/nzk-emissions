@@ -54,7 +54,7 @@ def assign_uncalibrated_factors(
 ) -> pd.DataFrame:
     """The uncalibrated factor row each member technology takes, per pollutant.
 
-    The plug-in's rows are regexes on sector/subsector/technology within one group; when two
+    The plug-in's rows are regexes on sector/subsector/technology within one group. When two
     match the same technology and pollutant, the first in the table wins.
     """
     members = technology_map.loc[
@@ -148,7 +148,7 @@ def apply_uncalibrated_factors(
 
     A calibrated row whose group has uncalibrated factors for that pollutant takes the status
     its method names (``UNCALIBRATED_ROW_STATUSES``). Each covered technology then emits its
-    uncalibrated factor times its own flow, unscaled; every other technology in the group keeps
+    uncalibrated factor times its own flow, unscaled. Every other technology in the group keeps
     the implied emission factor (``group_ief``). The row's base year therefore no longer equals
     CAPSS: the check table compares the two (K1, power-kepco-factors: 2021 power totals are
     reported against CAPSS, never calibrated back to it), and ``modeled_base_year_kg`` records
@@ -156,7 +156,7 @@ def apply_uncalibrated_factors(
     """
     group_factors = group_factors.copy()
     # The modeled 2021 mass of every valued row: factor x 2021 activity, which equals CAPSS for a
-    # calibrated row; rows with uncalibrated factors are overwritten below.
+    # calibrated row. Rows with uncalibrated factors are overwritten below.
     valued = group_factors["group_ief"].notna() & (group_factors["gcam_base_year_activity"] > 0)
     group_factors["modeled_base_year_kg"] = [
         mass_from_ef(ef, activity, unit) if ok else np.nan
@@ -203,7 +203,7 @@ def apply_uncalibrated_factors(
         # The group's 2021 mass = KEPCO-priced technologies + the rest at the implied factor.
         other_kg = float(sum(mass_from_ef(ef, value, unit) for value in others["value"]))
         capss_kg = float(group_factors.at[index, "capss_base_year_kg"])
-        # Only a row CAPSS calibrated takes KEPCO's factors; a row that is already blank (no
+        # Only a row CAPSS calibrated takes KEPCO's factors. A row that is already blank (no
         # CAPSS mass, say) stays as it is and the check says why.
         if status == "capss_2021_calibrated":
             outcome = statuses.pop()

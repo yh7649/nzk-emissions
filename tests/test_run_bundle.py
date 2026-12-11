@@ -241,7 +241,7 @@ def _spatial(folder: Path) -> Path:
 
 @contextmanager
 def _small_world(root: Path, plants: list[dict]) -> Iterator[Path]:
-    """``run.build`` on the synthetic inputs in ``root``; yields the activity folder.
+    """``run.build`` on the synthetic inputs in ``root``. Yields the activity folder.
 
     The build's own steps all run. Only the workspace paths it would read (the imported
     activity, the spatial weights, CAPSS) and the grids are pointed at the synthetic ones.
@@ -450,7 +450,7 @@ def test_gcam_mass_replaces_only_the_pollutants_gcam_carries(bundles: dict[str, 
 
 def test_a_point_group_without_any_facility_stays_on_the_grid(tmp_path: Path) -> None:
     # A point group with no facility of its family anywhere, whose rule sends unlisted
-    # districts to the grid, has no spatial allocation at all; its mass stays on the ground grid.
+    # districts to the grid, has no spatial allocation at all. Its mass stays on the ground grid.
     with _small_world(tmp_path, [COAL_PLANT]) as activity:
         run.build(activity, output_dir=tmp_path / "out", years=(2021,), fetch_inputs=False)
     assert (tmp_path / "out" / "manifest.json").is_file()
@@ -599,7 +599,7 @@ def test_technology_masses_use_reported_mass_where_there_is_one() -> None:
     assert kg[("with_kepco", "NOx")] == pytest.approx(123.0)  # this scenario's KEPCO mass
     # No KEPCO factor for this technology: the group's implied factor times its own activity.
     assert kg[("without_kepco", "NOx")] == pytest.approx(mass_from_ef(2.0, 2.0, "EJ"))
-    # A calibrated row ignores uncalibrated mass; a missing factor gives no row, not zero.
+    # A calibrated row ignores uncalibrated mass, and a missing factor gives no row, not zero.
     assert kg[("x", "NOx")] == pytest.approx(mass_from_ef(1.0, 0.5, "EJ"))
     assert "SOx" not in set(masses["pollutant"])
 

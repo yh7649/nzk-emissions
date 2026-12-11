@@ -87,7 +87,7 @@ from nzk_emissions.factors.tables import (
 )
 from nzk_emissions.run.activity import load_activity_table
 
-# 2015 is GCAM's previous calibration year; CAPSS did not re-estimate it with the
+# 2015 is GCAM's previous calibration year. CAPSS did not re-estimate it with the
 # 2016-2019 method revision, so drift against it mixes method and real change.
 DEFAULT_CAPSS_2015_PATH = CAPSS_RAW_DIR / "capss_2015_sigungu_source_fuel.xlsx"
 
@@ -200,7 +200,7 @@ def build_ef_groups(  # noqa: PLR0915
         ef_multipliers,
         scenario=scenario,
     )
-    # 6. The diagnostics (checks.py); none of them changes a factor.
+    # 6. The diagnostics (checks.py). None of them changes a factor.
     aggregation_error = aggregation_check(
         group_factors, members, member_gcam_emissions, projection, scenario=scenario
     )
@@ -388,7 +388,7 @@ def main(argv: list[str] | None = None) -> None:
     expected = load_expected()
     load_ef_multipliers(REFERENCE_DIR / EF_MULTIPLIERS_FILENAME, tables.groups)
     if args.validate_only or args.check:
-        # An inconsistent expected table fails these checks; a plain build only warns, so the
+        # An inconsistent expected table fails these checks. A plain build only warns, so the
         # table can be rewritten from the build after the group tables change.
         if expected is not None:
             validate_expected(expected, tables.groups)

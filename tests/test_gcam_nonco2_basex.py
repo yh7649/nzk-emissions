@@ -13,7 +13,7 @@ from nzk_emissions.gcam_nonco2.gcam_db.basex import BASEX_ENV, run_query
 def test_a_database_folder_with_a_space_reaches_basex_through_a_link(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    # JAVA_TOOL_OPTIONS splits at whitespace; the stand-in BaseX lists the folder it was given.
+    # JAVA_TOOL_OPTIONS splits at whitespace, and the stand-in BaseX lists the folder it was given.
     folder = tmp_path / "BaseX Databases"
     (folder / "ref").mkdir(parents=True)
     script = tmp_path / "fake_basex.py"

@@ -159,7 +159,7 @@ def capped_outside_read_in_overrides(
     A read-in override names the species GCAM reads in for its technologies (N22,
     read-in-overrides-for-future-coefficients). When the cap of N17 (bc-and-oc-within-pm25) starts writing
     another species there (OC on traditional biomass did), GCAM may read that one in too and
-    undo the cap from 2025; which species a GCAM input file reads in is not known here, so the
+    undo the cap from 2025. Which species a GCAM input file reads in is not known here, so the
     build warns rather than fails. Returns ``<read_in_override_id>: <technology> <species>`` per case.
     """
     base = capped.loc[(capped["year"] == BASE_YEAR) & (capped["kg"] > 0)]

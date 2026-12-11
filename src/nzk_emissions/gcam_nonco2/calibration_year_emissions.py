@@ -176,7 +176,7 @@ def _resolved(statuses: pd.Series) -> bool:
     """Whether an emission object's species can be written from its contributions.
 
     Every contribution must have a value or add nothing because CAPSS has no estimate for
-    that process, and at least one must carry a value; a species that is physically not
+    that process, and at least one must carry a value. A species that is physically not
     emitted by every contributor is written as zero.
     """
     found = set(statuses)
@@ -222,7 +222,7 @@ def input_emission_rows(
     A resolved emission object's species is written. An unresolved one keeps GCAM's own value (N4,
     gap-keeps-gcam-value), except for a species in ``new_species`` (one GCAM-KAIST has no Korean
     value for), which is written from its resolved contributions and still listed as unresolved
-    (``written_partial``; N8, new-species-write-resolved-part). Masses are in kg.
+    (``written_partial``, per N8, new-species-write-resolved-part). Masses are in kg.
     """
     keys = ["group_id", "process", "sector", "subsector", "technology"]
     columns = [*keys, *EMISSION_OBJECT_KEY, "activity_flow", "activity_flow_names"]
@@ -477,8 +477,8 @@ def zero_or_keep(
         if (*k, row.species, row.year) in open_reasons.index:
             decisions.append(("keep", f"gap: {open_reasons.loc[(*k, row.species, row.year)]}"))
             continue
-        # OC: CAPSS has none; the PM2.5 it is part of stands for it (N9,
-        # zero-gcam-values-booked-elsewhere; N17, bc-and-oc-within-pm25).
+        # OC: CAPSS has none, so the PM2.5 it is part of stands for it (N9,
+        # zero-gcam-values-booked-elsewhere, and N17, bc-and-oc-within-pm25).
         oc = row.pollutant == "OC"
         counted = PM25 if oc else row.pollutant
         suffix = species_family(row.species)[1] if oc else parse_species(row.species)[1]

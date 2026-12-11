@@ -28,7 +28,7 @@ LIVESTOCK_SECTORS = frozenset({"Beef", "Dairy", "Pork", "Poultry", "SheepGoat"})
 # emissions by the land the technology occupies (InputEmissionsUnmgd).
 UNMANAGED_LAND = "UnmanagedLand"
 LAND_INPUT = "land-input"
-DEFORESTATION = "Deforest"  # subsector prefix; its emissions are output driven
+DEFORESTATION = "Deforest"  # subsector prefix. Its emissions are output driven
 PROCESS_SECTORS = frozenset({"industrial processes", "urban processes"})
 # GCAM's tables come in pairs: a mass for a calibration year (left) or a coefficient read in for
 # a technology that first runs later (right), with the same driver.
@@ -62,7 +62,7 @@ def choose_driver(
     gcamdata. On unmanaged land, fires are driven by their land input and deforestation by its
     output (``zemissions_xml_all_unmgd_emissions.R``). Elsewhere the driver follows the activity
     data of the group that puts the most mass on the emission object: an output group (steel per
-    tonne, as GCAM 9 does) drives by output; an input group drives by the input it names, which
+    tonne, as GCAM 9 does) drives by output, and an input group drives by the input it names, which
     must be one the technology has.
     """
     # Fixed conventions first, as gcamdata writes them for these sectors.

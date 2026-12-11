@@ -50,7 +50,7 @@ from nzk_emissions.gcam_nonco2.gcam_emission_objects import (
     parse_species,
 )
 
-# kg per unit of GCAM's emissions tables (Tg = 1e9 kg; Gg and kt = 1e6 kg).
+# kg per unit of GCAM's emissions tables (Tg = 1e9 kg, Gg and kt = 1e6 kg).
 KG_PER_UNIT = {"Tg": 1e9, "Gg": 1e6, "kt": 1e6, "t": 1e3, "kg": 1.0}
 # Mass that matches no group is allocated with the population-scaled small sources (so spread by
 # population) and reported as unmapped, rather than dropped.
@@ -67,7 +67,7 @@ def technology_masses(
 
     The group's implied factor times the technology's activity, or for a technology with an
     uncalibrated factor that factor times its own flow (K1 (power-kepco-factors): KEPCO kg/MWh x
-    electricity output; docs/factors.md §4). No emission factor multipliers are applied: these
+    electricity output, see docs/factors.md §4). No emission factor multipliers are applied: these
     masses only weight how GCAM's mass is split over groups.
     """
     valued = group_factors.loc[
@@ -108,7 +108,7 @@ def gcam_kg(emissions: pd.DataFrame) -> pd.DataFrame:
 
     An emission object is the GCAM sector/subsector/technology that carries the species. GCAM
     species names (``NOx``, ``NMVOC_AGR``, ...) are parsed into a CAPSS pollutant and a suffix
-    that tells processes apart (for example agricultural waste burning); species that are not
+    that tells processes apart (for example agricultural waste burning). Species that are not
     CAPSS pollutants (CO2, CH4, ...) are dropped.
     """
     parsed = emissions["species"].map(parse_species)

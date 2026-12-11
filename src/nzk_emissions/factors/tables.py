@@ -53,7 +53,7 @@ if TYPE_CHECKING:
 TECHNOLOGY_KEY = ["group_id", "sector", "subsector", "technology"]
 
 # Uncalibrated factor unit -> (activity unit it applies to, activity units per factor denominator).
-# KEPCO reports kg per MWh generated; GCAM reports electricity output in EJ, so a factor in
+# KEPCO reports kg per MWh generated, and GCAM reports electricity output in EJ, so a factor in
 # kg/MWh is applied to EJ x MWH_PER_EJ (K1, power-kepco-factors).
 UNCALIBRATED_UNITS: dict[str, tuple[str, float]] = {"kg/MWh": ("EJ", MWH_PER_EJ)}
 
@@ -87,15 +87,15 @@ EMISSION_METHODS = {"capss_2021_calibrated", "proxy_group", "gcam_gap_fill", "re
 # Groups with no factor: no on-site emissions or market nodes (``none``), F-gases (``excluded``).
 BOOKKEEPING_METHODS = {"none", "excluded"}
 
-# How a group treats its technologies (``aggregation``; G1, five-treatments-for-technologies):
+# How a group treats its technologies (``aggregation``, per G1, five-treatments-for-technologies):
 # collapse (GCAM splits it only for reasons that do not change emissions, such as income
-# deciles), embedded_mix (one factor over a mix GCAM never changes; G2,
+# deciles), embedded_mix (one factor over a mix GCAM never changes, per G2,
 # constant-2021-mix-in-mixed-groups), keep (a group of its own), proxy_activity (CAPSS's mass
 # carried by a related GCAM driver, such as an index, land area or population, rather than the
 # source's own activity), and none/excluded for the bookkeeping groups.
 AGGREGATIONS = {"collapse", "embedded_mix", "keep", "proxy_activity", "none", "excluded"}
 
-# How a group's implied factor moves after 2021 (``future_trajectory``; F1, constant-factors-from-2021).
+# How a group's implied factor moves after 2021 (``future_trajectory``, per F1, constant-factors-from-2021).
 TRAJECTORIES = {"constant_2021"}
 
 # A group whose 2021 factor should change with fleet turnover once an emission factor multiplier
@@ -138,11 +138,11 @@ VALUE_STATUSES = {
 # the technologies without an uncalibrated factor).
 CAPSS_STATUSES = {"capss_2021_calibrated", *UNCALIBRATED_ROW_STATUSES}
 
-# Statuses of a row whose factor stays blank, with the reason (never zero; C14,
+# Statuses of a row whose factor stays blank, with the reason (never zero, per C14,
 # leave-real-gaps-blank): CAPSS or GCAM-KAIST has no mass for it (not_estimated_by_*), CAPSS has
 # mass but the group has no 2021 activity to divide it by (no_base_year_activity), no source
 # chosen yet (research_gap), the proxy source group has no factor for the species
-# (proxy_source_blank), or the process cannot emit it (not_emitted; C13, not-emitted-overrides).
+# (proxy_source_blank), or the process cannot emit it (not_emitted, per C13, not-emitted-overrides).
 BLANK_STATUSES = {
     "not_estimated_by_capss",
     "not_estimated_by_gcam",
@@ -249,7 +249,7 @@ def mass_from_ef(ef: float, activity: float, unit: str) -> float:
 
 
 def read_reference_table(path: Path, columns: tuple[str, ...]) -> pd.DataFrame:
-    """A packaged table as text, with ``columns`` in that order; fails if one is missing."""
+    """A packaged table as text, with ``columns`` in that order. Fails if one is missing."""
     frame = pd.read_csv(path, dtype=str, keep_default_na=False)
     missing = [column for column in columns if column not in frame.columns]
     if missing:

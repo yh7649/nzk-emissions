@@ -95,18 +95,17 @@ reads it, its columns with units, its source and license, and how it is made.
   emitting groups, plus the bookkeeping groups `none_on_site`, `market_transfer` and
   `excluded_fgas`), and the method that gives each its factor.
 - **Read by:** `factors/tables.py` (`load_ef_tables`), used by every step.
-- **Columns:** `group_id`; `sector_group`; `group_name`; `process` (combustion, exhaust,
-  nonexhaust, fuel_retail, fertilizer, residue_burning, ...); `activity_unit` (the unit of the
+- **Columns:** `group_id`, `sector_group`, `group_name`, `process` (combustion, exhaust,
+  nonexhaust, fuel_retail, fertilizer, residue_burning, ...), `activity_unit` (the unit of the
   group's activity: `EJ`, `Mt`, `Mt N`, `Pcal`, `billion pass-km`, `billion ton-km`,
-  `thous km2`, `thous` people or `index`; the factor is per that unit, e.g. kg/GJ for `EJ`);
-  `aggregation` (`collapse`, `embedded_mix`, `keep`, `proxy_activity`, `none`, `excluded`);
+  `thous km2`, `thous` people or `index`. The factor is per that unit, e.g. kg/GJ for `EJ`),
+  `aggregation` (`collapse`, `embedded_mix`, `keep`, `proxy_activity`, `none`, `excluded`),
   `factor_method` (`capss_2021_calibrated`, `proxy_group`, `gcam_gap_fill`, `research_gap`,
-  or `none`/`excluded` for bookkeeping groups); `proxy_source_group_id` (the calibrated group a
-  `proxy_group` takes its factor from); `future_trajectory` (`constant_2021`); `turnover_multiplier`
-  (`pending` where a fleet-turnover multiplier is still to be chosen); `activity_id` (its activity in
+  or `none`/`excluded` for bookkeeping groups), `proxy_source_group_id` (the calibrated group a
+  `proxy_group` takes its factor from), `future_trajectory` (`constant_2021`), `turnover_multiplier`
+  (`pending` where a fleet-turnover multiplier is still to be chosen), `activity_id` (its activity in
   the non-power activity list, a planning table that left the package on 2026-12-10. Git history
-  keeps it until the research repository holds a copy); `known_gaps`;
-  `note`.
+  keeps it until the research repository holds a copy), `known_gaps` and `note`.
 - **Source and license:** the project's own (MIT).
 - **Made:** by hand.
 
@@ -115,11 +114,11 @@ reads it, its columns with units, its source and license, and how it is made.
 - **For:** which group each GCAM-KAIST technology belongs to, for each process it carries, and
   which of its flows is the group's activity.
 - **Read by:** `factors/tables.py`, applied in `factors/mapping.py`.
-- **Columns:** `rule_id`; `sector`, `subsector`, `technology` (regular expressions on the GCAM
-  path); `process`; `group_id`; `role` (`activity`: its flow counts in the group's activity;
-  `booked`: its emissions are included elsewhere (IE); `none`: no emissions on site);
-  `activity_flow` (`input` or `output`); `activity_flow_names` (GCAM's names of that flow;
-  `*` for any); `note`. The first matching rule per technology and process wins.
+- **Columns:** `rule_id`, `sector`, `subsector`, `technology` (regular expressions on the GCAM
+  path), `process`, `group_id`, `role` (`activity`: its flow counts in the group's activity.
+  `booked`: its emissions are included elsewhere (IE). `none`: no emissions on site),
+  `activity_flow` (`input` or `output`), `activity_flow_names` (GCAM's names of that flow, or
+  `*` for any) and `note`. The first matching rule per technology and process wins.
 - **Source and license:** the project's own (MIT), with GCAM names from GCAM-KAIST.
 - **Made:** by hand.
 
@@ -129,11 +128,11 @@ reads it, its columns with units, its source and license, and how it is made.
   summed per group.
 - **Read by:** `factors/tables.py`, applied in `factors/mapping.py`. `spatial/` uses the same
   mapping for district shares.
-- **Columns:** `rule_id`; `capss_level1`, `capss_level2`, `capss_level3` (CAPSS's 대/중/소분류,
-  regular expressions); `capss_fuel` (regular expression); `group_id` (one group, or several
-  separated by `|` for `prorata`); `assignment` (`direct`, or `prorata`: rows without a fuel
+- **Columns:** `rule_id`, `capss_level1`, `capss_level2`, `capss_level3` (CAPSS's 대/중/소분류,
+  regular expressions), `capss_fuel` (regular expression), `group_id` (one group, or several
+  separated by `|` for `prorata`), `assignment` (`direct`, or `prorata`: rows without a fuel
   are spread over the listed groups in proportion to each fuel's emissions in the same
-  category); `note`.
+  category) and `note`.
 - **Source and license:** the project's own (MIT), with category names from CAPSS (NAIR).
 - **Made:** by hand.
 
@@ -144,7 +143,7 @@ reads it, its columns with units, its source and license, and how it is made.
   C12 (hydrogen-and-biofuels-drop-impossible-species) and C13 (not-emitted-overrides). An
   override never replaces calibrated CAPSS mass.
 - **Read by:** `factors/tables.py`, applied in `factors/factor_table.py`.
-- **Columns:** `group_id`; `pollutant` (one of CAPSS's nine); `action` (`not_emitted`);
+- **Columns:** `group_id`, `pollutant` (one of CAPSS's nine), `action` (`not_emitted`) and
   `reason`.
 - **Source and license:** the project's own (MIT).
 - **Made:** by hand.
@@ -156,9 +155,10 @@ reads it, its columns with units, its source and license, and how it is made.
   (constant-factors-from-2021).
 - **Read by:** `factors/multipliers.py`. Any table with these columns can replace it
   (`--ef-multipliers`).
-- **Columns:** `multiplier_id` (one multiplier, given as points); `scenario`, `group_id`, `pollutant` (selectors,
-  `*` for all); `year`; `multiplier` (dimensionless; 1.0 in 2021, linear between points, flat
-  after the last; multipliers that match the same row multiply); `note`.
+- **Columns:** `multiplier_id` (one multiplier, given as points), `scenario`, `group_id`,
+  `pollutant` (selectors, `*` for all), `year`, `multiplier` (dimensionless, 1.0 in 2021, linear
+  between points and flat after the last. Multipliers that match the same row multiply) and
+  `note`.
 - **Source and license:** the project's own (MIT).
 - **Made:** by hand. `make ef-groups` writes a historical-trend version to
   `results/diagnostics/ef_groups/` for the sensitivity run.
@@ -171,12 +171,12 @@ reads it, its columns with units, its source and license, and how it is made.
   rows are on their factors calibrated to CAPSS 2021, since the base model has no KEPCO factors
   under K10 (kepco-as-plugin).
 - **Read by:** `factors/expected.py`, used by `factors/projection.py` and `factors/cli.py`.
-- **Columns:** `group_id`; `pollutant`; `group_ief` (the factor, in `group_ief_unit`; blank
-  when missing); `group_ief_unit` (kg per activity unit, e.g. `kg/GJ`); `activity_unit`;
+- **Columns:** `group_id`, `pollutant`, `group_ief` (the factor, in `group_ief_unit`, blank
+  when missing), `group_ief_unit` (kg per activity unit, e.g. `kg/GJ`), `activity_unit`,
   `group_status` (e.g. `capss_2021_calibrated`, `proxy_group`, `gcam_gap_fill`, or a gap
   status such as `not_estimated_by_capss`, `research_gap`, `proxy_source_blank`,
-  `not_emitted`); `factor_method`; `proxy_source_group_id`; `base_year` (2021);
-  `capss_base_year_kg` (kg); `gcam_base_year_activity` (in `activity_unit`);
+  `not_emitted`), `factor_method`, `proxy_source_group_id`, `base_year` (2021),
+  `capss_base_year_kg` (kg), `gcam_base_year_activity` (in `activity_unit`) and
   `modeled_base_year_kg` (kg). A gap status keeps the factor blank. A valued status needs a
   positive factor.
 - **Source and license:** calibrated on CAPSS 2021 (NAIR, a state agency's published work,
@@ -193,8 +193,8 @@ reads it, its columns with units, its source and license, and how it is made.
 - **Read by:** `spatial/sources.py` (fetches and checks them), `spatial/surrogates.py`,
   `spatial/districts.py`, `spatial/facilities.py` and `spatial/bundle.py`. `run/input_files.py`
   checks that a mirrored layer matches its row here.
-- **Columns:** `file_id`; `provider`; `path` (under `data/raw/spatial/`); `url`; `sha256`;
-  `license`; `citation`; `data_version` (the source's own version or date); `note`.
+- **Columns:** `file_id`, `provider`, `path` (under `data/raw/spatial/`), `url`, `sha256`,
+  `license`, `citation`, `data_version` (the source's own version or date) and `note`.
 - **Source and license:** each row names its own (CC BY 4.0, ODbL 1.0, KOGL Type 1 or public
   domain). See [`docs/data_provenance.md`](../../../docs/data_provenance.md).
 - **Made:** by hand. `make inputs` downloads the files and notes a file whose SHA-256 differs,
@@ -205,12 +205,12 @@ reads it, its columns with units, its source and license, and how it is made.
 - **For:** how each group's national mass is spatially allocated, to stacks or to the grid, by
   which district pattern and which surrogate.
 - **Read by:** `spatial/rules.py`, applied in `spatial/allocation.py`.
-- **Columns:** `group_id`; `allocation_geometry` (`point`, `grid` or `none`); `district_basis`
-  (`capss`: the group's own CAPSS 2021 district mass; `borrowed_group`: another group's;
-  `national`: the surrogate's national pattern; `none`); `district_pattern_group_id` (for
-  `borrowed_group`); `surrogate_id` (how mass is spread inside a district); `facility_type` (for
-  `point`); `unlisted_allocation` (for districts without a listed facility:
-  `surrogate_located` or `grid`); `note`.
+- **Columns:** `group_id`, `allocation_geometry` (`point`, `grid` or `none`), `district_basis`
+  (`capss`: the group's own CAPSS 2021 district mass. `borrowed_group`: another group's.
+  `national`: the surrogate's national pattern. It can also be `none`), `district_pattern_group_id` (for
+  `borrowed_group`), `surrogate_id` (how mass is spread inside a district), `facility_type` (for
+  `point`), `unlisted_allocation` (for districts without a listed facility:
+  `surrogate_located` or `grid`) and `note`.
 - **Source and license:** the project's own (MIT).
 - **Made:** by hand.
 
@@ -219,10 +219,10 @@ reads it, its columns with units, its source and license, and how it is made.
 - **For:** each surrogate (the map layer that spreads mass inside a district) and the next one
   to try where it is empty. Every gap-filling order ends at `uniform`.
 - **Read by:** `spatial/rules.py`, built into weights by `spatial/surrogates.py`.
-- **Columns:** `surrogate_id`; `kind` (`raster_sum`, `landcover`, `osm_polygons`, `osm_roads`,
-  `osm_lines`, `osm_points`, `ship_density`, `uniform`); `source_file_ids` (rows of
-  `gcam_kaist_spatial_sources.csv`); `selector` (which features or classes to use);
-  `gap_fill_surrogate_id`; `description`.
+- **Columns:** `surrogate_id`, `kind` (`raster_sum`, `landcover`, `osm_polygons`, `osm_roads`,
+  `osm_lines`, `osm_points`, `ship_density`, `uniform`), `source_file_ids` (rows of
+  `gcam_kaist_spatial_sources.csv`), `selector` (which features or classes to use),
+  `gap_fill_surrogate_id` and `description`.
 - **Source and license:** the project's own (MIT).
 - **Made:** by hand.
 
@@ -231,9 +231,9 @@ reads it, its columns with units, its source and license, and how it is made.
 - **For:** how much traffic each OpenStreetMap road class carries, to weight the road
   surrogates.
 - **Read by:** `spatial/rules.py`, used by `spatial/surrogates.py`.
-- **Columns:** `fclass` (OpenStreetMap road class); `aadt_veh_per_day` (annual average daily
-  traffic, vehicles per day); `ldv_share`, `hdv_share`, `bus_share` (fractions of that traffic);
-  `note`.
+- **Columns:** `fclass` (OpenStreetMap road class), `aadt_veh_per_day` (annual average daily
+  traffic, vehicles per day), `ldv_share`, `hdv_share`, `bus_share` (fractions of that traffic)
+  and `note`.
 - **Source and license:** the motorway, trunk and secondary traffic are MOLIT's 2025 survey
   averages (Road Traffic Volume Statistical Yearbook, 도로 교통량 통계연보, index.go.kr
   indicator 1212, table 121202: 52,888, 13,071 and 5,910 vehicles a day), rounded, and so are
@@ -246,12 +246,12 @@ reads it, its columns with units, its source and license, and how it is made.
 - **For:** the 107 power plants, refineries, cement kilns and integrated steelworks whose
   emissions are allocated to stacks, with their location and stack parameters.
 - **Read by:** `spatial/rules.py`, used by `spatial/allocation.py`.
-- **Columns:** `facility_id`; `facility_type` (e.g. `power_coal`, `cement`); `name`; `province`,
-  `district` (the province (시도) and district (시군구) it must fall in; the build fails otherwise); `latitude`, `longitude`
-  (degrees, WGS 84); `capacity_mw` (MW; blank if unknown); `location_source` (GPPD id or
-  OpenStreetMap element); `stack_height_m` (m), `stack_diameter_m` (m),
-  `exit_gas_temperature_k` (K), `exit_gas_velocity_m_s` (m/s), blank to use the type's default;
-  `stack_source`; `note`.
+- **Columns:** `facility_id`, `facility_type` (e.g. `power_coal`, `cement`), `name`, `province`,
+  `district` (the province (시도) and district (시군구) it must fall in, or the build fails),
+  `latitude`, `longitude` (degrees, WGS 84), `capacity_mw` (MW, blank if unknown),
+  `location_source` (GPPD id or OpenStreetMap element), `stack_height_m` (m), `stack_diameter_m`
+  (m), `exit_gas_temperature_k` (K), `exit_gas_velocity_m_s` (m/s), `stack_source` and `note`.
+  Leave the four stack columns blank to use the type's default.
 - **Source and license:** WRI Global Power Plant Database v1.3.0 (CC BY 4.0) for 52 power-plant
   rows and OpenStreetMap (ODbL 1.0) for the others. The stack values of 9 coal plants are the
   medians of their stacks in CREA (2021) appendix 2, Table A2 (see `kepco_stack_properties.csv`
@@ -264,8 +264,8 @@ reads it, its columns with units, its source and license, and how it is made.
 - **For:** the stack parameters a facility type uses where the facility table gives none, under
   P13 (stack-parameters).
 - **Read by:** `spatial/rules.py`.
-- **Columns:** `facility_type`; `stack_height_m` (m); `stack_diameter_m` (m);
-  `exit_gas_temperature_k` (K); `exit_gas_velocity_m_s` (m/s); `source`.
+- **Columns:** `facility_type`, `stack_height_m` (m), `stack_diameter_m` (m),
+  `exit_gas_temperature_k` (K), `exit_gas_velocity_m_s` (m/s) and `source`.
 - **Source and license:** each row names its source. The coal row is the median of the 45
   transcribed rows from CREA (2021) appendix 2, Table A2, computed by hand and rounded (see
   `kepco_stack_properties.csv` below).
@@ -300,9 +300,9 @@ reads it, its columns with units, its source and license, and how it is made.
   district files and the OpenStreetMap extract, mirrored on the `inputs-v1` GitHub release because
   its source only serves a changing latest copy.
 - **Read by:** `run/input_files.py`.
-- **Columns:** `file_id`; `path` (under `data/raw/`); `sha256`; `release_asset` (its name on the
-  release, if mirrored); `availability` (`release`, `source` or `private`); `required` (whether the build
-  needs it); `needed_by` (the make targets that read it); `source_url`; `license`; `note`.
+- **Columns:** `file_id`, `path` (under `data/raw/`), `sha256`, `release_asset` (its name on the
+  release, if mirrored), `availability` (`release`, `source` or `private`), `required` (whether the
+  build needs it), `needed_by` (the make targets that read it), `source_url`, `license` and `note`.
 - **Source and license:** each row names its own (CAPSS from NAIR, cited and not redistributed,
   and OpenStreetMap under ODbL 1.0). See
   [`docs/data_provenance.md`](../../../docs/data_provenance.md).
@@ -316,10 +316,10 @@ reads it, its columns with units, its source and license, and how it is made.
   plus the recalculated 2016 to 2019), which the non-CO2 files read for each calibration year.
 - **Read by:** `gcam_nonco2/capss_editions.py` (`make capss-editions`, to fetch and summarize
   the editions). The non-CO2 build finds each edition in `data/raw/capss/` by its file name.
-- **Columns:** `file` (name under `data/raw/capss/`); `inventory_year`; `recalculated` (true
-  for the 2016-2019 recalculation); `article_url`, `download_url`; `title`; `sha256`; `bytes`;
-  `pollutants` (the species it reports); `excludes_fugitive_dust`, `excludes_biomass_burning`
-  (true where an edition leaves them out, up to 2014); `scope_note`.
+- **Columns:** `file` (name under `data/raw/capss/`), `inventory_year`, `recalculated` (true
+  for the 2016-2019 recalculation), `article_url`, `download_url`, `title`, `sha256`, `bytes`,
+  `pollutants` (the species it reports), `excludes_fugitive_dust`, `excludes_biomass_burning`
+  (true where an edition leaves them out, up to 2014) and `scope_note`.
 - **Source and license:** CAPSS (NAIR, air.go.kr), cited and not redistributed (as CAPSS 2021 in
   `gcam_kaist_input_files.csv`).
 - **Made:** by hand. `make capss-editions` downloads every edition. A download with another
@@ -332,9 +332,9 @@ reads it, its columns with units, its source and license, and how it is made.
   inside shipping before 2014). These follow N13 (cars-and-rvs-pooled-before-2007) and C23
   (fishing-and-leisure-boats-on-domestic-fuel).
 - **Read by:** `gcam_nonco2/masses.py`.
-- **Columns:** `splice_id`; `first_year`, `last_year` (the CAPSS editions it applies to);
-  `group_id` (the group missing from those editions); `into_group_id` (the group that holds it);
-  `reason`.
+- **Columns:** `splice_id`, `first_year`, `last_year` (the CAPSS editions it applies to),
+  `group_id` (the group missing from those editions), `into_group_id` (the group that holds it)
+  and `reason`.
 - **Source and license:** the project's own (MIT).
 - **Made:** by hand.
 
@@ -345,8 +345,8 @@ reads it, its columns with units, its source and license, and how it is made.
   (population-sources-on-fire-exting).
 - **Read by:** `gcam_nonco2/gcam_emission_objects.py`, used by the non-CO2 build and by
   `nzk-emissions build --mass-source gcam` (so an edit here also changes those bundles).
-- **Columns:** `group_id`; `object_sector_type`, `object_sector`, `object_subsector`,
-  `object_technology` (the GCAM technology); `reason`.
+- **Columns:** `group_id`, `object_sector_type`, `object_sector`, `object_subsector`,
+  `object_technology` (the GCAM technology) and `reason`.
 - **Source and license:** the project's own (MIT).
 - **Made:** by hand. The non-CO2 build fails if a group on a pseudo-technology is missing.
 
@@ -358,9 +358,9 @@ reads it, its columns with units, its source and license, and how it is made.
   so the calibration is not undone in 2025, under N22
   (read-in-overrides-for-future-coefficients).
 - **Read by:** `gcam_nonco2/read_ins.py`.
-- **Columns:** `read_in_override_id`; `object_sector`, `object_subsector`,
-  `object_technology`, `species` (regular expressions; escape parentheses); `gcam_input` (the
-  GCAM input file that reads in the coefficients); `reason`. The build fails if a row, or any
+- **Columns:** `read_in_override_id`, `object_sector`, `object_subsector`,
+  `object_technology`, `species` (regular expressions, with parentheses escaped), `gcam_input`
+  (the GCAM input file that reads in the coefficients) and `reason`. The build fails if a row, or any
   species it lists, matches none of the written 2021 calibration-year emissions.
 - **Source and license:** the project's own (MIT).
 - **Made:** by hand.
@@ -370,9 +370,9 @@ reads it, its columns with units, its source and license, and how it is made.
 - **For:** the released versions of the non-CO2 XML files. A build whose file bodies match a
   row of its variant carries that version. Any other build is labeled `<latest>+unreleased`.
 - **Read by:** `gcam_nonco2/versions.py`, and through it `gcam_nonco2/run_check/`.
-- **Columns:** `version`; `variant` (`capss_only`, or `kepco` with KEPCO's 2021 power
-  factors); `date`; `review_state`; `core_sha256`, `extension_sha256` (SHA-256 of each
-  file's body, after the header comment); `changes`. Versions and dates never decrease down the
+- **Columns:** `version`, `variant` (`capss_only`, or `kepco` with KEPCO's 2021 power
+  factors), `date`, `review_state`, `core_sha256`, `extension_sha256` (SHA-256 of each
+  file's body, after the header comment) and `changes`. Versions and dates never decrease down the
   table, and every release from 0.6.0 on records both variants.
 - **Source and license:** the project's own (MIT).
 - **Made:** by hand, one row per variant at each release, from the hashes the build writes into

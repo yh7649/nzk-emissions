@@ -36,7 +36,7 @@ PM25 = "PM2.5"
 CARBON = ("BC", "OC")
 CAPPED = "capped: BC+OC within the written PM2.5 (N17)"
 # Groups whose written BC may exceed their written PM2.5 until a factor-step fix lands, mapped to
-# the decision that fixes it; the build warns and caps the kept BC and OC beside them to zero
+# the decision that fixes it. The build warns and caps the kept BC and OC beside them to zero
 # instead of failing. Empty since K6 (power-bc-from-kepco-pm25) landed: oil power's BC now
 # follows its KEPCO PM2.5.
 PENDING_BC_OVER_PM25: dict[str, str] = {}
@@ -61,7 +61,7 @@ def cap_carbon(
     kept beside them. Where that exceeds the PM2.5, the kept BC and OC are scaled down by one
     factor until the sum equals the PM2.5, and written with status ``CAPPED``. Written entries are
     never changed. A written BC alone above the PM2.5 is an error, except for a group listed in
-    ``PENDING_BC_OVER_PM25`` (logged as a warning; the kept BC and OC there are capped to zero).
+    ``PENDING_BC_OVER_PM25`` (logged as a warning, and the kept BC and OC there are capped to zero).
     Emission objects with no written PM2.5 keep GCAM's BC and OC as ``zero_or_keep`` left them: as
     they are, or zeroed on a booked technology whose PM2.5 is counted at another emission object
     (N9, zero-gcam-values-booked-elsewhere).
@@ -201,7 +201,7 @@ def carbon_over_pm25(input_emissions: pd.DataFrame, kept: pd.DataFrame) -> pd.Da
     place (``gcam_tg``). On every emission object, year and family with a positive, complete PM2.5
     entry, the BC and OC GCAM carries (written plus kept) must not exceed it. Returns one row per
     breach, with ``exempt`` true where the written BC alone exceeds the PM2.5 for a group listed in
-    ``PENDING_BC_OVER_PM25``; the build refuses any breach that is not exempt.
+    ``PENDING_BC_OVER_PM25``. The build refuses any breach that is not exempt.
     """
     key = [*EMISSION_OBJECT_KEY, "year"]
 

@@ -58,7 +58,7 @@ INPUT_FILE_COLUMNS = (
 RELEASE_TAG = "inputs-v1"
 RELEASE_URL = f"https://github.com/yh7649/nzk-emissions/releases/download/{RELEASE_TAG}"
 RELEASE_ENV = "NZK_EMISSIONS_INPUTS_URL"
-# release: mirrored on the release; source: fetched from its publisher; private: never published.
+# release: mirrored on the release. source: fetched from its publisher. private: never published.
 AVAILABILITY = {"release", "source", "private"}
 
 
@@ -227,7 +227,7 @@ def release_url() -> str:
 
 
 def main(argv: list[str] | None = None) -> None:
-    """Fetch, package or check the input files; with no action, list which are on disk."""
+    """Fetch, package or check the input files. With no action, list which are on disk."""
     args = build_parser().parse_args(argv)
     files = load_input_files()
     if args.validate_only:

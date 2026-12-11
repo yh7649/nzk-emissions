@@ -43,7 +43,7 @@ def test_drivers_follow_the_data_system_and_the_largest_group() -> None:
         "StbTechOutputEmissions",
         "",
     )
-    # An input the technology lacks is never named; its largest input drives instead.
+    # An input the technology lacks is never named, so its largest input drives instead.
     missing = _contributions(("input", "wholesale gas", 1.0))
     assert drivers.choose_driver("supplysector", "x", missing, inputs) == (
         "InputEmissions",

@@ -169,14 +169,14 @@ def build_group_factors(
     """One row per emission group and pollutant, never writing a missing factor as zero.
 
     Factors are calibrated on ``scenario``'s base-year activity. GCAM-KAIST's own rates come
-    from ``gcam_emissions_by_group`` (GCAM's own emissions, read through BaseX); without them,
+    from ``gcam_emissions_by_group`` (GCAM's own emissions, read through BaseX). Without them,
     a ``gcam_gap_fill`` row takes its value from ``gap_fill_expected`` (the expected factor table)
     and says so in ``factor_origin``.
 
     One factor per group (G2, constant-2021-mix-in-mixed-groups: the 2021 mix inside an
-    ``embedded_mix`` group stays constant; G10, one-factor-for-specialty-crop-burning), per the
-    group's activity unit (G6, index-driven-groups; G7, population-scaled-small-sources: per
-    thousand people). C14 (leave-real-gaps-blank): a missing factor is NaN with its status, never
+    ``embedded_mix`` group stays constant, and G10, one-factor-for-specialty-crop-burning), per
+    the group's activity unit (G6, index-driven-groups, and G7, population-scaled-small-sources:
+    per thousand people). C14 (leave-real-gaps-blank): a missing factor is NaN with its status, never
     zero.
     """
     # S2 (base-year-2021): every factor divides 2021 mass by 2021 activity.

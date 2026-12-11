@@ -54,7 +54,7 @@ SPECIES_SUFFIX = {
     "field_dust": "_AGR",
 }
 SUFFIXES = ("_AWB", "_AGR")
-# GCAM names SO2 by world region (SO2_1 ... SO2_4); any of them is CAPSS's SOx.
+# GCAM names SO2 by world region (SO2_1 ... SO2_4), and any of them is CAPSS's SOx.
 SO2_NAME = re.compile(r"SO2(_\d+)?")
 # Agricultural SO2 has no region number in GCAM (SO2_AGR), unlike crop burning (SO2_2_AWB).
 AGR_SO2 = "SO2_AGR"
@@ -75,7 +75,7 @@ class NonCO2FilesError(ValueError):
 
 
 def species_name(pollutant: str, process: str) -> str | None:
-    """GCAM-KAIST's species for a CAPSS pollutant on a process; None if GCAM-KAIST carries none."""
+    """GCAM-KAIST's species for a CAPSS pollutant on a process, or None if GCAM-KAIST carries none."""
     if pollutant in NOT_WRITTEN:
         return None
     species_suffix = SPECIES_SUFFIX.get(process, "")
@@ -85,7 +85,7 @@ def species_name(pollutant: str, process: str) -> str | None:
 
 
 def parse_species(name: str) -> tuple[str, str] | None:
-    """A GCAM species name as (CAPSS pollutant, family suffix); None if CAPSS has no match."""
+    """A GCAM species name as (CAPSS pollutant, family suffix), or None if CAPSS has no match."""
     suffix = next((s for s in SUFFIXES if name.endswith(s)), "")
     base = name[: -len(suffix)] if suffix else name
     if SO2_NAME.fullmatch(base):
@@ -107,7 +107,7 @@ def emission_object_map(
     A technology carries its own emission object, except an ``elec_*`` fuel node, whose emission
     object is on the ``electricity`` pass-through technology that takes that node's output: GCAM
     keeps power emissions there, driven by electricity output. A group listed in
-    ``gcam_kaist_emission_objects.csv`` goes to the technology named there; one whose technology is
+    ``gcam_kaist_emission_objects.csv`` goes to the technology named there. One whose technology is
     a pseudo-technology (population) must be listed (N14, population-sources-on-fire-exting: the
     population-scaled group goes on urban processes / fire_exting).
     """

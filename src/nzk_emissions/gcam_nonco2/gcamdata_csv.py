@@ -1130,7 +1130,7 @@ def check_build(build: BuildTables) -> None:
 def write_gcamdata_tables(
     build: BuildTables, output_dir: Path, *, release: bool
 ) -> dict[str, int]:
-    """Check and write the tables; returns each file's name and row count.
+    """Check and write the tables, and return each file's name and row count.
 
     ``release`` writes tables for a GCAM-KAIST pull request and refuses unless the code is at
     its release tag (``check_release``). Otherwise the Source line says the tables are a draft.

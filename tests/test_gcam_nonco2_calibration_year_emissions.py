@@ -120,7 +120,7 @@ def test_an_earlier_calibration_years_factor_is_not_copied_forward_into_an_undec
             {**emission_object, "year": 2010, "kg": 2.2e6, "value": 0.0022},
         ]
     )
-    # 2015 is kept on GCAM's own value; 2021 is decided nowhere, so it would take 2010's factor.
+    # 2015 is kept on GCAM's own value. 2021 is decided nowhere, so it would take 2010's factor.
     decided = pd.DataFrame([{**emission_object, "year": 2015, "decision": "keep"}])
     zeroed_forward = cye.copied_forward(written, decided, (2005, 2010, 2015, 2021))
     assert zeroed_forward["year"].tolist() == [2021]
@@ -203,7 +203,7 @@ def test_a_new_species_writes_its_resolved_contributions_over_a_gap(
     written, unresolved, _ = cye.input_emission_rows(
         technology_mass, emission_objects, inputs, frozenset({"PM10"})
     )
-    # GCAM-KAIST has its own NOx value to keep (N4, gap-keeps-gcam-value); it has no PM10, so the
+    # GCAM-KAIST has its own NOx value to keep (N4, gap-keeps-gcam-value). It has no PM10, so the
     # exhaust is written.
     assert written["species"].tolist() == ["PM10"]
     assert written["kg"].tolist() == [5.0] and written["written_partial"].tolist() == [True]

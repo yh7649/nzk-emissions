@@ -63,9 +63,9 @@ GPPD_RETYPED = {"Yeongnam": "power_gas", "Yeongdong": "power_biomass", "Ulsan": 
 GPPD_SECOND_FUEL = {"Ulsan": "power_gas", "Yeongdong": "power_oil"}
 
 # Name patterns for OpenStreetMap power plants: power plant, power headquarters, combined heat
-# and power, combined-cycle; excluded are nuclear, hydro, pumped storage, solar, tidal, wind,
-# fuel cells and staff housing; and plants not operating in 2021. Coal and oil plants are
-# recognized by name; any other plant is taken as gas.
+# and power, combined-cycle. Excluded are nuclear, hydro, pumped storage, solar, tidal, wind,
+# fuel cells and staff housing, and plants not operating in 2021. Coal and oil plants are
+# recognized by name, and any other plant is taken as gas.
 OSM_POWER = r"발전소|발전본부|열병합|복합화력|Power Plant"
 OSM_NOT_THERMAL = r"원자력|수력|양수|태양광|조력|풍력|연료전지|사택|아파트|사원"
 OSM_NOT_OPERATING_2021 = r"삼척화력발전소|Anin Power Plant"
@@ -79,7 +79,7 @@ DEDUPE_METERS = 1500.0
 
 # Refineries, cement kilns and integrated steelworks. Coordinates are the
 # representative point of the named OpenStreetMap element, or of the element
-# found by a Nominatim search for the plant name; four sites are identified by
+# found by a Nominatim search for the plant name. Four sites are identified by
 # location and say so in the note.
 NAMED_SITES = (
     ("steel_posco_pohang", "steel_integrated", "POSCO Pohang Works", 36.0159, 129.3865,
@@ -266,7 +266,7 @@ def build_candidate(raw_dir: Path, kepco_stacks: Path | None) -> pd.DataFrame:
         raise ValueError(f"facilities more than 5 km from any district: {missing}")
 
     # P13 (stack-parameters): KEPCO coal plants get the median of the stacks CREA lists for them
-    # (exit temperature converted from degrees C to K); every other facility is left blank here
+    # (exit temperature converted from degrees C to K). Every other facility is left blank here
     # and takes its facility type's default when the build reads it (rules.facility_stacks).
     for column in (*STACK_PARAMETERS, "stack_source"):
         table[column] = ""
