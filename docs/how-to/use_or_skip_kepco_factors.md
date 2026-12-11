@@ -35,7 +35,7 @@ model with `capss_only`.
 Install the plug-in into the same environment as this package, then ask for it:
 
 ```bash
-.venv/bin/pip install "nzk-emissions-kepco @ git+<plug-in repository>@<tag>"
+.venv/bin/pip install "nzk-emissions-kepco @ git+https://github.com/yh7649/nzk-emissions-kepco.git@v1.0.0"
 make all ACTIVITY=<folder> POWER_FACTORS=kepco
 .venv/bin/nzk-emissions build --activity <folder> --power-factors kepco
 make gcam-nonco2 SCENARIOS=scenarios POWER_FACTORS=kepco

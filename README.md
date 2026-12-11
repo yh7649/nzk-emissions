@@ -174,14 +174,15 @@ the unfamiliar words.
   plant that closes in a scenario keeps its district's share of the remaining coal power.
 - **Power uses factors calibrated to CAPSS 2021 by default** (`POWER_FACTORS` in
   `config/constants.py`). The KEPCO emission factors come from an optional plug-in,
-  nzk-emissions-kepco, which is not public. A run uses them only with `--power-factors kepco`
+  [nzk-emissions-kepco](https://github.com/yh7649/nzk-emissions-kepco). A run uses them only
+  with `--power-factors kepco`
   (K10 (kepco-as-plugin), and see
   [`docs/how-to/use_or_skip_kepco_factors.md`](docs/how-to/use_or_skip_kepco_factors.md)).
-- **Bundle version 2.** This release writes `aphiam/emissions-bundle/2`. APHIAM's reader must
-  accept it ([`docs/bundle.md`](docs/bundle.md) §3) before APHIAM's Korea configuration can pin
-  this release.
-- **Not public:** GCAM-KAIST's scenarios (KAIST's), APHIAM's GCAM reader, the KEPCO plug-in and
-  the research code behind the design. Korea is the only region the rules describe.
+- **Bundle version 2.** This release writes `aphiam/emissions-bundle/2`
+  ([`docs/bundle.md`](docs/bundle.md) §3). APHIAM 1.0.0 reads it, and its Korea configuration
+  pins this package's v1.0.0.
+- **Not public:** GCAM-KAIST's scenarios (KAIST's), APHIAM's GCAM reader and the research code
+  behind the design. Korea is the only region the rules describe.
 
 Open work is in [`docs/roadmap.md`](docs/roadmap.md).
 
@@ -190,7 +191,7 @@ Open work is in [`docs/roadmap.md`](docs/roadmap.md).
 | Repository | What it is | Access |
 |---|---|---|
 | APHIAM | The region-neutral framework: reads GCAM scenarios, runs InMAP and the health step on this package's bundle | Not public yet |
-| nzk-emissions-kepco | Optional plug-in with the KEPCO emission factors for power plants (K10 (kepco-as-plugin)) | Private |
+| [nzk-emissions-kepco](https://github.com/yh7649/nzk-emissions-kepco) | Optional plug-in with the KEPCO emission factors for power plants (K10 (kepco-as-plugin)) | Public |
 | A separate research repository | The analyses behind the design choices: inventory comparisons, factor cross-checks | Private |
 
 ## Licenses
