@@ -166,7 +166,7 @@ the unfamiliar words.
 ## Status and limitations
 
 - **Decisions.** Every modeling choice is one row of [`docs/decisions.csv`](docs/decisions.csv):
-  109 decided, 2 open and 2 withdrawn. Claude made 49 of the decided picks, wholly or in part,
+  109 decided, 2 open and 2 withdrawn. Claude made 50 of the decided picks, wholly or in part,
   on the project owner's delegation, and their notes say so until he reviews them. Code cites a
   decision as its ID and short name, for example K1 (power-kepco-factors).
 - **Factors stay constant at their 2021 values** in every future model year unless you pass emission factor
