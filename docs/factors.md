@@ -163,7 +163,9 @@ not scaled to CAPSS. They are still checked.
 Every factor stays constant at its 2021 value in every scenario and year
 (F1 (constant-factors-from-2021)). That is a fixed air pollution control assumption. The 2015
 test (§6) shows combustion factors fell 25-50% between 2015 and 2021, so keeping them constant
-errs high and widens the gap between a reference and a net-zero scenario.
+errs high and widens the gap between a reference and a net-zero scenario. The factors, KEPCO's
+power factors and the ship masses held at 2021 (C22, C23) stay flat until GCAM-KAIST's
+pollution-control curves (its pull request 4) land.
 
 An emission factor multiplier table changes that. Each row is one point of a multiplier for a
 scenario, group and pollutant (`*` for all), starting at 1.0 in 2021, linear between points and

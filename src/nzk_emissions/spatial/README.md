@@ -52,7 +52,7 @@ These are the files InMAP reads.
 | [P1 (grid-format-and-boundaries)](../../../docs/decisions.csv#L65) | decided | `grid.py`: `EMISSIONS_GRID`; `bundle.py`: `write_coards`, `write_points` |
 | [P2 (district-shares-from-capss-2021)](../../../docs/decisions.csv#L66) | decided | `allocation.py`: `capss_district_mass`, `district_shares` |
 | [P3 (constant-district-shares)](../../../docs/decisions.csv#L67) | decided | `bundle.py`: `build_bundle` |
-| [P4 (one-map-vintage)](../../../docs/decisions.csv#L68) | decided | `surrogates.py`: `build_surrogates` |
+| [P4 (one-map-vintage)](../../../docs/decisions.csv#L68) | decided | `surrogates.py`: `build_surrogates` (the SSP population sensitivity is not built yet) |
 | [P5 (spatial-surrogates)](../../../docs/decisions.csv#L69) | decided | `surrogates.py`: `build_surrogates`; `allocation.py`: `gridding_matrix` |
 | [P6 (road-traffic-weights)](../../../docs/decisions.csv#L70) | decided | `surrogates.py`: `way_traffic`, `_road_layers` |
 | [P7 (livestock-on-farmland)](../../../docs/decisions.csv#L71) | decided | `allocation.py`: `district_shares`, `gridding_matrix` |

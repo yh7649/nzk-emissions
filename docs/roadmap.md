@@ -48,7 +48,8 @@ choices are still open inside decided rows: the stack-placement edge cases
 
 - **Choose an emission factor multiplier table** for the groups marked
   `turnover_multiplier=pending` (road, nonroad, rail, aviation, shipping). The mechanism exists,
-  but the assumption has not been chosen (F1 (constant-factors-from-2021)).
+  but the assumption has not been chosen (F1 (constant-factors-from-2021)). Everything held at
+  2021 stays flat until GCAM-KAIST's pollution-control curves (its pull request 4) land.
 - **Uncalibrated factors outside power**: steel, road transport and cement, where net zero moves
   activity between technologies. Each needs a sourced per-technology value in GCAM's units.
 - **An AP-42 sensitivity for coal's PM2.5 share** (K5 (coal-pm25-share)), only if a paper
@@ -77,6 +78,9 @@ choices are still open inside decided rows: the stack-placement edge cases
   (P21 (fugitive-dust-transport-fraction)), a pick Claude made on the project owner's delegation.
 - **A power-plant roster per scenario** to replace the constant 2021 district shares
   (P3 (constant-district-shares)): retirements, new plants and coal-to-gas conversions by year.
+  A member of the KAIST team is working on plant locations. Ask them before building one.
+- **Gridded SSP population maps as a sensitivity** (P4 (one-map-vintage)). The main runs hold
+  the maps at today's.
 - **Capacities for OpenStreetMap power plants**, so a district does not fall back to equal
   shares.
 - **Check the grid against another inventory's map** (EDGAR or a gridded CAPSS product).

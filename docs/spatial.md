@@ -109,14 +109,16 @@ district's weighted road length gets 60 t.
 
 - The 2021 district pattern holds in every year (P3 (constant-district-shares)). A coal plant that
   closes in a scenario keeps its district's share of the remaining coal power. A power-plant
-  roster per scenario is the planned fix.
+  roster per scenario is the planned fix. Until then the main runs keep the 2021 plants, and a
+  member of the KAIST team who is working on plant locations will be asked first.
 - Cargo and passenger ships (`trn_shipping`) are the one group whose district pattern changes
   with the year. Their open-sea (바다) mass is held at CAPSS 2021 and stays on the open sea,
   and the rest scales with GCAM's marine fuel over the coastal and port districts
   (C22 (ships-and-flights-on-international-fuel), `allocation.open_sea_patterns`). When the
   ports' share falls, the open sea's share of the group rises. In 2021 the pattern is CAPSS's.
-- One vintage of every map layer serves 2021-2050 (P4 (one-map-vintage)): OpenStreetMap 2026,
-  WorldPop 2020, ESA WorldCover 2021, AIS 2015-2021.
+- One vintage of every map layer serves every model year (P4 (one-map-vintage)): OpenStreetMap
+  2026, WorldPop 2020, ESA WorldCover 2021, AIS 2015-2021. The main runs hold the maps at today's.
+  A run with gridded SSP population maps for the future years is a sensitivity, not built yet.
 - Technologies with no 2021 location borrow one (P9 (allocation-for-new-technologies)): DRI
   steel at the integrated steelworks, hydrogen and biofuels at refinery districts, hydrogen boilers where gas
   boilers are.
