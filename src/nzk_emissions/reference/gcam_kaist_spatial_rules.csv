@@ -3,14 +3,14 @@ pwr_coal,point,capss,,industrial,power_coal,surrogate_located,CAPSS district sha
 pwr_gas,point,capss,,industrial,power_gas,surrogate_located,
 pwr_oil,point,capss,,industrial,power_oil,surrogate_located,
 pwr_biomass,point,capss,,industrial,power_biomass,surrogate_located,SRF and wood-fired units; CAPSS 고형연료 rows in power.
-ind_nh3_slip,grid,capss,,industrial,,,SCR and SNCR slip; CAPSS puts it at the plants that run them.
-ene_refining,point,capss,,industrial,refinery,grid,"Fuel storage, terminal and depot rows evaporate at ground level, on industrial land, in every district (allocation.py: released_at_ground)."
+ind_nh3_slip,point,capss,,industrial,power_coal|cement,grid,"SCR and SNCR slip leaves through the stack (C24): on the district's coal stacks, else its other power stacks, else its cement kilns, else at ground level on industrial land."
+ene_refining,point,capss,,industrial,refinery,grid,"Fuel storage, terminal and depot rows evaporate at ground level, on industrial land, in every district (gcam_kaist_spatial_category_rules.csv)."
 ene_fuel_retail,grid,capss,,fuel_stations,,,
 ene_biofuels,point,borrowed_group,ene_refining,industrial,refinery,grid,No Korean biofuel inventory; the refinery districts host the blending.
 ene_synfuels,point,borrowed_group,ene_refining,industrial,refinery,grid,
 ene_h2_smr,point,borrowed_group,ene_refining,industrial,refinery,grid,Steam reforming sits at refineries and petrochemical complexes.
 ene_gasification,grid,borrowed_group,ind_comb_biomass,industrial,,,
-ene_fossil_extraction,grid,national,,industrial,,,No CAPSS category; Korean extraction is negligible.
+ene_fossil_extraction,grid,national,,industrial,,,"No CAPSS category. GCAM-KAIST's own 2021 rate (C11) gives 4.2 kt VOC, spread nationally on industrial land."
 ind_comb_coal,grid,capss,,industrial,,,
 ind_comb_gas,grid,capss,,industrial,,,
 ind_comb_oil,grid,capss,,industrial,,,
@@ -45,8 +45,8 @@ trn_rail_diesel,grid,capss,,rail,,,
 trn_aviation_domestic,grid,capss,,airports,,,CAPSS counts landing and take-off cycles only.
 trn_aviation_intl,grid,capss,,airports,,,
 trn_aviation_h2,grid,borrowed_group,trn_aviation_domestic,airports,,,
-trn_shipping,grid,capss,,ships,,,Includes the 바다 pseudo-district.
-trn_shipping_fishing_leisure,grid,capss,,ships,,,Fishing and leisure boats' own CAPSS district shares (C23); same AIS ship surrogate as trn_shipping.
+trn_shipping,grid,capss,,ships_commercial,,,"Includes the 바다 pseudo-district. Cargo ships (화물) follow the commercial AIS layer, and passenger ships (여객) the passenger layer through the category placement table (P8)."
+trn_shipping_fishing_leisure,grid,capss,,ships_fishing,,,"Fishing and leisure boats' own CAPSS district shares (C23). Both follow the fishing AIS layer (P8). Where leisure boats (레저) go is open for the project owner (P22)."
 trn_nonroad_construction,grid,capss,,builtup,,,
 trn_nonroad_agriculture,grid,capss,,cropland,,,
 bld_resid_gas,grid,capss,,population,,,

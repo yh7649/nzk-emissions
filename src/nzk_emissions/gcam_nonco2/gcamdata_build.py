@@ -56,8 +56,10 @@ Writes: ``data/interim/gcam_nonco2_gcamdata/``, read by ``cli.py``. It holds an 
 folder (``manifest.json`` and one ``<label>.csv`` per scenario, the manifest recording the
 gcam-kaist9 commit, each file's SHA-256, the tables the calibration-year activity came from
 (``activity_tables``, for gcamdata's drift check), the number of data rows in K111's list of
-CAPSS keys (``capss_key_rows``, 0 in a build made with ``gcam.KOREA_NONCO2_CAPSS = "none"``) and
-the solved run's scenarios), ``activity_recipes.csv`` (each activity row's recipe) and
+CAPSS keys (``capss_key_rows``, 0 in a build made with ``gcam.KOREA_NONCO2_CAPSS = "none"``),
+whether the checkout's commit has the CAPSS layer (``capss_layer``), how many K111 tables the
+build wrote (``k111_tables``, 0 from a commit without the layer) and the solved run's
+scenarios), ``activity_recipes.csv`` (each activity row's recipe) and
 ``gcam_kaist_nonco2_emissions_detail.csv`` (G, in the columns of the ``make gcam-emissions``
 extract).
 Decisions: N24 (drift-check-against-gcamdata), since the tables are computed from gcamdata's own
@@ -1136,6 +1138,13 @@ def recipes_table(activity: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows, columns=RECIPE_COLUMNS)
 
 
+def k111_tables(out_dir: Path) -> int:
+    """How many K111 tables the build wrote. Every gcam-kaist9 commit with the CAPSS layer writes
+    K111's tables (whatever gcam.KOREA_NONCO2_CAPSS is set to), and a commit without it writes
+    none, so this tells from the build itself whether it came from a commit with the layer."""
+    return sum(1 for _ in Path(out_dir).glob("K111.*.csv"))
+
+
 def capss_key_rows(out_dir: Path) -> int | None:
     """The data rows of K111's list of the keys it replaced with CAPSS values, or None where the
     build has no such list (a gcamdata build from before K111 wrote it)."""
@@ -1284,6 +1293,28 @@ def gcam_values(build: GcamdataBuild, activity: pd.DataFrame) -> pd.DataFrame:
     )["gcam_emissions"].sum()
 
 
+def has_capss_layer(checkout: Path) -> bool | None:
+    """Whether the gcam-kaist9 commit checked out has the CAPSS non-CO2 layer: its gcamdata names
+    gcam.KOREA_NONCO2_CAPSS. False for a commit from before that layer (GCAM-KAIST's master until
+    the CAPSS pull request merges), None where git or the checkout is missing."""
+    # The checkout must be a repository root that holds gcamdata, so the path below and the
+    # recorded commit are this checkout's and not an enclosing repository's.
+    if git_output(checkout, "rev-parse", "--show-prefix") != "":
+        return None
+    if git_output(checkout, "cat-file", "-e", "HEAD:input/gcamdata/R") is None:
+        return None
+    try:
+        result = subprocess.run(
+            ["git", "-C", str(checkout), "grep", "-q", "KOREA_NONCO2_CAPSS", "HEAD", "--"]
+            + ["input/gcamdata"],
+            capture_output=True,
+            text=True,
+        )
+    except OSError:
+        return None
+    return {0: True, 1: False}.get(result.returncode)
+
+
 def git_output(checkout: Path, *args: str) -> str | None:
     """A git command's output in ``checkout``, or None where git or the checkout is missing."""
     try:
@@ -1381,6 +1412,8 @@ def write_gcamdata_inputs(
             "activity_tables": activity_tables,
             "recipes": RECIPES_FILENAME,
             "capss_key_rows": capss_key_rows(out_dir),
+            "capss_layer": has_capss_layer(gcam_kaist),
+            "k111_tables": k111_tables(out_dir),
             "files_sha256": {name: sha256(path) for name, path in sorted(build.files.items())},
         },
         "later_years": None

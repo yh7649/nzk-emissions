@@ -13,6 +13,7 @@ import pytest
 from nzk_emissions.config.constants import (
     BASE_YEAR,
     CALIBRATION_YEARS,
+    CAPSS_SPLICE_EDITION,
     FUTURE_MODEL_YEARS,
     KG_PER_TG,
     MWH_PER_EJ,
@@ -31,7 +32,10 @@ from nzk_emissions.run import provenance
 
 ACTIVITY = nonco2_cli.NONCO2_ACTIVITY_DIR
 GCAM_EMISSIONS = nonco2_cli.DEFAULT_GCAM_EMISSIONS_DETAIL
-NEEDED = [ce.edition_path(year, CAPSS_RAW_DIR) for year in CALIBRATION_YEARS]
+# The calibration years' editions, and the 2022 edition for C29's refinery process rows in 2021.
+NEEDED = [
+    ce.edition_path(year, CAPSS_RAW_DIR) for year in (*CALIBRATION_YEARS, CAPSS_SPLICE_EDITION)
+]
 
 
 @pytest.fixture(scope="module")
@@ -39,7 +43,8 @@ def built(tmp_path_factory: pytest.TempPathFactory) -> Path:
     """Both variants built on GCAM-KAIST into one folder, side by side."""
     if not (ACTIVITY / "manifest.json").exists() or not all(p.exists() for p in NEEDED):
         pytest.skip(
-            "needs the 2005, 2010, 2015 and 2021 CAPSS editions and an activity folder with those years"
+            "needs the 2005, 2010, 2015, 2021 and 2022 CAPSS editions and an activity folder with "
+            "the calibration years"
         )
     if not plugin_installed():
         pytest.skip("needs the nzk-emissions-kepco plug-in for the kepco variant")
@@ -74,6 +79,8 @@ def test_the_nonco2_files_on_gcam_kaist_reproduce_capss_and_the_factor_build(bui
     activity, _ = read_activity_folder(ACTIVITY)
     grouped = group_scenarios(activity, tables)
     frame, edition = ce.read_edition(ce.edition_path(2021, CAPSS_RAW_DIR))
+    # The factor build's CAPSS 2021 takes C29's refinery process rows from the 2022 edition.
+    frame = ce.splice_base_edition(frame, edition)
     capss = ce.group_mass(frame, edition, tables.capss_rules).totals().reset_index()
     group_factors, _ = calibrate(grouped, "ref", tables, capss)
     projection = project(

@@ -48,13 +48,26 @@ Under the output folder:
 | `<label>/<year>/points/emissions.shp` | Elevated stacks: kg/year per pollutant, with stack height, diameter, temperature and velocity. `fac_group` is `power` or `industry`. `method` says how the stack was located (`facility`, `same_family_facility`, `surrogate_located`, or `mixed` when groups sharing it were allocated in different ways, and `diagnostics/point_allocation.csv` has each group's) |
 | `<label>/<year>/emission_inputs.json` | The two files above, as APHIAM's InMAP runner reads them (both with sector `gcam_kaist`). `path_resolution` (`relative_to_this_file`) applies to `inputs[].path`, while the job's keys copied beside them (`grid`, `points`, `emissions_summary`, `factors`) are relative to the bundle folder, as in the manifest |
 | `<label>/<year>/emissions_summary.csv` | Every group and pollutant: national mass, status, and whether it was spatially allocated |
-| `factors/<label>.csv` | The factor every GCAM technology used, with the method that gives it (`factor_method`) and its group's status (`group_status`) |
+| `factors/<label>.csv` | The factor every GCAM technology used, with the method that gives it (`factor_method`) and its group's status (`group_status`). For the groups held at 2021 (below), factor times activity is not the bundle's mass after 2021 |
 | `factors/<label>_groups.csv` | One row per group and pollutant: factor, status, modeled 2021 mass |
-| `diagnostics/` | Mass conservation, base-year activity check, unmatched technologies, CAPSS mass in no group, allocation as specified, 2021 against CAPSS |
+| `diagnostics/` | Mass conservation, base-year activity check, unmatched technologies, CAPSS mass in no group, allocation as specified, 2021 against CAPSS, and `run_options.json` with the stack height scale (P19 (stack-height-sensitivity)) |
 
 The bundle holds 5 of CAPSS's 9 species, the five InMAP takes (`INMAP_FIELDS` in
 `config/constants.py`). CO, TSP, PM10 and BC are in the summaries but not the InMAP files.
 Masses are annual totals, since InMAP is an annual-average model.
+
+**Two groups hold mass at 2021.** For most groups the bundle's mass is the 2021 factor times
+the year's activity. Fishing and leisure boats (`trn_shipping_fishing_leisure`) keep their CAPSS
+2021 mass in every scenario and year (C23 (fishing-and-leisure-boats-on-domestic-fuel)). Cargo
+and passenger ships (`trn_shipping`) keep their open-sea (바다) part of CAPSS 2021 on the open
+sea, and only their coastal and port part scales with GCAM's marine fuel
+(C22 (ships-and-flights-on-international-fuel)). For these two groups the per-technology factor
+table still gives the full 2021 factor, so factor times activity does not equal the bundle's
+mass after 2021. The emissions summary has the mass the bundle used. GCAM-KAIST's own future
+ship emissions still scale with its fuel, so here the bundle and GCAM-KAIST differ. The holds
+apply to the masses this package computes. Emission factor multipliers scale the held mass too,
+so in the trend sensitivity (F1) it is not CAPSS 2021. With `--mass-source gcam` (§5), a
+pollutant GCAM carries takes GCAM's own ship mass, and nothing is held.
 
 **The manifest** (`schema: aphiam/emissions-bundle/2`) records:
 
@@ -108,8 +121,10 @@ gcam_kaist = [".../ref/2050/grid/emissions.nc"]
 ```
 
 To use other power-plant points, drop the stack features with `fac_group = power`. All
-power-plant mass is there and nowhere else, except the ammonia slip, which is on the grid
-(C24 (ammonia-slip)).
+power-plant mass is there and nowhere else. The ammonia slip of NOx controls sits on the same
+stacks, so it goes with them (C24 (ammonia-slip)). Only the slip of 단양, which has cement kilns
+and no power plant, is on `fac_group = industry` stacks, and districts with neither keep theirs
+on the grid.
 
 ## 5. GCAM's own masses instead
 
@@ -122,23 +137,39 @@ tables in the activity folder (`<label>.emissions.csv`, which APHIAM writes when
 A technology's mass is split over its groups in proportion to what this package's factors put
 there, and nothing is dropped. Pollutants GCAM does not carry (core GCAM has no PM2.5) keep this
 package's masses, never zero. The manifest's `mass_source_by_pollutant` says which is which,
-and `diagnostics/gcam_mass_coverage.csv` compares the two. Code: `spatial/gcam_mass.py`.
+and `diagnostics/gcam_mass_coverage.csv` compares the two. Code: `spatial/gcam_mass.py`. For a
+pollutant GCAM carries, the ships are not held at 2021 (C22, C23): their mass follows GCAM's
+marine fuel, and cargo and passenger ships keep their full 2021 district pattern.
 
 ## 6. Read before using the numbers
 
 - Factors stay constant at 2021 (F1 (constant-factors-from-2021)), which errs high for
   combustion. Report a multiplier sensitivity beside the main run.
-- The 2021 district pattern stays constant to 2050 (P3 (constant-district-shares)).
+- The 2021 district pattern stays constant to 2050 (P3 (constant-district-shares)), except
+  for cargo and passenger ships, whose held open-sea mass stays at sea while the rest follows
+  the fuel (C22).
+- Two groups are held at 2021, so they add the same mass to every scenario: fishing and leisure
+  boats (58.6 kt NOx, 47.0 kt VOC) and the open-sea part of cargo and passenger ships (32.9 kt
+  NOx). In `nz` 2050 that held mass is 91.5 kt of 286.5 kt national NOx.
 - Power is calibrated to CAPSS 2021 unless the run asked for KEPCO's factors
   (`--power-factors kepco`). The manifest's `power_factors` says which.
-- **The PM2.5 field holds primary PM2.5 as CAPSS 2021 counts it.** That includes CAPSS's
-  fugitive dust (road, construction and other 비산먼지, 16.5 kt or 29% of 2021 PM2.5) with no
-  transport-fraction adjustment. Stationary sources carry filterable PM only, with no condensable
-  part (C16 (condensable-pm-missing), open). The bundle holds Korean anthropogenic sources only,
-  with no emissions from outside Korea and no natural emissions.
-- 2021 reproduces CAPSS 2021 by construction, so it checks nothing. Only three things add
-  to it. The gap-fill groups add CO +0.9% and VOC +0.5% of the national total (C11). The 2021
-  activity of three proxy groups (biofuels, gasification, DRI steel) adds under 0.1% for any
-  pollutant. With `--power-factors kepco`, the KEPCO emission factors (K1) add to it too. Open
-  decisions that change the numbers are listed in [`decisions.csv`](decisions.csv) and
-  [`roadmap.md`](roadmap.md).
+- **The PM2.5 field holds primary PM2.5 as CAPSS 2021 counts it, less the fugitive dust that
+  settles near its source.** CAPSS's fugitive dust (road, construction and other 비산먼지) is
+  16.5 kt, 29% of 2021 PM2.5. It reaches the grid times the transportable fraction of each
+  cell's land cover (P21 (fugitive-dust-transport-fraction)), from 0.05 on tree cover to 0.97
+  on bare land. So the grid's PM2.5 total is below `emissions_summary.csv`, which keeps the full
+  CAPSS mass. APHIAM sums the grid and stack files, so its totals show the lower figure.
+  `diagnostics/mass_conservation_check.csv` gives the difference per job
+  (`dust_not_transported_kg`). Stationary sources carry filterable PM only, with no condensable
+  part (C16 (condensable-pm-missing)), a known low bias that is largest for gas. The bundle
+  holds Korean anthropogenic sources only, with no emissions from outside Korea and no natural
+  emissions.
+- 2021 reproduces CAPSS 2021 by construction, so it checks nothing. The refinery process rows
+  of that CAPSS 2021 come from the 2022 edition (C29 (refinery-categories-capss-2022-removes)),
+  which lowers 2021 SOx by 42.2 kt (26%), NH3 by 22.0 kt and VOC by 38.7 kt against the
+  published 2021 edition. Only three things add to it. The gap-fill groups add CO +0.9% and
+  VOC +0.5% of the national total (C11). The 2021 activity of three
+  proxy groups (biofuels, gasification, DRI steel) adds 0.11% of SOx and under 0.04% of every
+  other pollutant (C28 (proxy-groups-with-base-year-activity)). With `--power-factors kepco`,
+  the KEPCO emission factors (K1) add to it too. The decisions behind these numbers are in
+  [`decisions.csv`](decisions.csv), and the work still open is in [`roadmap.md`](roadmap.md).

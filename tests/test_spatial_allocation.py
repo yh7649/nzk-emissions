@@ -10,6 +10,7 @@ pytest.importorskip("geopandas")
 pytest.importorskip("rasterio")
 
 import geopandas as gpd  # noqa: E402
+from scipy import sparse  # noqa: E402
 from scipy.io import netcdf_file  # noqa: E402
 from shapely.geometry import LineString, box  # noqa: E402
 
@@ -27,12 +28,14 @@ from nzk_emissions.spatial.allocation import (  # noqa: E402
     capss_district_mass,
     district_shares,
     gridding_matrix,
-    ground_level_fractions,
     group_mass_table,
+    open_sea_patterns,
+    placed_groups,
+    placement_fractions,
     point_allocation,
     stack_maps,
 )
-from nzk_emissions.spatial.bundle import write_coards  # noqa: E402
+from nzk_emissions.spatial.bundle import stack_points, write_coards  # noqa: E402
 from nzk_emissions.spatial.districts import OPEN_SEA_ID, assign_water  # noqa: E402
 from nzk_emissions.spatial.facilities import (  # noqa: E402
     differences,
@@ -46,6 +49,7 @@ from nzk_emissions.spatial.rules import (  # noqa: E402
     STACK_PARAMETERS,
     SpatialRuleError,
     SpatialTables,
+    check_placements,
     load_spatial_tables,
     surrogate_gap_fill_order,
     validate_spatial_tables,
@@ -65,14 +69,15 @@ SURROGATES = pd.DataFrame(
 )
 STACKS = pd.DataFrame(
     {
-        "facility_type": ["power_coal", "power_gas", "cement"],
-        "stack_height_m": ["150", "60", "100"],
-        "stack_diameter_m": ["6", "6", "4"],
-        "exit_gas_temperature_k": ["363", "373", "423"],
-        "exit_gas_velocity_m_s": ["19", "18", "15"],
-        "source": ["test", "test", "test"],
+        "facility_type": ["power_coal", "power_gas", "cement", "steel_integrated", "refinery"],
+        "stack_height_m": ["150", "60", "100", "150", "80"],
+        "stack_diameter_m": ["6", "6", "4", "8", "3"],
+        "exit_gas_temperature_k": ["363", "373", "423", "412", "473"],
+        "exit_gas_velocity_m_s": ["19", "18", "15", "12", "10"],
+        "source": ["test"] * 5,
     }
 )
+CATEGORY_RULES = load_spatial_tables().category_rules
 
 
 def _rules(*rows: dict[str, str]) -> pd.DataFrame:
@@ -88,6 +93,7 @@ def _tables(rules: pd.DataFrame, facilities: pd.DataFrame | None = None) -> Spat
         facilities=facilities
         if facilities is not None
         else pd.DataFrame(columns=list(FACILITY_COLUMNS)),
+        category_rules=CATEGORY_RULES,
     )
 
 
@@ -107,6 +113,24 @@ def test_packaged_spatial_tables_validate() -> None:
     validate_spatial_tables(tables, groups, set(load_sources()["file_id"]))
     for surrogate_id in tables.surrogates["surrogate_id"]:
         assert surrogate_gap_fill_order(tables.surrogates, surrogate_id)[-1] == "uniform"
+
+
+def test_a_facility_chain_and_a_category_placement_must_be_applicable() -> None:
+    # C24 (ammonia-slip) and P10 (elevated-sources): every type of a chain needs stack defaults,
+    # and a stack placement needs a target that exists.
+    tables = load_spatial_tables()
+    groups = load_ef_tables().groups
+    sources = set(load_sources()["file_id"])
+    rules = tables.rules.copy()
+    rules.loc[rules["group_id"] == "ind_nh3_slip", "facility_type"] = "power_coal|kiln"
+    with pytest.raises(SpatialRuleError, match="no stack defaults for \\['kiln'\\]"):
+        validate_spatial_tables(SpatialTables(**{**vars(tables), "rules": rules}), groups, sources)
+    placements = tables.category_rules.copy()
+    placements.loc[placements["placement"] == "stack", "target"] = ""
+    with pytest.raises(SpatialRuleError, match="need a target"):
+        validate_spatial_tables(
+            SpatialTables(**{**vars(tables), "category_rules": placements}), groups, sources
+        )
 
 
 def test_surrogate_gap_fill_order_rejects_loops() -> None:
@@ -151,7 +175,7 @@ def test_capss_district_mass_adds_back_to_group_totals() -> None:
                 }
             )
     capss = pd.DataFrame(rows)
-    by_district = capss_district_mass(capss, rules)
+    by_district = capss_district_mass(capss, rules, CATEGORY_RULES)
     national, _ = map_capss(capss, rules)
     assigned, _ = assign_capss(national.loc[national["rule_id"] != ""])
     expected = assigned.groupby("group_id")["NOx"].sum()
@@ -272,73 +296,165 @@ def test_point_allocation_splits_by_capacity_and_fills_gaps() -> None:
     assert point_shares.loc[point_shares["group_id"] == "ind_cement_kiln"].empty
 
 
-def test_evaporative_refinery_voc_stays_at_ground_level_beside_the_stacks() -> None:
-    # P10 (elevated-sources): refinery tank and terminal VOC evaporates at ground level, so it
-    # stays out of the refinery's hot stacks.
-    zero = {p: 0.0 for p in CAPSS_POLLUTANTS}
-    category = {"province": "도", "district": "가군", "capss_fuel": "-", "capss_fuel_detail": "-"}
-    capss = pd.DataFrame(
-        [
-            {
-                **category,
-                "capss_level1": "생산공정",
-                "capss_level2": "석유제품산업",
-                "capss_level3": "석유제품 저장 및 취급",
-                **zero,
-                "VOCs": 30.0,
-            },
-            {
-                **category,
-                "capss_level1": "생산공정",
-                "capss_level2": "석유제품산업",
-                "capss_level3": "석유제품가공",
-                **zero,
-                "VOCs": 10.0,
-                "NOx": 5.0,
-            },
-        ]
-    )
-    district_mass = capss_district_mass(capss, load_ef_tables().capss_rules)
-    rules = _rules(
-        {
-            "group_id": "ene_refining",
-            "allocation_geometry": "point",
-            "district_basis": "capss",
-            "surrogate_id": "industrial",
-            "facility_type": "refinery",
-            "unlisted_allocation": "grid",
-        }
-    )
-    stack_defaults = pd.concat(
-        [STACKS, STACKS.iloc[[0]].assign(facility_type="refinery", stack_height_m="80")]
-    )
-    tables = SpatialTables(
-        rules=rules,
-        surrogates=SURROGATES,
-        road_weights=pd.DataFrame(),
-        stack_defaults=stack_defaults,
-        facilities=pd.DataFrame([_facility("r", "refinery", "가군", 127.0, "")]),
-    )
+def _capss_row(district: str, level2: str, level3: str, **kg: float) -> dict[str, object]:
+    """One CAPSS 2021 row of the 생산공정 level, kg per pollutant (0 where not given)."""
+    return {
+        "province": "도",
+        "district": district,
+        "capss_level1": "생산공정",
+        "capss_level2": level2,
+        "capss_level3": level3,
+        "capss_fuel": "-",
+        "capss_fuel_detail": "-",
+        **{p: 0.0 for p in CAPSS_POLLUTANTS},
+        **{p.replace("PM25", "PM2.5"): v for p, v in kg.items()},
+    }
+
+
+def _one_district_allocation(
+    capss: pd.DataFrame, rules: pd.DataFrame, facilities: pd.DataFrame, mass: pd.DataFrame
+) -> tuple[dict[str, np.ndarray], dict[str, np.ndarray], np.ndarray]:
+    """Allocate ``mass`` in one district with industrial land in cell 5, from toy CAPSS rows."""
+    district_mass = capss_district_mass(capss, load_ef_tables().capss_rules, CATEGORY_RULES)
+    check_placements(placed_groups(district_mass), rules)
+    tables = _tables(rules, facilities)
     weights = pd.DataFrame(
         {"surrogate_id": ["industrial"], "district_id": [1], "cell": [5], "weight": [1.0]}
     )
     inputs = SpatialInputs(
         _districts("가군"), np.zeros(WORKING_GRID.shape, dtype=np.int16), weights
     )
-    fractions = ground_level_fractions(district_mass, inputs)
-    voc, nox = INMAP_POLLUTANTS.index("VOCs"), INMAP_POLLUTANTS.index("NOx")
-    assert fractions["ene_refining"][voc, 0] == pytest.approx(0.75)
-    assert fractions["ene_refining"][nox, 0] == 0.0
-
+    fractions = placement_fractions(district_mass, inputs)
     shares, _ = district_shares(district_mass, tables, inputs)
     matrix, _ = gridding_matrix("industrial", tables, inputs)
-    point_shares, _ = point_allocation(tables, inputs, {"industrial": matrix})
+    point_shares, _ = point_allocation(tables, inputs, {"industrial": matrix}, fractions)
     stacks = stack_maps(point_shares, inputs.district_ids, rules, fractions)
+    grid, point_mass, _, _ = allocate(mass, rules, shares, stacks, {"industrial": matrix})
+    return fractions, grid, point_mass
+
+
+def test_evaporative_refinery_voc_stays_at_ground_level_beside_the_stacks() -> None:
+    # P10 (elevated-sources): refinery tank and terminal VOC evaporates at ground level, so the
+    # category placement table keeps it out of the refinery's hot stacks.
+    capss = pd.DataFrame(
+        [
+            _capss_row("가군", "석유제품산업", "석유제품 저장 및 취급", VOCs=30.0),
+            _capss_row("가군", "석유제품산업", "석유제품가공", VOCs=10.0, NOx=5.0),
+        ]
+    )
+    rules = _rules(
+        {"group_id": "ene_refining", "allocation_geometry": "point", "district_basis": "capss",
+         "surrogate_id": "industrial", "facility_type": "refinery", "unlisted_allocation": "grid"}
+    )  # fmt: skip
+    facilities = pd.DataFrame([_facility("r", "refinery", "가군", 127.0, "")])
     mass = pd.DataFrame({"VOCs": [100.0], "NOx": [10.0]}, index=["ene_refining"])
-    grid, point_mass, _ = allocate(mass, rules, shares, stacks, {"industrial": matrix})
+    fractions, grid, point_mass = _one_district_allocation(capss, rules, facilities, mass)
+    voc, nox = INMAP_POLLUTANTS.index("VOCs"), INMAP_POLLUTANTS.index("NOx")
+    assert set(fractions["ene_refining"]) == {"ground"}
+    assert fractions["ene_refining"]["ground"][voc, 0] == pytest.approx(0.75)
+    assert fractions["ene_refining"]["ground"][nox, 0] == 0.0
     assert point_mass[voc].sum() == pytest.approx(25.0)
     assert grid["VOCs"][5] == pytest.approx(75.0)
     assert point_mass[nox].sum() == pytest.approx(10.0) and grid["NOx"].sum() == 0.0
+
+
+def test_coke_oven_nox_stays_on_the_stack_and_its_fugitives_go_to_the_ground() -> None:
+    # P10 (elevated-sources): coke-oven leaks and quenching, blast-furnace charging and casting
+    # are fugitive and go to industrial land. Coke-oven NOx comes from heating the ovens and
+    # stays on the steelworks' stack, like the sinter plant's.
+    capss = pd.DataFrame(
+        [
+            _capss_row("가군", "제철제강업", "코우크스 오븐(누출 및 소화)", VOCs=40.0, NOx=20.0),
+            _capss_row("가군", "제철제강업", "출선공정", NOx=10.0, SOx=30.0),
+            _capss_row("가군", "제철제강업", "소결로(연소공정 제외)", NOx=70.0, VOCs=10.0),
+        ]
+    )
+    rules = _rules(
+        {"group_id": "ind_steel_bf_bof", "allocation_geometry": "point",
+         "district_basis": "capss", "surrogate_id": "industrial",
+         "facility_type": "steel_integrated", "unlisted_allocation": "grid"}
+    )  # fmt: skip
+    facilities = pd.DataFrame([_facility("mill", "steel_integrated", "가군", 127.0, "")])
+    mass = pd.DataFrame(
+        {"NOx": [100.0], "VOCs": [50.0], "SOx": [30.0]}, index=["ind_steel_bf_bof"]
+    )
+    _, grid, point_mass = _one_district_allocation(capss, rules, facilities, mass)
+    nox, voc, sox = (INMAP_POLLUTANTS.index(p) for p in ("NOx", "VOCs", "SOx"))
+    # NOx: coke ovens (20) and sinter (70) on the stack, casting (10) on the ground.
+    assert point_mass[nox].sum() == pytest.approx(90.0) and grid["NOx"][5] == pytest.approx(10.0)
+    # VOC: the coke ovens' 40 of 50 on the ground, the sinter plant's 10 on the stack.
+    assert grid["VOCs"][5] == pytest.approx(40.0) and point_mass[voc].sum() == pytest.approx(10.0)
+    assert grid["SOx"][5] == pytest.approx(30.0) and point_mass[sox].sum() == 0.0
+
+
+def test_lime_kiln_mass_goes_to_the_districts_cement_kiln() -> None:
+    # P10 (elevated-sources): lime and other mineral kilns (CAPSS 제조업 연소 / 공정로) sit in the
+    # industrial fuel groups, which are ground-level, but go on the district's cement stack.
+    row = _capss_row("가군", "공정로", "석회 생산", NOx=8.0)
+    other = _capss_row("가군", "공정로", "기타", NOx=2.0)
+    capss = pd.DataFrame([row, other]).assign(
+        capss_level1="제조업 연소", capss_fuel="유연탄", capss_fuel_detail="유연탄"
+    )
+    rules = _rules(
+        {"group_id": "ind_comb_coal", "allocation_geometry": "grid", "district_basis": "capss",
+         "surrogate_id": "industrial"}
+    )  # fmt: skip
+    facilities = pd.DataFrame([_facility("kiln", "cement", "가군", 127.0, "")])
+    mass = pd.DataFrame({"NOx": [100.0]}, index=["ind_comb_coal"])
+    fractions, grid, point_mass = _one_district_allocation(capss, rules, facilities, mass)
+    nox = INMAP_POLLUTANTS.index("NOx")
+    assert set(fractions["ind_comb_coal"]) == {"stack:cement"}
+    assert point_mass[nox].sum() == pytest.approx(80.0)
+    assert grid["NOx"][5] == pytest.approx(20.0)
+    # Without a cement kiln in the district the lime mass stays on industrial land.
+    _, grid, point_mass = _one_district_allocation(
+        capss, rules, pd.DataFrame(columns=list(FACILITY_COLUMNS)), mass
+    )
+    assert point_mass.sum() == 0.0 and grid["NOx"][5] == pytest.approx(100.0)
+    # A stack placement on a stack group, or a ground placement on a grid group, is refused.
+    with pytest.raises(SpatialRuleError, match="applies to point groups only"):
+        check_placements({"ind_comb_coal": {"ground"}}, rules)
+    with pytest.raises(SpatialRuleError, match="applies to grid groups only"):
+        check_placements(
+            {"ind_comb_coal": {"stack:cement"}}, rules.assign(allocation_geometry="point")
+        )
+
+
+def test_ammonia_slip_goes_on_power_then_cement_stacks_and_stays_on_the_ground_elsewhere() -> None:
+    # C24 (ammonia-slip): the packaged rule puts slip on a district's coal stacks, else on its
+    # other power stacks, else on its cement kilns, and leaves a district with none on the grid.
+    slip = load_spatial_tables().rules.loc[lambda r: r["group_id"] == "ind_nh3_slip"]
+    facilities = pd.DataFrame(
+        [
+            _facility("coal", "power_coal", "가군", 127.00, "100"),
+            _facility("gas", "power_gas", "가군", 127.01, "100"),
+            _facility("gas_only", "power_gas", "나군", 127.10, "100"),
+            _facility("kiln_by_gas", "cement", "나군", 127.11, ""),
+            _facility("kiln", "cement", "다군", 127.20, ""),
+        ]
+    )
+    weights = pd.DataFrame(
+        {
+            "surrogate_id": ["uniform"] * 4,
+            "district_id": [1, 2, 3, 4],
+            "cell": [1, 2, 3, 4],
+            "weight": [1.0, 1.0, 1.0, 1.0],
+        }
+    )
+    inputs = SpatialInputs(
+        _districts("가군", "나군", "다군", "라군"),
+        np.zeros(WORKING_GRID.shape, dtype=np.int16),
+        weights,
+    )
+    tables = _tables(slip.reset_index(drop=True), facilities)
+    matrix, _ = gridding_matrix("industrial", tables, inputs)
+    point_shares, _ = point_allocation(tables, inputs, {"industrial": matrix})
+    shares = point_shares.set_index("point_id")
+    assert set(shares.index) == {"coal", "gas_only", "kiln"}
+    assert shares.loc["coal", "share"] == pytest.approx(1.0)
+    assert shares.loc["gas_only", "method"] == "same_family_facility"
+    assert shares.loc["kiln", "method"] == "facility"
+    assert 4 not in set(shares["district_id"])  # 라군 has no stack: its slip stays on the grid
 
 
 def test_a_stack_groups_reach_in_different_ways_is_labeled_mixed() -> None:
@@ -450,3 +566,210 @@ def test_a_missing_group_mass_is_refused_not_allocated_as_zero() -> None:
     broken = national.assign(emissions_kg=[float("nan"), 2.0e6, 3.0e6])
     with pytest.raises(AllocationError, match="ref 2030: no mass for pwr_coal/NOx"):
         group_mass_table(broken, "ref 2030")
+
+
+def test_held_open_sea_mass_stays_at_sea_and_the_rest_follows_the_ports() -> None:
+    # C22 (ships-and-flights-on-international-fuel): 2021 has 1 kg NOx at sea and 3 kg in the
+    # port district. In a later year 1 kg is held and 1 kg is left for the ports.
+    inputs = SpatialInputs(
+        pd.DataFrame(
+            {
+                "district_id": [1, OPEN_SEA_ID],
+                "province": ["도", "바다"],
+                "district": ["가군", "바다"],
+            }
+        ),
+        np.zeros(WORKING_GRID.shape, dtype=np.int16),
+        pd.DataFrame(),
+    )
+    rules = _rules(
+        {"group_id": "ships", "allocation_geometry": "grid", "district_basis": "capss",
+         "surrogate_id": "ships"}
+    )  # fmt: skip
+    shares = {"ships": np.tile([0.75, 0.25], (len(INMAP_POLLUTANTS), 1))}
+    patterns = open_sea_patterns(shares, ["ships"], inputs)
+    nox = INMAP_POLLUTANTS.index("NOx")
+    assert patterns["ships"].at_sea[nox].tolist() == [0.0, 1.0]
+    assert patterns["ships"].rest[nox].tolist() == [1.0, 0.0]
+    matrix = sparse.csr_matrix(([1.0, 1.0], ([0, 1], [3, 9])), shape=(2, EMISSIONS_GRID.size))
+    stacks = stack_maps(pd.DataFrame(columns=["point_id", "group_id", "district_id", "share", "method"]),
+                        inputs.district_ids, rules)  # fmt: skip
+    mass = pd.DataFrame({"NOx": [2.0]}, index=["ships"])
+    held = pd.DataFrame({"NOx": [1.0]}, index=["ships"])
+    grid, _, by_district, _ = allocate(
+        mass, rules, shares, stacks, {"ships": matrix}, held, patterns
+    )
+    assert by_district["ships"][nox].tolist() == [1.0, 1.0]
+    assert grid["NOx"][9] == pytest.approx(1.0)  # the open sea's cell
+    assert grid["NOx"].sum() == pytest.approx(2.0)  # mass conserved
+    # In 2021 the held kg is the CAPSS open-sea kg, so the pattern is the plain shares.
+    _, _, base, _ = allocate(
+        pd.DataFrame({"NOx": [4.0]}, index=["ships"]), rules, shares, stacks, {"ships": matrix},
+        pd.DataFrame({"NOx": [1.0]}, index=["ships"]), patterns,
+    )  # fmt: skip
+    assert base["ships"][nox] == pytest.approx(4.0 * shares["ships"][nox])
+    # Without a held value the group keeps its shares (GCAM's own masses, say).
+    _, _, plain, _ = allocate(mass, rules, shares, stacks, {"ships": matrix}, None, patterns)
+    assert plain["ships"][nox] == pytest.approx(2.0 * shares["ships"][nox])
+    # Held mass with no open-sea share to put it on is refused rather than lost.
+    inland = {"ships": np.tile([1.0, 0.0], (len(INMAP_POLLUTANTS), 1))}
+    with pytest.raises(AllocationError, match="no open-sea share"):
+        allocate(mass, rules, inland, stacks, {"ships": matrix}, held,
+                 open_sea_patterns(inland, ["ships"], inputs))  # fmt: skip
+
+
+def test_stack_height_scale_changes_heights_and_not_masses() -> None:
+    # P19 (stack-height-sensitivity): the sensitivity run scales every stack's height.
+    stack = {"longitude": 127.0, "latitude": 37.0, **{c: 2.0 for c in STACK_PARAMETERS}}
+    point_shares = pd.DataFrame(
+        [
+            {"group_id": "pwr_coal", "point_id": "p", "method": "facility", "share": 1.0},
+            {"group_id": "pwr_coal", "point_id": "q", "method": "surrogate_located", "share": 1.0},
+        ]
+    ).assign(district_id=1, facility_type="power_coal", **stack)
+    point_shares.loc[0, "stack_height_m"] = 150.0
+    active = pd.DataFrame({"group_id": ["pwr_coal"], "allocation_geometry": "point"})
+    stacks = stack_maps(point_shares, np.array([1]), active)
+    point_mass = np.arange(1.0, 1.0 + 2 * len(INMAP_POLLUTANTS)).reshape(-1, 2)
+    plain = stack_points(stacks, point_mass).set_index("point_id")
+    taller = stack_points(stacks, point_mass, 1.3).set_index("point_id")
+    assert taller["height"].tolist() == pytest.approx([195.0, 2.6])
+    assert plain["height"].tolist() == pytest.approx([150.0, 2.0])
+    pd.testing.assert_frame_equal(taller.drop(columns="height"), plain.drop(columns="height"))
+
+
+def _grid_group_allocation(
+    capss: pd.DataFrame,
+    rules: pd.DataFrame,
+    cells: dict[str, int],
+    mass: pd.DataFrame,
+    dust_fraction: np.ndarray | None = None,
+) -> tuple[dict[str, np.ndarray], dict[str, np.ndarray], np.ndarray]:
+    """Allocate ``mass`` of grid groups in one district, each surrogate of ``cells`` in its cell.
+
+    Uses the packaged surrogate table, so gap-filling orders are the real ones.
+    """
+    district_mass = capss_district_mass(capss, load_ef_tables().capss_rules, CATEGORY_RULES)
+    check_placements(placed_groups(district_mass), rules)
+    tables = SpatialTables(
+        **{**vars(_tables(rules)), "surrogates": load_spatial_tables().surrogates}
+    )
+    weights = pd.DataFrame(
+        {
+            "surrogate_id": list(cells),
+            "district_id": 1,
+            "cell": list(cells.values()),
+            "weight": 1.0,
+        }
+    )
+    inputs = SpatialInputs(
+        _districts("가군"), np.zeros(WORKING_GRID.shape, dtype=np.int16), weights, dust_fraction
+    )
+    fractions = placement_fractions(district_mass, inputs)
+    shares, _ = district_shares(district_mass, tables, inputs)
+    targets = {k.removeprefix("surrogate:") for f in fractions.values() for k in f if ":" in k}
+    matrices = {
+        sid: gridding_matrix(sid, tables, inputs)[0]
+        for sid in set(rules["surrogate_id"]) | targets
+    }
+    point_shares, _ = point_allocation(tables, inputs, matrices, fractions)
+    stacks = stack_maps(point_shares, inputs.district_ids, rules, fractions)
+    grid, _, _, removed = allocate(
+        mass, rules, shares, stacks, matrices, dust_fraction=inputs.dust_fraction
+    )
+    return fractions, grid, removed
+
+
+def _source_row(
+    level1: str, level2: str, level3: str, fuel: str, **kg: float
+) -> dict[str, object]:
+    return {**_capss_row("가군", level2, level3, **kg), "capss_level1": level1, "capss_fuel": fuel}
+
+
+def test_each_vessel_class_follows_its_own_ais_layer() -> None:
+    # P8 (ships-near-coast-and-at-sea): cargo ships follow the commercial AIS layer, passenger
+    # ships the passenger layer, and fishing boats the fishing layer. Each takes its CAPSS share
+    # of its group's district mass. Leisure boats stay with their group, on the fishing layer.
+    ships = "비도로이동오염원"
+    capss = pd.DataFrame(
+        [
+            _source_row(ships, "선박", "화물", "중유 등", NOx=30.0),
+            _source_row(ships, "선박", "여객", "경유", NOx=10.0),
+            _source_row(ships, "선박", "어선", "경유", NOx=6.0),
+            _source_row(ships, "선박", "레저", "휘발유", NOx=2.0),
+        ]
+    )
+    rules = _rules(
+        {"group_id": "trn_shipping", "allocation_geometry": "grid", "district_basis": "capss",
+         "surrogate_id": "ships_commercial"},
+        {"group_id": "trn_shipping_fishing_leisure", "allocation_geometry": "grid",
+         "district_basis": "capss", "surrogate_id": "ships_fishing"},
+    )  # fmt: skip
+    cells = {"ships_commercial": 1, "ships_passenger": 2, "ships_fishing": 3}
+    mass = pd.DataFrame(
+        {"NOx": [100.0, 40.0]}, index=["trn_shipping", "trn_shipping_fishing_leisure"]
+    )
+    fractions, grid, _ = _grid_group_allocation(capss, rules, cells, mass)
+    nox = INMAP_POLLUTANTS.index("NOx")
+    assert set(fractions["trn_shipping"]) == {"surrogate:ships_passenger"}
+    assert fractions["trn_shipping"]["surrogate:ships_passenger"][nox, 0] == pytest.approx(0.25)
+    assert "trn_shipping_fishing_leisure" not in fractions
+    assert grid["NOx"][[1, 2, 3]].tolist() == pytest.approx([75.0, 25.0, 40.0])
+    packaged = load_spatial_tables().rules.set_index("group_id")["surrogate_id"]
+    assert packaged["trn_shipping"] == "ships_commercial"
+    assert packaged["trn_shipping_fishing_leisure"] == "ships_fishing"
+
+
+def test_charcoal_kilns_and_open_burning_leave_population() -> None:
+    # P20 (rural-burning-off-population): within oth_population_scaled, charcoal kilns go on
+    # forest land and open burning of household waste on cropland. Meat grilling stays on
+    # population.
+    burning = "생물성 연소"
+    capss = pd.DataFrame(
+        [
+            _source_row(burning, "숯가마", "숯가마", "-", PM25=6.0),
+            _source_row(burning, "노천 소각", "생활폐기물 소각", "-", PM25=3.0),
+            _source_row(burning, "고기 및 생선구이", "돼지고기", "-", PM25=1.0),
+        ]
+    )
+    rules = _rules(
+        {"group_id": "oth_population_scaled", "allocation_geometry": "grid",
+         "district_basis": "capss", "surrogate_id": "population"}
+    )  # fmt: skip
+    mass = pd.DataFrame({"PM2.5": [100.0]}, index=["oth_population_scaled"])
+    cells = {"population": 1, "forest_or_industrial": 2, "cropland": 3}
+    fractions, grid, _ = _grid_group_allocation(capss, rules, cells, mass)
+    assert set(fractions["oth_population_scaled"]) == {
+        "surrogate:forest_or_industrial",
+        "surrogate:cropland",
+    }
+    assert grid["PM2.5"][[1, 2, 3]].tolist() == pytest.approx([10.0, 60.0, 30.0])
+    # A district with no forest puts its kilns on industrial land.
+    cells = {"population": 1, "industrial": 4, "cropland": 3}
+    _, grid, _ = _grid_group_allocation(capss, rules, cells, mass)
+    assert grid["PM2.5"][4] == pytest.approx(60.0)
+
+
+def test_fugitive_dust_on_a_forest_cell_keeps_five_percent() -> None:
+    # P21 (fugitive-dust-transport-fraction): fugitive dust reaches InMAP times its cell's
+    # transportable fraction (0.05 on tree cover), and the rest is counted as not transported,
+    # so grid + not transported = the group's mass.
+    capss = pd.DataFrame([_source_row("비산먼지", "건설공사", "비주거시설", "-", PM25=8.0)])
+    rules = _rules(
+        {"group_id": "oth_construction_dust", "allocation_geometry": "grid",
+         "district_basis": "capss", "surrogate_id": "builtup"}
+    )  # fmt: skip
+    mass = pd.DataFrame({"PM2.5": [100.0]}, index=["oth_construction_dust"])
+    transport = np.ones(EMISSIONS_GRID.size)
+    transport[5] = 0.05
+    fractions, grid, removed = _grid_group_allocation(
+        capss, rules, {"builtup": 5}, mass, transport
+    )
+    pm = INMAP_POLLUTANTS.index("PM2.5")
+    assert set(fractions["oth_construction_dust"]) == {"dust"}
+    assert grid["PM2.5"][5] == pytest.approx(5.0)
+    assert removed[pm] == pytest.approx(95.0)
+    assert grid["PM2.5"].sum() + removed.sum() == pytest.approx(100.0)
+    # Without the cells' fractions, dust rows are refused rather than gridded whole.
+    with pytest.raises(AllocationError, match="transportable fractions"):
+        _grid_group_allocation(capss, rules, {"builtup": 5}, mass)

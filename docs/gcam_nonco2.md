@@ -34,7 +34,11 @@ that mass by the technology's 2021 electricity and uses the coefficient in every
 
 **One CAPSS edition per year** (N1 (each-year-from-its-own-edition), N2 (editions-as-published)).
 2005, 2010, 2015 and 2021 each come from the CAPSS edition of that year, as published. Method
-breaks between editions are reported, not adjusted. CAPSS starts in 1999, so 1975 and 1990 keep
+breaks between editions are reported, not adjusted. The one exception is 2021, which takes its
+refinery process rows (생산공정 석유제품산업: sulfur recovery, processing, and storage and
+handling) from the 2022 edition, as the factor step does
+(C29 (refinery-categories-capss-2022-removes)). The 2005, 2010 and 2015 editions are not
+spliced. CAPSS starts in 1999, so 1975 and 1990 keep
 GCAM-KAIST's values (N3 (years-before-capss-keep-gcam)). Every edition's categories match the
 factor step's CAPSS rules. Two structural changes need a splice
 (`gcam_kaist_nonco2_edition_splices.csv`). CAPSS has no RV category before 2007
@@ -185,7 +189,8 @@ totals move from about 1.7-2.7 times CAPSS to within 3% of it.
 
 ## 7. Limitations
 
-- Most N decisions are still open.
+- Most N decisions were made on the project owner's delegation on 2026-12-10 and await his
+  review.
 - Read-ins cover only technologies the `ref` and `nz` databases run before 2050.
 - Older editions leave out sources (fugitive dust and biomass burning before 2015, PM2.5 before
   2011), so GCAM-KAIST keeps more of its own values in 2005 and 2010.
@@ -193,6 +198,14 @@ totals move from about 1.7-2.7 times CAPSS to within 3% of it.
   zeroes GCAM-KAIST's own NH3 on `industrial processes / other industrial processes`: 45.4, 33.2,
   39.5 and 42.0 kt in 2005, 2010, 2015 and 2021. National NH3 in 2021 still comes within 0.4% of
   CAPSS, so the NH3 moves between sectors rather than disappearing.
+- C29 makes a break in refinery emissions between 2015 and 2021. `ene_refining` has 70.2 kt SOx
+  and 23.6 kt NH3 in 2015 (CAPSS 2015, old factors) and 15.0 kt SOx and 0.18 kt NH3 in 2021. Its
+  VOC goes from 68.0 to 26.8 kt. Splicing the earlier years too would be an estimate, so the
+  break is reported instead. A later step that fits a decline over the calibration years, such
+  as GDP-control speeds, would read this break as a cleanup.
+- The files hold the calibration years only, so the bundle's holds after 2021 do not reach
+  GCAM-KAIST. GCAM-KAIST's own future ship emissions scale with its marine fuel, while the bundle
+  holds fishing and leisure boats (C23) and the open-sea part of other ships (C22) at 2021.
 - Names come from the GCAM-KAIST 9 databases. GCAM ignores a technology it does not have
   (`nocreate`), so rebuild the files if GCAM-KAIST renames one.
 

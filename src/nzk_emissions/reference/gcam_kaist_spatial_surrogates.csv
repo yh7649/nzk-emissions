@@ -5,6 +5,7 @@ cropland,landcover,worldcover_n33e123|worldcover_n33e126|worldcover_n33e129|worl
 agland,landcover,worldcover_n33e123|worldcover_n33e126|worldcover_n33e129|worldcover_n36e123|worldcover_n36e126|worldcover_n36e129,40|30,uniform,Cropland plus grassland: the rural farmed landscape that holds barns and pasture.
 forest,landcover,worldcover_n33e123|worldcover_n33e126|worldcover_n33e129|worldcover_n36e123|worldcover_n36e126|worldcover_n36e129,10,uniform,WorldCover tree cover (class 10).
 grassland,landcover,worldcover_n33e123|worldcover_n33e126|worldcover_n33e129|worldcover_n36e123|worldcover_n36e126|worldcover_n36e129,30|20,forest,WorldCover grassland and shrubland (classes 30 and 20).
+forest_or_industrial,landcover,worldcover_n33e123|worldcover_n33e126|worldcover_n33e129|worldcover_n36e123|worldcover_n36e126|worldcover_n36e129,10,industrial,"Charcoal kilns (P20): WorldCover tree cover (class 10), else industrial land."
 industrial,osm_polygons,osm_korea,landuse:industrial,builtup,OpenStreetMap landuse=industrial polygons by area.
 airports,osm_polygons,osm_korea,transport:airport|airfield|apron,population,OpenStreetMap aerodrome and apron polygons by area.
 roads_ldv,osm_roads,osm_korea,ldv,population,OpenStreetMap road length times car traffic per road class.
@@ -13,6 +14,8 @@ roads_bus,osm_roads,osm_korea,bus,roads_ldv,OpenStreetMap road length times bus 
 roads_all,osm_roads,osm_korea,all,population,OpenStreetMap road length times all-vehicle traffic per road class.
 rail,osm_lines,osm_korea,railways:rail|narrow_gauge,uniform,OpenStreetMap heavy-rail line length; electrified lines are not separable in the extract.
 fuel_stations,osm_points,osm_korea,traffic:fuel,roads_ldv,OpenStreetMap fuel stations (points and polygon centroids).
-ships,ship_density,ship_fishing|ship_passenger|ship_commercial,,water,AIS ship density per vessel class mixed by the CAPSS 2021 NOx share of fishing; passenger and cargo vessels.
+ships_commercial,ship_density,ship_commercial,,water,"AIS density of cargo and other commercial vessels, for cargo ships (화물) (P8)."
+ships_passenger,ship_density,ship_passenger,,water,"AIS density of passenger vessels, for passenger ships (여객) (P8)."
+ships_fishing,ship_density,ship_fishing,,water,"AIS density of fishing vessels, for fishing boats (어선) (P8)."
 water,water,,,uniform,"Uniform over a district's own water pixels, within 12 nmi of its land, or the open sea for 바다. Ships fall back to it before land."
 uniform,uniform,,,,Uniform over a district's land pixels; over open-sea pixels for 바다. End of every gap-filling order.

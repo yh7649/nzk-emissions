@@ -48,9 +48,9 @@ All of these go under the workspace root (`NZK_EMISSIONS_HOME`, see `config/`).
 ## Decisions
 
 None. This step only passes choices on. `--power-factors` selects
-[K10 (kepco-as-plugin)](../../../docs/decisions.csv#L61), `--mass-source gcam` is the comparison
+[K10 (kepco-as-plugin)](../../../docs/decisions.csv#L62), `--mass-source gcam` is the comparison
 run beside [S1 (own-korean-factors)](../../../docs/decisions.csv#L2), and `--ef-multipliers`
-is a sensitivity run of [F1 (constant-factors-from-2021)](../../../docs/decisions.csv#L62). Each is
+is a sensitivity run of [F1 (constant-factors-from-2021)](../../../docs/decisions.csv#L63). Each is
 implemented in `factors/` or `spatial/`.
 
 ## Start reading at

@@ -27,13 +27,15 @@ that say so in their Source line.
 Reads: the tables one run of ``cli.build_nonco2_files`` computed (``BuildTables``), including
 the activity folder's manifest and activity recipes that ``gcamdata_build`` wrote (gcam-kaist9
 commit, the gcamdata tables read and their SHA-256, and whether the build loaded CAPSS) and the
-CAPSS editions (for their SHA-256).
+CAPSS editions (for their SHA-256, including the 2022 edition 2021 takes its refinery process
+rows from, C29).
 Writes: ``KOR_nonco2_capss_rows.csv``, ``_group_mass.csv``, ``_members.csv`` and
 ``_activity_basis.csv``, in ``results/gcam_nonco2/`` unless ``cli`` names another folder. They are
 copied together into GCAM-KAIST's ``input/gcamdata/inst/extdata/emissions/`` by hand.
 Decisions: N24 (drift-check-against-gcamdata), N25 (one-gcam-kaist-pull-request-per-shape-change),
 N26 (export-only-at-a-release-tag), N27 (gcamdata-tables-interface-doc), N28
-(gcamdata-tables-calibration-years-only), N29 (gcamdata-tables-capss-only)
+(gcamdata-tables-calibration-years-only), N29 (gcamdata-tables-capss-only), C29
+(refinery-categories-capss-2022-removes), named in the Source line's free text only
 """
 
 from __future__ import annotations
@@ -50,9 +52,15 @@ from urllib.parse import unquote, urlparse
 import numpy as np
 import pandas as pd
 
-from nzk_emissions.config.constants import CALIBRATION_YEARS, KG_PER_TG
+from nzk_emissions.config.constants import (
+    BASE_YEAR,
+    CALIBRATION_YEARS,
+    CAPSS_SPLICE_EDITION,
+    KG_PER_TG,
+)
 from nzk_emissions.factors.mapping import GroupedActivity
 from nzk_emissions.factors.tables import EFTables, mass_from_ef
+from nzk_emissions.gcam_nonco2 import capss_editions as ce
 from nzk_emissions.gcam_nonco2.carbon_cap import CAPPED, CARBON, PM25, species_family
 from nzk_emissions.gcam_nonco2.gcam_emission_objects import (
     EMISSION_OBJECT_KEY,
@@ -983,6 +991,20 @@ def descriptions(build: BuildTables) -> dict[str, str]:
     }
 
 
+def without_capss_layer(gcamdata: dict) -> bool:
+    """Whether the gcamdata build is of a gcam-kaist9 commit that has no CAPSS non-CO2 layer at all.
+    Its activity and values are GCAM-KAIST's own, as in a build made with
+    gcam.KOREA_NONCO2_CAPSS = "none". The build itself must show it (no K111 table, so no CAPSS
+    chunk ran), and the clean checkout's commit must agree (its gcamdata never names
+    gcam.KOREA_NONCO2_CAPSS). Either alone could be fooled by a checkout switched after the build."""
+    return (
+        gcamdata.get("capss_key_rows") is None
+        and gcamdata.get("k111_tables") == 0
+        and gcamdata.get("capss_layer") is False
+        and gcamdata.get("uncommitted_changes") is False
+    )
+
+
 def source_line(name: str, build: BuildTables, *, release: bool) -> str:
     """The Source line: the token, then what wrote the table and from what."""
     shape = GCAMDATA_TABLES[name]
@@ -1011,6 +1033,14 @@ def source_line(name: str, build: BuildTables, *, release: bool) -> str:
         f" CAPSS from NAIR (National Air Emission Inventory and Research Center), editions "
         f"{years}: {editions}."
     )
+    # C29 (refinery-categories-capss-2022-removes): said in the free text, not in the token.
+    base = next((t for t in build.per_year if t.year == BASE_YEAR), None)
+    if base is not None:
+        later = ce.edition_path(CAPSS_SPLICE_EDITION, base.edition.path.parent)
+        capss += (
+            f" {BASE_YEAR} takes its refinery process rows from {later.name} "
+            f"(SHA-256 {sha256(later)}) (C29)."
+        )
     gcamdata = build.manifest.get("gcamdata") or {}
     dirty = {None: ", cleanliness unknown", True: " with uncommitted changes", False: ""}[
         gcamdata.get("uncommitted_changes")
@@ -1018,11 +1048,20 @@ def source_line(name: str, build: BuildTables, *, release: bool) -> str:
     files = ", ".join(
         f"{f} (SHA-256 {h})" for f, h in (gcamdata.get("files_sha256") or {}).items()
     )
+    if without_capss_layer(gcamdata):
+        made = (
+            "a commit with no CAPSS non-CO2 layer (its gcamdata has no gcam.KOREA_NONCO2_CAPSS "
+            f"setting and the build no {CAPSS_KEYS})"
+        )
+    else:
+        made = (
+            "made with gcam.KOREA_NONCO2_CAPSS none, set in memory for this build "
+            f"({CAPSS_KEYS} has no data rows)"
+        )
     calibration = (
         f" Calibration-year activity and GCAM-KAIST's own values from the gcamdata build of "
-        f"gcam-kaist9 {gcamdata.get('commit') or 'at an unknown commit'}{dirty}, made with "
-        f"gcam.KOREA_NONCO2_CAPSS none, set in memory for this build ({CAPSS_KEYS} has no data "
-        f"rows), reading: {files}."
+        f"gcam-kaist9 {gcamdata.get('commit') or 'at an unknown commit'}{dirty}, {made}, "
+        f"reading: {files}."
     )
     return token + written + capss + calibration
 
@@ -1097,7 +1136,8 @@ def gcamdata_tables(build: BuildTables) -> dict[str, pd.DataFrame]:
 def check_build(build: BuildTables) -> None:
     """Refuse a build the tables cannot come from: one whose calibration years did not come from
     gcamdata, one with years from a solved run (N28), the kepco build (N29), or one whose gcamdata
-    build loaded CAPSS (its K111 list of CAPSS keys is missing or has rows)."""
+    build loaded CAPSS (its K111 list of CAPSS keys has rows, or is missing from a commit that has
+    the CAPSS layer). A commit with no CAPSS layer at all gives GCAM-KAIST's own values too."""
     gcamdata = build.manifest.get("gcamdata")
     if not gcamdata:
         raise NonCO2FilesError(
@@ -1115,15 +1155,15 @@ def check_build(build: BuildTables) -> None:
             "--power-factors capss_only"
         )
     rows = gcamdata.get("capss_key_rows")
-    if rows != 0:
+    if rows != 0 and not without_capss_layer(gcamdata):
         found = (
             f"has no {CAPSS_KEYS}" if rows is None else f"lists {rows} CAPSS keys in {CAPSS_KEYS}"
         )
         raise NonCO2FilesError(
             f"the gcamdata build at {gcamdata.get('outputs')} {found}, so it was not made with "
             'gcam.KOREA_NONCO2_CAPSS = "none". The tables divide CAPSS by GCAM-KAIST\'s own '
-            "activity and values, so they need a build made without CAPSS (README.md, Refreshing "
-            "the gcamdata CSVs)"
+            "activity and values, so they need a build made without CAPSS, or of a commit with "
+            "no CAPSS layer (README.md, Refreshing the gcamdata CSVs)"
         )
 
 

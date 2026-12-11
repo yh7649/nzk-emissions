@@ -53,6 +53,7 @@ from nzk_emissions.spatial.rules import FACILITIES_FILENAME, FACILITY_COLUMNS  #
 from nzk_emissions.spatial.surrogates import (  # noqa: E402
     DISTRICT_RASTER_FILENAME,
     DISTRICTS_FILENAME,
+    DUST_FRACTION_FILENAME,
     WEIGHTS_FILENAME,
 )
 
@@ -223,6 +224,8 @@ def _spatial(folder: Path) -> Path:
     raster[:10, :5] = 1
     raster[:10, 5:] = 2
     np.save(folder / DISTRICT_RASTER_FILENAME, raster)
+    # P21 (fugitive-dust-transport-fraction): half of every cell's fugitive dust reaches InMAP.
+    np.save(folder / DUST_FRACTION_FILENAME, np.full(GRID.shape, 0.5))
     weights = [
         ("uniform", district, cell, 1.0)
         for district, cells in DISTRICT_CELLS.items()

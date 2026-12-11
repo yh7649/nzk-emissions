@@ -1,8 +1,10 @@
 """Project emissions to the future model years, and list the factor every GCAM technology uses.
 
 ``project`` multiplies each group's implied factor by its activity in every scenario and year (and
-by the emission factor multipliers). A row with uncalibrated factors sums its member technologies
-instead. ``technology_factors`` lists the factor every GCAM technology uses, per pollutant and
+by the emission factor multipliers). A group whose ``future_trajectory`` holds its mass keeps all
+of it (C23) or its open-sea part (C22) at the 2021 factor times 2021 activity (times the
+multipliers, so F1's trend sensitivity scales it too). A row with uncalibrated factors sums its
+member technologies instead. ``technology_factors`` lists the factor every GCAM technology uses, per pollutant and
 year. ``national_projection`` does both for every scenario of an activity table, each calibrated on
 its own 2021 activity. The result is the national mass per group that the bundle allocates
 (``spatial/bundle.py``). ``base_year_check`` compares each scenario's 2021 activity with the
@@ -10,14 +12,15 @@ expected factor table's.
 
 Reads: the factor table (``factor_table.py``) and group and member activity (``mapping.py``).
 ``national_projection`` also reads the imported activity table (``run/activity.py``), CAPSS 2021
-(``data/raw/capss/``) and the packaged grouping, multiplier and expected factor tables
-(``reference/``).
+with the 2022 refinery process rows (C29) (``data/raw/capss/``) and the packaged grouping,
+multiplier and expected factor tables (``reference/``).
 Writes: nothing (tables in memory). ``national_projection``'s results go to
 ``spatial/bundle.py``, which allocates them to the grid and writes them into the emissions bundle
 (the per-technology factors and the checks become its diagnostics). ``cli.py`` writes the same
 tables for one calibration scenario.
 Decisions: S1 (own-korean-factors), F1 (constant-factors-from-2021), C2
-(calibrate-each-scenario-on-its-own-2021), C27 (gap-fill-factor-per-scenario)
+(calibrate-each-scenario-on-its-own-2021), C22 (ships-and-flights-on-international-fuel), C23
+(fishing-and-leisure-boats-on-domestic-fuel), C27 (gap-fill-factor-per-scenario)
 """
 
 from __future__ import annotations
@@ -27,7 +30,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from nzk_emissions.config.constants import BASE_YEAR
+from nzk_emissions.config.constants import BASE_YEAR, CAPSS_POLLUTANTS, OPEN_SEA_PROVINCE
 from nzk_emissions.config.paths import REFERENCE_DIR
 from nzk_emissions.factors.expected import load_expected
 from nzk_emissions.factors.factor_table import calibrate
@@ -55,6 +58,8 @@ def project(
     *,
     members: pd.DataFrame | None = None,
     uncalibrated_mass: pd.DataFrame | None = None,
+    trajectories: dict[str, str] | None = None,
+    open_sea_share: pd.DataFrame | None = None,
 ) -> pd.DataFrame:
     """Emissions implied by each factor and each scenario-year group activity.
 
@@ -66,17 +71,39 @@ def project(
     scaling, and the group's implied emission factor for every other technology, so it needs
     ``members`` and ``uncalibrated_mass``. Rows with a blank factor are left out: they add no mass,
     and the factor table keeps their status.
+
+    ``trajectories`` gives each group's ``future_trajectory`` (``tables.TRAJECTORIES``, default
+    ``constant_2021``). From 2021 on, a held part of the mass is the 2021 factor times the
+    scenario's own 2021 activity instead of the year's: all of it for ``held_2021_mass`` (C23,
+    fishing-and-leisure-boats-on-domestic-fuel), and the pollutant's ``open_sea_share`` of it for
+    ``open_sea_held_2021`` (C22, ships-and-flights-on-international-fuel). ``held_kg`` is that
+    held part of ``emissions_kg``, multipliers included. ``activity`` stays the year's own.
+    Years before 2021 are not held, so the 2015 back-test still tests the factor.
     """
     is_uncalibrated = group_factors["group_status"].isin(UNCALIBRATED_ROW_STATUSES)
     valued = group_factors.loc[
         group_factors["group_ief"].notna() & ~is_uncalibrated,
         ["group_id", "pollutant", "group_ief", "activity_unit"],
     ]
-    merged = valued.merge(totals, on="group_id", how="inner").reset_index(drop=True)
+    merged = valued.merge(
+        _with_held_years(totals, trajectories or {}), on="group_id", how="inner"
+    ).reset_index(drop=True)
+    held_share = _held_share(merged, trajectories or {}, open_sea_share)
+    base_activity = _base_year_activity(merged, totals, held_share)
     merged["emissions_constant_ef_kg"] = [
-        mass_from_ef(ef, activity, unit)
-        for ef, activity, unit in zip(
-            merged["group_ief"], merged["value"], merged["activity_unit"]
+        mass_from_ef(ef, share * base + (1.0 - share) * activity, unit)
+        for ef, share, base, activity, unit in zip(
+            merged["group_ief"],
+            held_share,
+            base_activity,
+            merged["value"],
+            merged["activity_unit"],
+        )
+    ]
+    merged["held_constant_ef_kg"] = [
+        mass_from_ef(ef, share * base, unit) if share > 0 else 0.0
+        for ef, share, base, unit in zip(
+            merged["group_ief"], held_share, base_activity, merged["activity_unit"]
         )
     ]
     shaped = group_factors.loc[is_uncalibrated]
@@ -95,17 +122,88 @@ def project(
         else 1.0
     )
     merged["emissions_kg"] = merged["emissions_constant_ef_kg"] * merged["ef_multiplier"]
-    columns = [
-        "group_id",
-        "pollutant",
-        "scenario",
-        "year",
-        "value",
-        "emissions_constant_ef_kg",
-        "ef_multiplier",
-        "emissions_kg",
-    ]
-    return merged[columns].rename(columns={"value": "activity"})
+    # Rows with uncalibrated factors hold nothing.
+    merged["held_kg"] = merged["held_constant_ef_kg"].fillna(0.0) * merged["ef_multiplier"]
+    return merged[list(PROJECTION_COLUMNS)].rename(columns={"value": "activity"})
+
+
+# The trajectories that hold some of a group's mass at 2021 (``tables.TRAJECTORIES``).
+HELD_TRAJECTORIES = {"held_2021_mass", "open_sea_held_2021"}
+
+# The projection's columns (``value`` is written as ``activity``).
+PROJECTION_COLUMNS = (
+    "group_id",
+    "pollutant",
+    "scenario",
+    "year",
+    "value",
+    "emissions_constant_ef_kg",
+    "ef_multiplier",
+    "emissions_kg",
+    "held_kg",
+)
+
+
+def _with_held_years(totals: pd.DataFrame, trajectories: dict[str, str]) -> pd.DataFrame:
+    """``totals`` with a zero-activity row for every scenario-year a held group has none.
+
+    A held group still emits its held mass in a year its activity is gone (nz 2050 has no
+    Domestic Ship fuel, say), so it needs a row there. Its activity that year is a real 0.
+    """
+    held = [g for g, t in trajectories.items() if t in HELD_TRAJECTORIES]
+    present = totals.loc[totals["group_id"].isin(held)]
+    if present.empty:
+        return totals
+    scenario_years = totals[["scenario", "year"]].drop_duplicates()
+    units = present.groupby("group_id")["unit"].first()
+    wanted = pd.DataFrame({"group_id": units.index, "unit": units.to_numpy()}).merge(
+        scenario_years, how="cross"
+    )
+    missing = wanted.merge(
+        present[["group_id", "scenario", "year"]], how="left", indicator=True
+    ).query("_merge == 'left_only'")
+    if missing.empty:
+        return totals
+    return pd.concat(
+        [totals, missing.drop(columns="_merge").assign(value=0.0)[list(totals.columns)]],
+        ignore_index=True,
+    )
+
+
+def _held_share(
+    merged: pd.DataFrame, trajectories: dict[str, str], open_sea_share: pd.DataFrame | None
+) -> np.ndarray:
+    """Per projection row, the share of the group's mass held at 2021 (0 before 2021)."""
+    trajectory = merged["group_id"].map(trajectories).fillna("constant_2021")
+    share = np.where(trajectory == "held_2021_mass", 1.0, 0.0)
+    sea = trajectory == "open_sea_held_2021"
+    if sea.any():
+        if open_sea_share is None:
+            raise EFGroupError(
+                "groups with future_trajectory open_sea_held_2021 need their open-sea shares"
+            )
+        lookup = open_sea_share.set_index(["group_id", "pollutant"])["share"]
+        keys = pd.MultiIndex.from_arrays([merged["group_id"], merged["pollutant"]])
+        share = np.where(sea, lookup.reindex(keys).fillna(0.0).to_numpy(), share)
+    return np.where(merged["year"].to_numpy() >= BASE_YEAR, share, 0.0)
+
+
+def _base_year_activity(
+    merged: pd.DataFrame, totals: pd.DataFrame, held_share: np.ndarray
+) -> np.ndarray:
+    """Per projection row, the group's 2021 activity in the same scenario (NaN where not needed).
+
+    A held row whose scenario has no 2021 activity is refused: its held mass would be missing,
+    and it must not become zero.
+    """
+    base = totals.loc[totals["year"] == BASE_YEAR].groupby(["group_id", "scenario"])["value"].sum()
+    keys = pd.MultiIndex.from_arrays([merged["group_id"], merged["scenario"]])
+    values = base.reindex(keys).to_numpy(dtype=float)
+    missing = (held_share > 0) & np.isnan(values)
+    if missing.any():
+        pairs = sorted(set(zip(merged["group_id"][missing], merged["scenario"][missing])))
+        raise EFGroupError(f"held groups have no {BASE_YEAR} activity to hold: {pairs[:10]}")
+    return np.where(held_share > 0, values, 0.0)
 
 
 def _project_uncalibrated(
@@ -300,6 +398,33 @@ def technology_factors(
     ).reset_index(drop=True)
 
 
+def trajectory_inputs(
+    groups: pd.DataFrame, capss: pd.DataFrame, capss_rules: pd.DataFrame
+) -> tuple[dict[str, str], pd.DataFrame]:
+    """Each group's ``future_trajectory``, and the open-sea shares ``project`` holds at 2021.
+
+    C22 (ships-and-flights-on-international-fuel): for each ``open_sea_held_2021`` group, the share
+    of its CAPSS 2021 mass that CAPSS books on the open sea (province ``OPEN_SEA_PROVINCE``), per
+    pollutant. A pollutant with no CAPSS mass in the group has share 0.
+    """
+    trajectories = dict(zip(groups["group_id"], groups["future_trajectory"]))
+    held = sorted(g for g, t in trajectories.items() if t == "open_sea_held_2021")
+    columns = ["group_id", "pollutant", "share"]
+    if not held:
+        return trajectories, pd.DataFrame(columns=columns)
+    whole, _ = capss_group_mass(capss, capss_rules)
+    at_sea, _ = capss_group_mass(capss.loc[capss["province"] == OPEN_SEA_PROVINCE], capss_rules)
+    whole = whole.set_index("group_id").reindex(held).fillna(0.0)
+    at_sea = at_sea.set_index("group_id").reindex(held).fillna(0.0)
+    share = (at_sea / whole.where(whole > 0))[list(CAPSS_POLLUTANTS)].astype(float).fillna(0.0)
+    out = (
+        share.rename_axis("group_id")
+        .reset_index()
+        .melt(id_vars="group_id", var_name="pollutant", value_name="share")
+    )
+    return trajectories, out[columns]
+
+
 # A scenario's base-year activity must match the expected factor table's to within this
 # relative tolerance (0.1%). Otherwise it likely comes from another GCAM-KAIST build.
 BASE_YEAR_RTOL = 1e-3
@@ -375,15 +500,15 @@ def national_projection(
     )
     activity = load_activity_table(activity_path) if activity_path else load_activity_table()
     grouped = group_scenarios(activity, tables)
-    capss_by_group, unassigned_capss = capss_group_mass(
-        capss if capss is not None else load_capss(), tables.capss_rules
-    )
+    capss = capss if capss is not None else load_capss()
+    capss_by_group, unassigned_capss = capss_group_mass(capss, tables.capss_rules)
+    trajectories, open_sea_share = trajectory_inputs(tables.groups, capss, tables.capss_rules)
     expected = load_expected(reference_dir)
     projections, group_factors_by_scenario, technologies, checks = [], {}, {}, []
     # C2 (calibrate-each-scenario-on-its-own-2021): each scenario gets its own factor table,
     # calibrated on its own 2021 activity, and is projected with it. C27
-    # (gap-fill-factor-per-scenario, open): no GCAM emissions are passed, so the gcam_gap_fill
-    # groups take ref's rate from the expected factor table in every scenario.
+    # (gap-fill-factor-per-scenario): no GCAM emissions are passed, so the gcam_gap_fill groups
+    # take ref's rate from the expected factor table in every scenario.
     for scenario in sorted(activity["scenario"].unique()):
         group_factors, check = calibrate(
             grouped, scenario, tables, capss_by_group, expected=expected
@@ -396,6 +521,8 @@ def national_projection(
                 ef_multipliers,
                 members=grouped.members,
                 uncalibrated_mass=grouped.uncalibrated_mass,
+                trajectories=trajectories,
+                open_sea_share=open_sea_share,
             )
         )
         group_factors_by_scenario[scenario] = group_factors

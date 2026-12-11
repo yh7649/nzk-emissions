@@ -25,14 +25,15 @@ import pandas as pd
 from rasterio import features
 from scipy import ndimage
 
+from nzk_emissions.config.constants import OPEN_SEA_PROVINCE
 from nzk_emissions.config.paths import SPATIAL_RAW_DIR
 from nzk_emissions.spatial.grid import WORKING_GRID, Grid
 from nzk_emissions.spatial.sources import load_sources, source_path
 
-# The pseudo-district for open sea, beyond the water assigned to a coastal district.
+# The pseudo-district for open sea, beyond the water assigned to a coastal district. Its
+# province name, OPEN_SEA_PROVINCE, is in config/constants.py.
 OPEN_SEA_ID = 999
-OPEN_SEA_PROVINCE = "바다"
-OPEN_SEA_DISTRICT = "바다"
+OPEN_SEA_DISTRICT = OPEN_SEA_PROVINCE
 # P8 (ships-near-coast-and-at-sea): water this close to a district belongs to it (its ports,
 # ferries and fishing): nearshore water, 12 nautical miles from land, in km.
 NEARSHORE_WATER_KM = 22.224

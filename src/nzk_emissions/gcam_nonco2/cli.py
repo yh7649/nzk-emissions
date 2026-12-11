@@ -280,6 +280,8 @@ def build_nonco2_files(  # noqa: PLR0915
     # Every other edition's coverage is measured against the 2021 edition.
     base_edition_path = ce.edition_path(BASE_YEAR, capss_dir)
     base_edition_frame, base_edition_info = ce.read_edition(base_edition_path)
+    # C29 (refinery-categories-capss-2022-removes): 2021 takes its refinery process rows from 2022.
+    base_edition_frame = ce.splice_base_edition(base_edition_frame, base_edition_info)
     base_edition = ce.group_mass(base_edition_frame, base_edition_info, tables.capss_rules)
     per_year = [
         year_input_emissions(

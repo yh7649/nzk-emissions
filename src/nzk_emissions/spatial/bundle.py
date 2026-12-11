@@ -9,19 +9,22 @@ every unestimated factor visible. ``manifest.json`` lists the jobs. Each job's
 ``factors/`` holds the factor table each scenario was built with.
 
 Reads: the imported activity table (``data/interim/gcam_activity_by_technology/``, made by
-``run/activity.py``), CAPSS 2021 (``data/raw/capss/``, fetched by ``run/input_files.py``), the
-packaged factor and spatial tables (``reference/``), the surrogate weights
+``run/activity.py``), CAPSS 2021 with the 2022 refinery process rows (C29) (``data/raw/capss/``,
+fetched by ``run/input_files.py``), the packaged factor and spatial tables (``reference/``), the surrogate weights
 (``data/interim/spatial/``, made by ``surrogates.py``), the KEPCO plug-in's power factors when
 the choice is ``kepco`` (``factors/power_factors.py``), and for ``--mass-source gcam`` GCAM's own
 emissions (passed in by ``run/cli.py``).
 Writes: ``model_inputs/emissions_bundle/`` (read by APHIAM's InMAP runner). It holds
 ``manifest.json``, then per scenario and year ``grid/emissions.nc``, ``points/emissions.shp``,
 ``emissions_summary.csv`` and ``emission_inputs.json``, plus ``factors/`` (the factor tables
-each scenario used) and ``diagnostics/`` (checks for people, not read by any step).
-Decisions: P1 (grid-format-and-boundaries), P3 (constant-district-shares), P14
-(missing-factors-add-nothing), C2 (calibrate-each-scenario-on-its-own-2021), reported in the
-manifest's ``base_year_activity``, C24 (ammonia-slip), and K10 (kepco-as-plugin), recorded in
-the manifest's ``power_factors``
+each scenario used) and ``diagnostics/`` (checks for people, not read by any step, with
+``run_options.json`` recording the stack height scale).
+Decisions: P1 (grid-format-and-boundaries), P3 (constant-district-shares), P10
+(elevated-sources), P14 (missing-factors-add-nothing), P19 (stack-height-sensitivity), P21
+(fugitive-dust-transport-fraction), whose untransported dust the mass check counts, C22
+(ships-and-flights-on-international-fuel), C2 (calibrate-each-scenario-on-its-own-2021),
+reported in the manifest's ``base_year_activity``, C24 (ammonia-slip), whose slip goes on the
+power and cement stacks, and K10 (kepco-as-plugin), recorded in the manifest's ``power_factors``
 """
 
 from __future__ import annotations
@@ -43,6 +46,7 @@ from nzk_emissions.config.constants import (
     CAPSS_POLLUTANTS,
     INMAP_FIELDS,
     INMAP_POLLUTANTS,
+    OPEN_SEA_PROVINCE,
     POLLUTANT_COLUMN,
 )
 from nzk_emissions.config.paths import (
@@ -71,19 +75,23 @@ from nzk_emissions.run.provenance import producer, recording
 from nzk_emissions.spatial import gcam_mass
 from nzk_emissions.spatial.allocation import (
     AllocationError,
+    Stacks,
     allocate,
     capss_district_mass,
     district_shares,
     gridding_matrix,
-    ground_level_fractions,
     group_mass_table,
     load_spatial_inputs,
+    open_sea_patterns,
+    placed_groups,
+    placement_fractions,
     point_allocation,
     stack_maps,
 )
 from nzk_emissions.spatial.grid import EMISSIONS_GRID
 from nzk_emissions.spatial.rules import (
     STACK_PARAMETERS,
+    check_placements,
     load_spatial_tables,
     validate_spatial_tables,
 )
@@ -148,6 +156,41 @@ def write_points(points: pd.DataFrame, path: Path) -> None:
     frame.to_file(path, driver="ESRI Shapefile", encoding="utf-8")
 
 
+def stack_points(
+    stacks: Stacks, point_mass: np.ndarray, stack_height_scale: float = 1.0
+) -> pd.DataFrame:
+    """One scenario-year's point file rows: each stack with mass, its masses and parameters.
+
+    P19 (stack-height-sensitivity): every stack's height, listed, default or surrogate-located,
+    is multiplied by ``stack_height_scale``. The masses do not change. Stacks with no mass this
+    year are left out.
+    """
+    points = stacks.meta[
+        ["facility_type", "longitude", "latitude", *STACK_PARAMETERS, "method"]
+    ].reset_index()
+    points["stack_height_m"] = points["stack_height_m"] * stack_height_scale
+    for p, field in enumerate(INMAP_FIELDS.values()):
+        points[field] = point_mass[p]
+    points = points.loc[points[list(INMAP_FIELDS.values())].sum(axis=1) > 0]
+    points = points.rename(columns=SHAPEFILE_STACK_FIELDS).rename(
+        columns={"facility_type": "fac_type"}
+    )
+    # A coarse label for maps and checks: power plants versus industrial stacks.
+    points["fac_group"] = np.where(points["fac_type"].str.startswith("power"), "power", "industry")
+    return points[
+        [
+            "point_id",
+            "fac_type",
+            "fac_group",
+            "method",
+            *INMAP_FIELDS.values(),
+            *SHAPEFILE_STACK_FIELDS.values(),
+            "longitude",
+            "latitude",
+        ]
+    ]
+
+
 @recording()
 def build_bundle(  # noqa: PLR0912, PLR0915
     *,
@@ -161,12 +204,17 @@ def build_bundle(  # noqa: PLR0912, PLR0915
     activity_source: dict[str, object] | None = None,
     gcam_emissions: pd.DataFrame | None = None,
     power_factors: PowerFactors | str | None = None,
+    stack_height_scale: float = 1.0,
 ) -> dict[str, object]:
     """Write every scenario-year's job and the manifest.
 
     With ``gcam_emissions`` (GCAM's own emissions per technology), the masses of every
     pollutant GCAM carries come from GCAM and are only allocated here (``spatial/gcam_mass.py``).
+    ``stack_height_scale`` multiplies every stack's height in the point files and nothing else
+    (P19, stack-height-sensitivity). The main build keeps 1.0.
     """
+    if not stack_height_scale > 0:
+        raise ValueError(f"stack_height_scale must be positive, not {stack_height_scale}")
     # 1. Load and check the tables, and the surrogate step's outputs.
     # K10 (kepco-as-plugin): power factors calibrated to CAPSS 2021, or KEPCO's if asked for.
     power = load_power_factors(power_factors)
@@ -178,16 +226,46 @@ def build_bundle(  # noqa: PLR0912, PLR0915
     # 2. Where things go, built once for all scenario-years (P3, constant-district-shares): the
     # district shares from CAPSS 2021, one gridding matrix per surrogate, and the stacks.
     capss = load_capss(capss_path)
-    district_mass = capss_district_mass(capss, ef_tables.capss_rules)
+    # P10 (elevated-sources): the category placement table moves some CAPSS categories of a
+    # group elsewhere (fugitive steel and fuel-storage rows to the ground, lime kilns to the
+    # cement stacks, passenger ships, charcoal kilns and open burning to their own surrogates),
+    # and marks fugitive dust (P21).
+    district_mass = capss_district_mass(capss, ef_tables.capss_rules, tables.category_rules)
+    check_placements(placed_groups(district_mass), tables.rules)
     shares, share_origin = district_shares(district_mass, tables, inputs)
-    ground_fraction = ground_level_fractions(district_mass, inputs)
+    placements = placement_fractions(district_mass, inputs)
     active = tables.rules.loc[tables.rules["allocation_geometry"] != "none"]
     gridding_matrices: dict[str, sparse.csr_matrix] = {}
     picks: list[pd.DataFrame] = []
-    for surrogate_id in sorted(set(active["surrogate_id"])):
+    targets = {
+        k.removeprefix("surrogate:")
+        for fractions in placements.values()
+        for k in fractions
+        if k.startswith("surrogate:")
+    }
+    for surrogate_id in sorted(set(active["surrogate_id"]) | targets):
         gridding_matrices[surrogate_id], used = gridding_matrix(surrogate_id, tables, inputs)
         picks.append(used)
-    point_shares, facilities = point_allocation(tables, inputs, gridding_matrices)
+    point_shares, facilities = point_allocation(tables, inputs, gridding_matrices, placements)
+    # C22 (ships-and-flights-on-international-fuel): the groups whose CAPSS 2021 open-sea (바다)
+    # mass is held at 2021 keep it on the open sea, and the rest follows their other districts.
+    held_groups = sorted(
+        set(
+            ef_tables.groups.loc[
+                ef_tables.groups["future_trajectory"] == "open_sea_held_2021", "group_id"
+            ]
+        )
+        & set(active["group_id"])
+    )
+    held_patterns = open_sea_patterns(shares, held_groups, inputs)
+    sea_kg = (
+        district_mass.loc[
+            (district_mass["province"] == OPEN_SEA_PROVINCE)
+            & district_mass["group_id"].isin(held_groups)
+        ]
+        .groupby(["group_id", "pollutant"])["kg"]
+        .sum()
+    )
     # 3. How much: national mass per group, pollutant, scenario and year (factors/projection.py).
     # C2 (calibrate-each-scenario-on-its-own-2021): each scenario's factors come from its own
     # 2021 activity. base_check_by_group says where that activity differs from the expected
@@ -266,7 +344,7 @@ def build_bundle(  # noqa: PLR0912, PLR0915
     }
 
     # 4. Allocate and write each scenario-year.
-    stacks = stack_maps(point_shares, inputs.district_ids, active, ground_fraction)
+    stacks = stack_maps(point_shares, inputs.district_ids, active, placements)
     district_ids = inputs.district_ids
     geometry_of = dict(zip(active["group_id"], active["allocation_geometry"]))
     surrogate_of = dict(zip(active["group_id"], active["surrogate_id"]))
@@ -307,8 +385,16 @@ def build_bundle(  # noqa: PLR0912, PLR0915
             if national.empty:
                 raise AllocationError(f"no projection for {scenario} {year}")
             mass = group_mass_table(national, f"{scenario} {year}")
-            grid, point_mass, by_district = allocate(
-                mass, active, shares, stacks, gridding_matrices
+            held = _held_open_sea(national, held_groups, sea_kg, f"{scenario} {year}")
+            grid, point_mass, by_district, dust_removed = allocate(
+                mass,
+                active,
+                shares,
+                stacks,
+                gridding_matrices,
+                held,
+                held_patterns,
+                inputs.dust_fraction,
             )
             summary_rows: list[dict[str, object]] = []
             for group_id in active["group_id"]:
@@ -354,40 +440,14 @@ def build_bundle(  # noqa: PLR0912, PLR0915
                 job_dir / "grid" / "emissions.nc",
                 f"nzk-emissions emissions bundle {scenario} {year}",
             )
-            points = stacks.meta[
-                ["facility_type", "longitude", "latitude", *STACK_PARAMETERS, "method"]
-            ].reset_index()
-            for p, (pollutant, field) in enumerate(INMAP_FIELDS.items()):
-                points[field] = point_mass[p]
-            # Stacks with no mass this year are left out of the file.
-            points = points.loc[points[list(INMAP_FIELDS.values())].sum(axis=1) > 0]
-            points = points.rename(columns=SHAPEFILE_STACK_FIELDS).rename(
-                columns={"point_id": "point_id", "facility_type": "fac_type"}
-            )
-            # A coarse label for maps and checks: power plants versus industrial stacks.
-            points["fac_group"] = np.where(
-                points["fac_type"].str.startswith("power"), "power", "industry"
-            )
-            write_points(
-                points[
-                    [
-                        "point_id",
-                        "fac_type",
-                        "fac_group",
-                        "method",
-                        *INMAP_FIELDS.values(),
-                        *SHAPEFILE_STACK_FIELDS.values(),
-                        "longitude",
-                        "latitude",
-                    ]
-                ],
-                job_dir / "points" / "emissions.shp",
-            )
+            points = stack_points(stacks, point_mass, stack_height_scale)
+            write_points(points, job_dir / "points" / "emissions.shp")
             emissions_summary = pd.DataFrame(summary_rows)
             emissions_summary.to_csv(job_dir / "emissions_summary.csv", index=False)
 
             # Mass conservation: grid + stacks must equal the national total of the allocated rows,
-            # pollutant by pollutant, or the build stops.
+            # less the fugitive dust that does not reach InMAP (P21), pollutant by pollutant, or
+            # the build stops.
             allocated = emissions_summary.loc[emissions_summary["spatially_allocated"]]
             for pollutant, field in INMAP_FIELDS.items():
                 expected = float(
@@ -395,9 +455,11 @@ def build_bundle(  # noqa: PLR0912, PLR0915
                 )
                 in_grid = float(grid[pollutant].sum())
                 in_points = float(points[field].sum())
-                if not np.isclose(in_grid + in_points, expected, rtol=1e-9, atol=1e-3):
+                removed = float(dust_removed[INMAP_POLLUTANTS.index(pollutant)])
+                if not np.isclose(in_grid + in_points, expected - removed, rtol=1e-9, atol=1e-3):
                     raise AllocationError(
-                        f"{scenario} {year} {pollutant}: allocated {in_grid + in_points} != {expected}"
+                        f"{scenario} {year} {pollutant}: allocated {in_grid + in_points} != "
+                        f"{expected} - {removed} dust not transported"
                     )
                 conservation_rows.append(
                     {
@@ -410,6 +472,7 @@ def build_bundle(  # noqa: PLR0912, PLR0915
                         "power_point_kg": float(
                             points.loc[points["fac_group"] == "power", field].sum()
                         ),
+                        "dust_not_transported_kg": removed,
                         "unestimated_groups": int(
                             emissions_summary.loc[
                                 (emissions_summary["pollutant"] == pollutant)
@@ -514,9 +577,13 @@ def build_bundle(  # noqa: PLR0912, PLR0915
         diagnostics / f"group_district_mass_{min(years)}.csv", index=False
     )
     as_specified = _gap_fill_summary(
-        base, used, point_shares, geometry_of, surrogate_of, stacks.ground_fraction, district_ids
+        base, used, point_shares, geometry_of, surrogate_of, stacks.placements, district_ids
     )
     as_specified.to_csv(diagnostics / "allocation_as_specified.csv", index=False)
+    # Options that change the files but are not part of APHIAM's manifest (P19).
+    (diagnostics / "run_options.json").write_text(
+        json.dumps({"stack_height_scale": stack_height_scale}, indent=2) + "\n", encoding="utf-8"
+    )
 
     manifest: dict[str, object] = {
         "schema": BUNDLE_SCHEMA,
@@ -555,6 +622,28 @@ def build_bundle(  # noqa: PLR0912, PLR0915
     return manifest
 
 
+def _held_open_sea(
+    national: pd.DataFrame, groups: list[str], sea_kg: pd.Series, where: str
+) -> pd.DataFrame | None:
+    """kg per held group and pollutant that stays on the open sea this year (C22), else None.
+
+    In 2021 the held kg must equal CAPSS 2021's open-sea kg (times the year's multiplier): the
+    projection and the district shares then split the group the same way.
+    """
+    rows = national.loc[national["group_id"].isin(groups) & (national["held_kg"] > 0)]
+    if rows.empty:
+        return None
+    if (rows["year"] == BASE_YEAR).all():
+        for row in rows.itertuples(index=False):
+            capss_kg = float(sea_kg.get((row.group_id, row.pollutant), 0.0)) * row.ef_multiplier
+            if not np.isclose(row.held_kg, capss_kg, rtol=1e-9, atol=1e-6):
+                raise AllocationError(
+                    f"{where}: {row.group_id} {row.pollutant} holds {row.held_kg} kg at sea, but "
+                    f"CAPSS {BASE_YEAR} has {capss_kg} kg on the open sea"
+                )
+    return rows.groupby(["group_id", "pollutant"])["held_kg"].sum().unstack("pollutant")
+
+
 def _activity_source() -> dict[str, object] | None:
     """The imported activity's provenance (schema, producer, scenarios), if recorded."""
     path = ACTIVITY_DIR / METADATA_FILENAME
@@ -567,26 +656,43 @@ def _gap_fill_summary(
     point_shares: pd.DataFrame,
     geometry_of: dict[str, str],
     surrogate_of: dict[str, str],
-    ground_fraction: dict[str, np.ndarray],
+    placements: dict[str, dict[str, np.ndarray]],
     district_ids: np.ndarray,
 ) -> pd.DataFrame:
     """Share of each group's first-year mass allocated as its rule specifies, versus gap fills.
 
     "As specified" is the rule's primary surrogate (grid groups) or a facility of the rule's
-    own type (point groups). The rest is broken down by the gap-filling step that took it, and a
-    point group's ground-level fraction (P10) is listed as ``ground_level``.
+    own type (point groups). The rest is broken down by the gap-filling step that took it. Mass
+    the category placement table moves (P10) is listed by its placement: ``ground_level`` for a
+    point group's ground rows, and ``stack:<chain>`` or ``surrogate:<id>`` for a grid group's
+    rows (a stack placement only where the district has a facility of the chain). Fugitive dust
+    (P21) stays on the group's own surrogate, so it counts with the rest of the group's mass.
     """
+    if "placement" not in point_shares.columns:
+        point_shares = point_shares.assign(placement="")
     rows = []
     for group_id, frame in base.groupby("group_id"):
         frame = frame.groupby("district_id")[INMAP_POLLUTANTS].sum()
         weight = frame.sum(axis=1)
-        ground = pd.Series(0.0, index=weight.index)
-        if group_id in ground_fraction:
-            fraction = pd.DataFrame(ground_fraction[group_id].T, index=district_ids)
-            ground = (frame * fraction.reindex(frame.index).to_numpy()).sum(axis=1)
+        moved: dict[str, pd.Series] = {}
+        for key, fraction in placements.get(group_id, {}).items():
+            if key == "dust":
+                continue
+            share = pd.DataFrame(fraction.T, index=district_ids).reindex(frame.index)
+            mass = (frame * share.to_numpy()).sum(axis=1)
+            if key.startswith("stack:"):
+                # Districts with no facility of the chain keep this mass on the surrogate.
+                reached = point_shares.loc[
+                    (point_shares["group_id"] == group_id) & (point_shares["placement"] == key),
+                    "district_id",
+                ]
+                mass = mass.where(mass.index.isin(set(reached)), 0.0)
+            moved["ground_level" if key == "ground" else key] = mass
         if geometry_of[group_id] == "point":
             methods = (
-                point_shares.loc[point_shares["group_id"] == group_id]
+                point_shares.loc[
+                    (point_shares["group_id"] == group_id) & (point_shares["placement"] == "")
+                ]
                 .groupby("district_id")["method"]
                 .first()
             )
@@ -599,10 +705,11 @@ def _gap_fill_summary(
             label = picks.reindex(weight.index).fillna("")
             intended = label == surrogate_of[group_id]
         total = float(weight.sum())
-        rest = weight - ground
+        rest = weight - sum(moved.values(), pd.Series(0.0, index=weight.index))
         causes = rest[~intended].groupby(label[~intended]).sum()
-        if ground.sum() > 0:
-            causes["ground_level"] = float(ground.sum())
+        for key, mass in moved.items():
+            if mass.sum() > 0:
+                causes[key] = float(mass.sum())
         rows.append(
             {
                 "group_id": group_id,
@@ -629,6 +736,12 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--years", type=int, nargs="+", default=BUNDLE_YEARS)
     parser.add_argument("--output-dir", type=Path, default=DEFAULT_OUTPUT_DIR)
     add_power_factors_option(parser)
+    parser.add_argument(
+        "--stack-height-scale",
+        type=float,
+        default=1.0,
+        help="multiply every stack's height by this (P19, stack-height-sensitivity). Default 1.0",
+    )
     return parser
 
 
@@ -642,6 +755,7 @@ def main(argv: list[str] | None = None) -> None:
         years=tuple(args.years),
         output_dir=args.output_dir,
         power_factors=args.power_factors,
+        stack_height_scale=args.stack_height_scale,
     )
     print(
         json.dumps(

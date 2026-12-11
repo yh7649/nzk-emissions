@@ -7,7 +7,8 @@ Reads: nothing.
 Writes: nothing.
 Decisions: S2 (base-year-2021), S3 (capss-2021-match-not-a-test), N3
 (years-before-capss-keep-gcam), P1 (grid-format-and-boundaries), K10 (kepco-as-plugin), N11
-(power-2021-capss-by-default)
+(power-2021-capss-by-default), C29 (refinery-categories-capss-2022-removes), C22
+(ships-and-flights-on-international-fuel)
 """
 
 from __future__ import annotations
@@ -48,6 +49,21 @@ FUTURE_MODEL_YEARS = tuple(range(2025, 2101, 5))
 
 # The years APHIAM's Korea region config asks its GCAM reader for.
 ACTIVITY_YEARS = (2015, 2021, 2025, 2030, 2035, 2040, 2045, 2050)
+
+# C29 (refinery-categories-capss-2022-removes): CAPSS 2021's refinery process category is
+# replaced by this later edition's rows, district by district and for all nine pollutants, for
+# every reader of the 2021 edition (the factor build, the bundle's district shares and the
+# non-CO2 files). NAIR's 2022 report credits the category's drop to new emission factors for
+# sulfur recovery, product processing and storage VOC. Each entry is a (level 1, level 2)
+# category. Every other row of the 2021 edition stays as published, and the earlier
+# calibration years keep their own editions.
+CAPSS_SPLICE_EDITION = 2022
+CAPSS_2021_SPLICES = (("생산공정", "석유제품산업"),)
+
+# CAPSS's pseudo-province (and pseudo-district) for the open sea, beyond the water assigned to a
+# coastal district. C22 (ships-and-flights-on-international-fuel): the ships' mass CAPSS books
+# here is held at 2021 in the bundle, so the factor step needs the name as well as ``spatial/``.
+OPEN_SEA_PROVINCE = "바다"
 
 # The scenario-years the emissions bundle writes by default.
 BUNDLE_YEARS = (2021, 2025, 2030, 2035, 2040, 2045, 2050)

@@ -3,10 +3,11 @@
 GCAM side: ``expand_gcam_rules`` gives every active GCAM technology the first matching rule per
 process (the technology map), and ``group_activity`` sums each group's activity flow (the activity
 data its factor applies to). CAPSS side: ``load_capss`` reads the 2021 district x category x fuel
-table, ``map_capss`` gives each national category x fuel row its first matching rule, and
-``assign_capss`` splits fuel-less direct-method rows over their category's fuels (the numerator).
-``group_scenarios`` runs the GCAM side for every scenario at once, with each member technology's
-uncalibrated factor mass (``uncalibrated.py``).
+table, with the refinery process rows from the 2022 edition (``splice_capss``). ``map_capss``
+gives each national category x fuel row its first matching rule, and ``assign_capss`` splits
+fuel-less direct-method rows over their category's fuels (the numerator). ``group_scenarios``
+runs the GCAM side for every scenario at once, with each member technology's uncalibrated factor
+mass (``uncalibrated.py``).
 
 The grouping's modeling choices live in the rule tables. This module only applies them, first
 match wins, so most decisions below are rows of
@@ -14,8 +15,9 @@ match wins, so most decisions below are rows of
 also the prorata split in ``assign_capss``).
 
 Reads: the GCAM activity table (in memory, imported by ``run/activity.py``), the grouping
-tables (``tables.py``), CAPSS 2021 (``data/raw/capss/capss_2021_sigungu_source_fuel.xlsx``,
-fetched by ``make inputs``, ``run/input_files.py``) and, for the comparison, GCAM-KAIST's own
+tables (``tables.py``), CAPSS 2021 and, for C29's refinery process rows, CAPSS 2022
+(``data/raw/capss/capss_2021_sigungu_source_fuel.xlsx`` and ``capss_2022_...``, fetched by
+``make inputs``, ``run/input_files.py``) and, for the comparison, GCAM-KAIST's own
 emissions (a table made by ``gcam_nonco2/gcam_db/nonco2_by_sector.py``, ``make gcam-emissions``).
 Writes: nothing (tables in memory). ``GroupedActivity`` and the CAPSS mass by group go to
 ``factor_table.py`` and ``projection.py``. ``spatial/`` and ``gcam_nonco2/`` also use
@@ -27,7 +29,8 @@ Decisions: S4 (gcam-power-sectors-until-macro), G1 (five-treatments-for-technolo
 (split-direct-method-rows-by-fuel), C5 (vans-as-buses), C6 (oil-terminals-as-refining), C7
 (farm-boilers-as-industry), C8 (household-vs-industrial-solvents), C9
 (industrial-coal-cogeneration-vs-private-plants), C21 (cement-kiln-split), C23
-(fishing-and-leisure-boats-on-domestic-fuel), K7 (yeongdong-biomass-plant-under-kerosene)
+(fishing-and-leisure-boats-on-domestic-fuel), C29 (refinery-categories-capss-2022-removes), K7
+(yeongdong-biomass-plant-under-kerosene)
 """
 
 from __future__ import annotations
@@ -36,10 +39,14 @@ from dataclasses import dataclass
 from pathlib import Path
 import re
 
+import numpy as np
 import pandas as pd
 
 from nzk_emissions.config.constants import (
+    BASE_YEAR,
+    CAPSS_2021_SPLICES,
     CAPSS_POLLUTANTS,
+    CAPSS_SPLICE_EDITION,
     DEFAULT_CALIBRATION_SCENARIO,
 )
 from nzk_emissions.config.paths import DEFAULT_CAPSS_PATH
@@ -276,8 +283,66 @@ def _verify_capss_header(labels: list[str], path: Path) -> None:
             )
 
 
+# An edition's file name: capss_<year>_sigungu_source_fuel[_recalculated].<xlsx|csv>.
+CAPSS_FILE_PATTERN = re.compile(r"capss_(\d{4})_sigungu_source_fuel(_recalculated)?\.(xlsx|csv)$")
+
+
+def splice_capss(
+    frame: pd.DataFrame,
+    later: pd.DataFrame,
+    splices: tuple[tuple[str, str], ...] = CAPSS_2021_SPLICES,
+) -> pd.DataFrame:
+    """Replace listed categories of one edition with a later edition's rows.
+
+    C29 (refinery-categories-capss-2022-removes): for each (level 1, level 2) category in
+    ``splices``, ``frame``'s rows of that category are dropped and ``later``'s rows of the same
+    category are appended, so the category's district pattern and national total come from
+    ``later`` for every pollutant. A pollutant ``frame`` does not report (NaN throughout, as
+    ``read_edition`` gives) stays unreported on the appended rows. Every other row is unchanged.
+    """
+    reported = [p for p in CAPSS_POLLUTANTS if frame[p].notna().any()]
+    levels = ["capss_level1", "capss_level2"]
+    keep = pd.Series(True, index=frame.index)
+    added: list[pd.DataFrame] = []
+    for category in splices:
+        in_later = (later[levels] == list(category)).all(axis=1)
+        if not in_later.any():
+            raise EFGroupError(
+                f"the later CAPSS edition has no {' / '.join(category)} rows to splice from. "
+                "The layout changed (C29)."
+            )
+        keep &= ~(frame[levels] == list(category)).all(axis=1)
+        rows = later.loc[in_later, [*CAPSS_DESCRIPTORS, *CAPSS_POLLUTANTS]].copy()
+        for pollutant in CAPSS_POLLUTANTS:
+            rows[pollutant] = rows[pollutant].astype(float) if pollutant in reported else np.nan
+        added.append(rows)
+    out = pd.concat([frame.loc[keep], *added], ignore_index=True)
+    return out[list(frame.columns)]
+
+
 def load_capss(path: Path = DEFAULT_CAPSS_PATH) -> pd.DataFrame:
-    """Read a CAPSS district (시군구) x category x fuel table into kg per row."""
+    """Read a CAPSS district (시군구) x category x fuel table into kg per row.
+
+    The 2021 edition (``BASE_YEAR``, recognized by its file name) takes C29's refinery process
+    rows from the 2022 edition in the same folder (``splice_capss``).
+    """
+    table = _read_capss(path)
+    match = CAPSS_FILE_PATTERN.search(path.name)
+    if match and int(match.group(1)) == BASE_YEAR and not match.group(2):
+        later = path.with_name(f"capss_{CAPSS_SPLICE_EDITION}_sigungu_source_fuel.xlsx")
+        if not later.exists() and later.with_suffix(".csv").exists():
+            later = later.with_suffix(".csv")
+        if not later.exists():
+            raise FileNotFoundError(
+                f"{later} is missing: CAPSS {BASE_YEAR} takes its refinery process rows from the "
+                f"{CAPSS_SPLICE_EDITION} edition (C29). Run `make inputs`."
+            )
+        table = splice_capss(table, _read_capss(later))
+    return table
+
+
+def _read_capss(path: Path) -> pd.DataFrame:
+    """One CAPSS table as published, in kg per row (``load_capss`` without the C29 splice)."""
     if not path.exists():
         raise FileNotFoundError(
             f"{path} is missing; download it as described in docs/data_provenance.md."

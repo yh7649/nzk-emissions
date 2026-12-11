@@ -178,6 +178,8 @@ def _status(group, pollutant, status, kg=np.nan, proxy="", merged=""):
 
 def _per_year(folder: Path) -> list[YearInputEmissions]:
     out = []
+    # The 2022 edition 2021 takes its refinery process rows from (C29), named in the Source line.
+    (folder / "capss_2022_sigungu_source_fuel.xlsx").write_text("2022", encoding="utf-8")
     for year in CALIBRATION_YEARS:
         edition = folder / f"capss_{year}.xlsx"
         edition.write_text(str(year), encoding="utf-8")
@@ -362,6 +364,9 @@ def test_the_tables_carry_one_provenance_and_the_drafts_say_so(written: Path) ->
     text = sources[gc.ROWS]
     assert text.startswith("DRAFT, not for a GCAM-KAIST pull request")
     assert "capss_2021.xlsx (SHA-256" in text
+    # C29 is in the free text, and the token's decisions list is unchanged.
+    assert "2021 takes its refinery process rows from capss_2022_sigungu_source_fuel.xlsx" in text
+    assert "(C29)." in text
     assert f"gcamdata build of gcam-kaist9 {'c' * 40}, made with gcam.KOREA_NONCO2_CAPSS" in text
     assert f"electricity_water.xml (SHA-256 {'e' * 64})" in text
     assert "made with gcam.KOREA_NONCO2_CAPSS none, set in memory for this build (K111" in text
@@ -564,6 +569,42 @@ def test_the_tables_refuse_future_years_kepco_and_a_build_with_capss(tmp_path: P
         with pytest.raises(NonCO2FilesError, match=found):
             gc.write_gcamdata_tables(_build(tmp_path, manifest=loaded), out, release=False)
     assert not out.exists()
+
+
+def test_a_build_of_a_commit_with_no_capss_layer_is_accepted_and_named(tmp_path: Path) -> None:
+    # GCAM-KAIST's master before the CAPSS pull request merges: no K111 list of CAPSS keys, and
+    # no gcam.KOREA_NONCO2_CAPSS setting to turn off. Its activity and values are GCAM-KAIST's own.
+    master = {
+        **MANIFEST,
+        "gcamdata": {
+            **MANIFEST["gcamdata"],
+            "capss_key_rows": None,
+            "capss_layer": False,
+            "k111_tables": 0,
+            "uncommitted_changes": False,
+        },
+    }
+    out = tmp_path / "out"
+    gc.write_gcamdata_tables(_build(tmp_path, manifest=master), out, release=False)
+    source = _read(out / gc.ROWS)[0][4]
+    assert "a commit with no CAPSS non-CO2 layer" in source
+    assert "made with gcam.KOREA_NONCO2_CAPSS none" not in source
+    # Still refused: a commit with the layer or an unknown one, a build that ran a K111 chunk
+    # (made on a CAPSS branch, then the checkout switched to master), or a dirty checkout.
+    for change in (
+        {"capss_layer": True},
+        {"capss_layer": None},
+        {"k111_tables": 2},
+        {"k111_tables": None},
+        {"uncommitted_changes": True},
+    ):
+        gcamdata = {**master["gcamdata"], **change}
+        with pytest.raises(NonCO2FilesError, match="has no K111.nonghg_capss_keys.csv"):
+            gc.write_gcamdata_tables(
+                _build(tmp_path, manifest={**master, "gcamdata": gcamdata}),
+                tmp_path / "refused",
+                release=False,
+            )
 
 
 def test_a_table_that_breaks_the_shape_is_refused(tmp_path: Path) -> None:

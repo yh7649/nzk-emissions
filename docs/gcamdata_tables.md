@@ -34,7 +34,10 @@ request can add one R file that loads the KEPCO plug-in's power values.
 
 The gcamdata build the tables are read from must be made with `gcam.KOREA_NONCO2_CAPSS = "none"`,
 so that the activity and GCAM-KAIST's own values are not already CAPSS's. The exporter checks
-this and stops unless the build's `outputs/K111.nonghg_capss_keys.csv` has no data rows.
+this and stops unless the build's `outputs/K111.nonghg_capss_keys.csv` has no data rows. A build
+of a gcam-kaist9 commit with no CAPSS layer at all (GCAM-KAIST's master before the CAPSS pull
+request merges) gives the same activity and values, so it is accepted too: its gcamdata never
+names `gcam.KOREA_NONCO2_CAPSS`, and the build has no list of CAPSS keys.
 
 ## 2. The header
 
@@ -70,7 +73,8 @@ change. The rest of the line records what the file was made from:
 - the nzk-emissions version and commit, and whether the checkout was clean,
 - each CAPSS edition used, with its SHA-256,
 - the gcamdata build the calibration years came from: the gcam-kaist9 commit, whether it was
-  clean, that it was made with `gcam.KOREA_NONCO2_CAPSS` none, and each gcamdata table read,
+  clean, that it was made with `gcam.KOREA_NONCO2_CAPSS` none or that the commit has no CAPSS
+  layer, and each gcamdata table read,
   with its SHA-256.
 
 The SHA-256s are for people. R checks values only.

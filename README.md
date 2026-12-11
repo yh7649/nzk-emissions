@@ -75,8 +75,8 @@ You need Python 3.11 or newer, about 2 GB of disk for downloads and 7 GB of memo
 2. Get the activity of the scenarios you want. Either take an activity folder APHIAM wrote
    (`make activity` in APHIAM), or put the GCAM scenarios themselves in `scenarios/`, one XML
    file or BaseX database folder per scenario, and install APHIAM's reader with
-   `make install-standalone` (it needs read access to APHIAM's repository). GCAM-KAIST's
-   scenarios are KAIST's model output and do not ship with this repository.
+   `make install-standalone`. GCAM-KAIST's scenarios are KAIST's model output and do not ship
+   with this repository.
 
 3. Build:
 
@@ -107,7 +107,8 @@ GCAM-KAIST's data system, gcamdata, reads four CSV tables this package writes,
 change, gcamdata's check of them (K299) stops or warns. Then the tables need refreshing.
 
 1. In gcam-kaist9, set `gcam.KOREA_NONCO2_CAPSS <- "none"` in `input/gcamdata/R/constants_kr.R`
-   and build gcamdata. In R, from `input/gcamdata/`:
+   and build gcamdata. A commit with no CAPSS layer, such as GCAM-KAIST's master before the CAPSS
+   pull request merges, needs no setting. In R, from `input/gcamdata/`:
 
    ```r
    devtools::load_all()
@@ -165,8 +166,9 @@ the unfamiliar words.
 ## Status and limitations
 
 - **Decisions.** Every modeling choice is one row of [`docs/decisions.csv`](docs/decisions.csv):
-  64 decided, 40 open (most of them on the non-CO2 files), 2 withdrawn. Code cites a decision
-  as its ID and short name, for example K1 (power-kepco-factors).
+  109 decided, 2 open and 2 withdrawn. Claude made 49 of the decided picks, wholly or in part,
+  on the project owner's delegation, and their notes say so until he reviews them. Code cites a
+  decision as its ID and short name, for example K1 (power-kepco-factors).
 - **Factors stay constant at their 2021 values** in every future model year unless you pass emission factor
   multipliers (F1 (constant-factors-from-2021)). This errs high for combustion, whose factors fell
   from 2015 to 2021 (`docs/factors.md` §5).
@@ -180,9 +182,8 @@ the unfamiliar words.
   [`docs/how-to/use_or_skip_kepco_factors.md`](docs/how-to/use_or_skip_kepco_factors.md)).
 - **Bundle version 2.** This release writes `aphiam/emissions-bundle/2`
   ([`docs/bundle.md`](docs/bundle.md) §3). APHIAM 1.0.0 reads it, and its Korea configuration
-  pins this package's v1.0.0.
-- **Not public:** GCAM-KAIST's scenarios (KAIST's), APHIAM's GCAM reader and the research code
-  behind the design. Korea is the only region the rules describe.
+  pins nzk-emissions v1.0.1.
+- **Not public:** GCAM-KAIST's scenarios (KAIST's) and the research code behind the design. Korea is the only region the rules describe.
 
 Open work is in [`docs/roadmap.md`](docs/roadmap.md).
 
@@ -204,8 +205,11 @@ their own terms:
 | Table | Third-party content | Source | License or attribution |
 |---|---|---|---|
 | `gcam_kaist_point_facilities.csv` | Power-plant locations and capacities (52 rows) | WRI Global Power Plant Database v1.3.0 (Global Energy Observatory, Google, KTH, University of Groningen and WRI, 2021) | CC BY 4.0 |
-| `gcam_kaist_point_facilities.csv` | Facility locations (55 rows) | OpenStreetMap, via Geofabrik | ODbL 1.0, © OpenStreetMap contributors |
-| `gcam_kaist_point_facilities.csv` (stack values of 9 coal plants) and `gcam_kaist_stack_defaults.csv` (the `power_coal` row) | Medians of coal-plant stack parameters. CREA's table itself is not redistributed | CREA (2021), South Korea health impact report, appendix 2, Table A2 | License unknown. Only derived medians, cited |
+| `gcam_kaist_point_facilities.csv` | Facility locations (56 rows) | OpenStreetMap, via Geofabrik (one row, Goseong Green Power, via a Nominatim search) | ODbL 1.0, © OpenStreetMap contributors |
+| `gcam_kaist_point_facilities.csv` (stack values of 13 coal plants) and `gcam_kaist_stack_defaults.csv` (the `power_coal` row) | Medians of coal-plant stack parameters. CREA's table itself is not redistributed | CREA (2021), South Korea health impact report, appendix 2, Table A2 | License unknown. Only derived medians, cited |
+| `gcam_kaist_stack_defaults.csv` (the `power_gas` row) | Stack height, diameter, exit temperature and velocity of the planned Yongin LNG plant | Greenpeace East Asia (2026), 허가된 오염의 대가, 보이지 않는 청구서, Appendix 2.2, Table 11 | © 2026 Greenpeace East Asia, all rights reserved. Four numbers, cited |
+| `gcam_kaist_stack_defaults.csv` (the `steel_integrated` row) | Stack parameters of Hyundai Steel Dangjin | Park et al. (2023), Elementa 11: 00105, supplement Table S3 | CC BY 4.0 |
+| `gcam_kaist_stack_defaults.csv` (the `cement`, `refinery`, `power_oil` and `power_biomass` rows) | Default stack parameters by source category (SCC) | US EPA 2016v1 emissions modeling platform, `pstk_13nov2018_v1.txt` | US government work, public domain |
 | `gcam_kaist_ef_expected.csv` and the worked example in `docs/factors.md` | Values calibrated on or derived from CAPSS 2021 | CAPSS 2021, National Air Emission Inventory and Research Center (NAIR, 국가미세먼지정보센터), air.go.kr. CAPSS 2023 is also on data.go.kr (dataset 15063218) | A state agency's published work (Copyright Act Art. 24-2(1)), cited. Downloaded from NAIR, not redistributed. Only derived values are packaged. The page carries no KOGL mark, and NAIR's copyright policy (https://www.air.go.kr/contents/view.do?contentsId=24&menuId=76, checked 2026-12-09) asks users to consult NAIR before using unmarked material. Not yet done. CAPSS 2023 on data.go.kr: no restriction on use (이용허락범위 제한 없음) |
 | `gcam_kaist_ef_expected.csv` (`gcam_base_year_activity`, and for the `gcam_gap_fill` rows also `group_ief` and `modeled_base_year_kg`) and the worked example in `docs/factors.md` | GCAM-KAIST's 2021 activity per group, and its own 2021 emissions behind the gap-fill factors | GCAM-KAIST (KAIST) | license to be confirmed |
 | `gcam_kaist_nonco2_pm25_fractions.csv` | BC fractions of PM2.5 for biomass combustion (3.3%, 28% and 28%) | EMEP/EEA air pollutant emission inventory guidebook 2023, chapters 1.A.1, 1.A.2 and 1.A.4 (EEA Report 06/2023) | CC BY, per the EEA legal notice, with the EEA acknowledged as the source |

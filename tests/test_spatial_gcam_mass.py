@@ -136,6 +136,7 @@ def test_pollutants_gcam_does_not_carry_keep_the_package_s_masses() -> None:
                 "emissions_constant_ef_kg": kg,
                 "ef_multiplier": 1.0,
                 "emissions_kg": kg,
+                "held_kg": 0.0,
             }
             for g, p, kg in (("a", "NOx", 5.0), ("b", "NOx", 7.0), ("a", "PM2.5", 3.0))
         ]
@@ -158,6 +159,8 @@ def test_pollutants_gcam_does_not_carry_keep_the_package_s_masses() -> None:
     assert combined.loc[("b", "NOx"), "emissions_kg"] == 0.0  # GCAM reports none for b
     assert combined.loc[("a", "PM2.5"), "emissions_kg"] == 3.0  # GCAM has no PM2.5
     assert np.isnan(combined.loc[("a", "NOx"), "activity"])
+    # GCAM's own masses hold nothing at 2021 (C22 and C23 hold only the package's masses).
+    assert combined.loc[("a", "NOx"), "held_kg"] == 0.0
 
 
 def test_an_activity_folder_without_gcam_emissions_is_refused(tmp_path: Path) -> None:

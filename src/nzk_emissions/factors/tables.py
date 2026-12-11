@@ -28,7 +28,8 @@ Writes: nothing. The checked tables (``EFTables``) go to every module of this fo
 ``spatial/`` and ``gcam_nonco2/``.
 Decisions: G1 (five-treatments-for-technologies), G6 (index-driven-groups), C10
 (proxy-factors-for-new-technologies), C14 (leave-real-gaps-blank), K3
-(kepco-zeros-are-unmeasured), F1 (constant-factors-from-2021)
+(kepco-zeros-are-unmeasured), F1 (constant-factors-from-2021), C22
+(ships-and-flights-on-international-fuel), C23 (fishing-and-leisure-boats-on-domestic-fuel)
 """
 
 from __future__ import annotations
@@ -95,8 +96,15 @@ BOOKKEEPING_METHODS = {"none", "excluded"}
 # source's own activity), and none/excluded for the bookkeeping groups.
 AGGREGATIONS = {"collapse", "embedded_mix", "keep", "proxy_activity", "none", "excluded"}
 
-# How a group's implied factor moves after 2021 (``future_trajectory``, per F1, constant-factors-from-2021).
-TRAJECTORIES = {"constant_2021"}
+# How a group's mass moves after 2021 in the bundle (``future_trajectory``,
+# ``projection.project``).
+#   constant_2021: the 2021 factor times each year's activity (F1, constant-factors-from-2021).
+#   held_2021_mass: the 2021 factor times 2021 activity in every year, so the mass stays at CAPSS
+#     2021 (C23, fishing-and-leisure-boats-on-domestic-fuel).
+#   open_sea_held_2021: the part of the 2021 mass CAPSS books on the open sea (바다) is held at
+#     2021, and the rest is the 2021 factor times each year's activity (C22,
+#     ships-and-flights-on-international-fuel).
+TRAJECTORIES = {"constant_2021", "held_2021_mass", "open_sea_held_2021"}
 
 # A group whose 2021 factor should change with fleet turnover once an emission factor multiplier
 # table is chosen says so here. Until then it stays constant at 2021 like every other group.

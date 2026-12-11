@@ -17,6 +17,7 @@ gppd_WRI1075821,power_coal,Samcheok Green power station,강원도,삼척시,37.1
 osm_way_474206558,power_coal,GS이앤알 반월열병합발전소,경기도,안산시단원구,37.2984,126.8008,,OSM way 474206558,,,,,,"Fuel: coal, per Asia Economy 2025-09-24 'GS Banwol Combined Heat and Power Teams Up with Doosan Enerbility for Power Plant Modernization' https://view.asiae.co.kr/en/article/2025092410010709057 (coal-fired CHP in the Banwol National Industrial Complex, running for over 30 years)."
 osm_way_919268952,power_coal,GS Pocheon Power Plant,경기도,포천시,37.9587,127.2323,,OSM way 919268952,,,,,,"Fuel: coal, per etnews 2019-05-29 '포천시 주연료 석탄에서 LNG로 바꿔라' https://www.etnews.com/20190529000294 (GS포천그린에너지's CHP in 장자일반산업단지, 신북면, burns coal as its main fuel)."
 gppd_WRI1000186,power_coal,Samcheonpo,경상남도,고성군,34.9103,128.1085,3240,GPPD v1.3 WRI1000186,200,5.3,387.1,37.53,CREA 2021 appendix 2 median of Samcheonpo stacks (table in nzk-emissions-kepco),
+named_goseong_green_power,power_coal,Goseong Green Power,경상남도,고성군,34.9045,128.1259,2080,OSM way 1085668265 'Goseong Green (Goseong High) power station' (landuse=industrial) via Nominatim,190,7.5,363.1,22.49,"CREA 2021 appendix 2 Table A2, Goseong Hi units 1-2","고성하이화력, 2 x 1,040 MW, units started in 2021. Not in GPPD v1.3, and its OSM way has no name in the extract. CREA's Table A2 gives 34.902N 128.123E, 0.3 km from the OSM way."
 gppd_WRI1000202,power_coal,Hadong,경상남도,하동군,34.9512,127.8213,4000,GPPD v1.3 WRI1000202,150,9.3,356.1,6.72,CREA 2021 appendix 2 median of Hadong stacks (table in nzk-emissions-kepco),
 osm_way_891430016,power_coal,구미열병합발전소,경상북도,구미시,36.0973,128.3739,,OSM way 891430016,,,,,,"Fuel: coal, per Asia Economy 2025-07-25 'GS Gumi Combined Heat and Power Kicks Off Coal Phase-Out with Hydrogen Turbine in Partnership with Doosan Enerbility' https://view.asiae.co.kr/en/article/2025072513585136702 (the existing coal-fired CHP in the Gumi industrial complex). OSM tags it oil."
 osm_way_1278459098,power_coal,김천 열병합,경상북도,김천시,36.1556,128.1269,,OSM way 1278459098,,,,,,"Fuel: coal, per Maeil Shinmun 2025-03-27 '환경의 가치와 기업의 투자' https://www.imaeil.com/page/view/2025031615182974069 (김천에너지서비스 in 김천일반산업단지 burns 95% bituminous coal). OSM names 김천에너지서비스 as the operator."
@@ -27,9 +28,9 @@ gppd_WRI1000210,power_coal,Honam,전라남도,여수시,34.8545,127.7351,500,GPP
 gppd_WRI1029844,power_coal,Saemangeum Ocise,전라북도,군산시,35.9399,126.5668,305,GPPD v1.3 WRI1029844,,,,,,
 gppd_WRI1075822,power_coal,Seagull power station,전라북도,군산시,35.9779,126.6383,421,GPPD v1.3 WRI1075822,,,,,,
 gppd_WRI1000208,power_coal,Dangjin,충청남도,당진시,37.0543,126.5133,4000,GPPD v1.3 WRI1000208,151,6.5,363.1,22.17,CREA 2021 appendix 2 median of Dangjin stacks (table in nzk-emissions-kepco),
-gppd_WRI1000191,power_coal,Boryeong (poryang),충청남도,보령시,36.402,126.49,4000,GPPD v1.3 WRI1000191,,,,,,
-gppd_WRI1075823,power_coal,Shin Boryeong power station,충청남도,보령시,36.3846,126.4862,2000,GPPD v1.3 WRI1075823,,,,,,
-osm_way_1162630405,power_coal,신서천발전본부,충청남도,서천군,36.1448,126.4959,,OSM way 1162630405,,,,,,
+gppd_WRI1000191,power_coal,Boryeong (poryang),충청남도,보령시,36.402,126.49,4000,GPPD v1.3 WRI1000191,150,8.788,363.1,7.31,"CREA 2021 appendix 2 Table A2 median of Boryeong stacks, transcribed by hand (not yet in the nzk-emissions-kepco table)",
+gppd_WRI1075823,power_coal,Shin Boryeong power station,충청남도,보령시,36.3846,126.4862,2000,GPPD v1.3 WRI1075823,150,7.5,363.1,16.75,"CREA 2021 appendix 2 Table A2 median of Shin-Boryeong stacks, transcribed by hand (not yet in the nzk-emissions-kepco table)",
+osm_way_1162630405,power_coal,신서천발전본부,충청남도,서천군,36.1448,126.4959,,OSM way 1162630405,150,7.4,363.1,21.00,CREA 2021 appendix 2 median of Seocheon stacks (table in nzk-emissions-kepco),
 gppd_WRI1000196,power_coal,Taean,충청남도,태안군,36.904,126.233,4000,GPPD v1.3 WRI1000196,150,7.3,354.2,23.35,CREA 2021 appendix 2 median of Taean stacks (table in nzk-emissions-kepco),
 gppd_WRI1022449,power_gas,Yeongwol,강원도,영월군,37.163,128.4924,848,GPPD v1.3 WRI1022449,,,,,,
 osm_way_687897188,power_gas,원주그린열병합발전소,강원도,원주시,37.3729,127.8902,,OSM way 687897188,,,,,,Fuel classed from the plant name.

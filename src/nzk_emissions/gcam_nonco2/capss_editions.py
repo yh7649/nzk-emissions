@@ -25,8 +25,10 @@ and the CAPSS rules of the factor step (``factors/``).
 Writes: ``data/raw/capss/<edition file>`` (``--fetch``, checked against its SHA-256) and
 ``results/diagnostics/capss_editions/capss_editions_*.csv`` (``--summary``, with totals, unmatched
 categories, group coverage and category changes per edition, for people). The build
-(``masses``, ``cli``) calls ``read_edition``, ``group_mass`` and ``coverage`` in memory.
-Decisions: N1 (each-year-from-its-own-edition), N2 (editions-as-published)
+(``masses``, ``cli``) calls ``read_edition``, ``splice_base_edition``, ``group_mass`` and
+``coverage`` in memory.
+Decisions: N1 (each-year-from-its-own-edition), N2 (editions-as-published), C29
+(refinery-categories-capss-2022-removes)
 """
 
 from __future__ import annotations
@@ -41,11 +43,18 @@ import pandas as pd
 import requests
 
 from nzk_emissions.config.constants import (
+    BASE_YEAR,
     CAPSS_POLLUTANTS,
+    CAPSS_SPLICE_EDITION,
     POLLUTANT_COLUMN,
 )
 from nzk_emissions.config.paths import CAPSS_RAW_DIR, REFERENCE_DIR, RESULTS_DIAGNOSTICS_DIR
-from nzk_emissions.factors.mapping import CAPSS_DESCRIPTORS, assign_capss, map_capss
+from nzk_emissions.factors.mapping import (
+    CAPSS_DESCRIPTORS,
+    assign_capss,
+    map_capss,
+    splice_capss,
+)
 from nzk_emissions.factors.tables import EFGroupError
 from nzk_emissions.spatial.sources import sha256
 
@@ -197,6 +206,26 @@ def read_edition(path: Path) -> tuple[pd.DataFrame, Edition]:
         scope_note=note,
     )
     return frame, edition
+
+
+def splice_base_edition(frame: pd.DataFrame, edition: Edition) -> pd.DataFrame:
+    """The 2021 edition with C29's refinery process rows from the 2022 edition, other years as read.
+
+    C29 (refinery-categories-capss-2022-removes) is the one exception to N2
+    (editions-as-published): in ``BASE_YEAR`` the refinery process category takes the
+    ``CAPSS_SPLICE_EDITION`` edition's rows (``factors.mapping.splice_capss``), as the factor
+    build does. The 2005, 2010 and 2015 editions are not spliced.
+    """
+    if edition.year != BASE_YEAR or edition.recalculated:
+        return frame
+    later_path = edition_path(CAPSS_SPLICE_EDITION, edition.path.parent)
+    if not later_path.exists():
+        raise FileNotFoundError(
+            f"{later_path} is missing: CAPSS {BASE_YEAR} takes its refinery process rows from the "
+            f"{CAPSS_SPLICE_EDITION} edition (C29). Run `make inputs`."
+        )
+    later, _ = read_edition(later_path)
+    return splice_capss(frame, later)
 
 
 @dataclass(frozen=True)

@@ -46,25 +46,27 @@ Spatial allocation (`spatial/`):
 9. `gcam_kaist_spatial_surrogates.csv` lists the map layers that spread mass inside a district.
 10. `gcam_kaist_road_class_weights.csv` gives the traffic per road class that weights the road
     surrogates.
-11. `gcam_kaist_point_facilities.csv` lists the 107 facilities whose emissions go on stacks.
+11. `gcam_kaist_point_facilities.csv` lists the 108 facilities whose emissions go on stacks.
 12. `gcam_kaist_stack_defaults.csv` gives stack parameters per facility type, where none is
     listed.
+13. `gcam_kaist_spatial_category_rules.csv` moves some CAPSS categories of a group to the ground
+    or to the cement stacks, apart from the rest of the group.
 
 The build command (`run/`):
 
-13. `gcam_kaist_input_files.csv` lists the CAPSS files and OpenStreetMap extract, with
+14. `gcam_kaist_input_files.csv` lists the CAPSS files and OpenStreetMap extract, with
     checksums.
 
 Non-CO2 input files for GCAM-KAIST (`gcam_nonco2/`):
 
-14. `capss_editions.csv` lists every CAPSS edition, 1999-2023, with its URL and checksum.
-15. `gcam_kaist_nonco2_edition_splices.csv` lists groups an older CAPSS edition does not
+15. `capss_editions.csv` lists every CAPSS edition, 1999-2023, with its URL and checksum.
+16. `gcam_kaist_nonco2_edition_splices.csv` lists groups an older CAPSS edition does not
     separate.
-16. `gcam_kaist_emission_objects.csv` names the GCAM technology that holds a population group.
-17. `gcam_kaist_nonco2_read_in_overrides.csv` says where the 2021 coefficient is written over
+17. `gcam_kaist_emission_objects.csv` names the GCAM technology that holds a population group.
+18. `gcam_kaist_nonco2_read_in_overrides.csv` says where the 2021 coefficient is written over
     GCAM-KAIST's own read-in coefficients after 2021.
-18. `gcam_kaist_nonco2_versions.csv` lists the released versions of the non-CO2 XML files.
-19. `gcam_kaist_nonco2_pm25_fractions.csv` gives BC and OC as fractions of a biomass group's
+19. `gcam_kaist_nonco2_versions.csv` lists the released versions of the non-CO2 XML files.
+20. `gcam_kaist_nonco2_pm25_fractions.csv` gives BC and OC as fractions of a biomass group's
     PM2.5, with their sources.
 
 A missing value is always a blank cell, never a zero. Columns that hold lists separate the
@@ -102,7 +104,10 @@ reads it, its columns with units, its source and license, and how it is made.
   `aggregation` (`collapse`, `embedded_mix`, `keep`, `proxy_activity`, `none`, `excluded`),
   `factor_method` (`capss_2021_calibrated`, `proxy_group`, `gcam_gap_fill`, `research_gap`,
   or `none`/`excluded` for bookkeeping groups), `proxy_source_group_id` (the calibrated group a
-  `proxy_group` takes its factor from), `future_trajectory` (`constant_2021`), `turnover_multiplier`
+  `proxy_group` takes its factor from), `future_trajectory` (how the bundle's mass moves after
+  2021: `constant_2021`, the factor times each year's activity, `held_2021_mass`, the 2021 mass
+  in every year (C23), or `open_sea_held_2021`, the open-sea part of the 2021 mass held and the
+  rest scaled (C22)), `turnover_multiplier`
   (`pending` where a fleet-turnover multiplier is still to be chosen), `activity_id` (its activity in
   the non-power activity list, a planning table that left the package on 2026-12-10. Git history
   keeps it until the research repository holds a copy), `known_gaps` and `note`.
@@ -209,8 +214,9 @@ reads it, its columns with units, its source and license, and how it is made.
   (`capss`: the group's own CAPSS 2021 district mass. `borrowed_group`: another group's.
   `national`: the surrogate's national pattern. It can also be `none`), `district_pattern_group_id` (for
   `borrowed_group`), `surrogate_id` (how mass is spread inside a district), `facility_type` (for
-  `point`), `unlisted_allocation` (for districts without a listed facility:
-  `surrogate_located` or `grid`) and `note`.
+  `point`. A chain such as `power_coal|cement` tries each type, then its family, in turn, as
+  `ind_nh3_slip` does under C24 (ammonia-slip)), `unlisted_allocation` (for districts without a
+  listed facility: `surrogate_located` or `grid`) and `note`.
 - **Source and license:** the project's own (MIT).
 - **Made:** by hand.
 
@@ -222,7 +228,8 @@ reads it, its columns with units, its source and license, and how it is made.
 - **Columns:** `surrogate_id`, `kind` (`raster_sum`, `landcover`, `osm_polygons`, `osm_roads`,
   `osm_lines`, `osm_points`, `ship_density`, `water`, `uniform`), `source_file_ids` (rows of
   `gcam_kaist_spatial_sources.csv`), `selector` (which features or classes to use),
-  `gap_fill_surrogate_id` and `description`.
+  `gap_fill_surrogate_id` and `description`. A `ship_density` row reads one vessel class's AIS
+  layer (P8).
 - **Source and license:** the project's own (MIT).
 - **Made:** by hand.
 
@@ -247,7 +254,7 @@ reads it, its columns with units, its source and license, and how it is made.
 
 #### `gcam_kaist_point_facilities.csv`
 
-- **For:** the 107 power plants, refineries, cement kilns and integrated steelworks whose
+- **For:** the 108 power plants, refineries, cement kilns and integrated steelworks whose
   emissions are allocated to stacks, with their location and stack parameters.
 - **Read by:** `spatial/rules.py`, used by `spatial/allocation.py`.
 - **Columns:** `facility_id`, `facility_type` (e.g. `power_coal`, `cement`), `name`, `province`,
@@ -257,9 +264,13 @@ reads it, its columns with units, its source and license, and how it is made.
   (m), `exit_gas_temperature_k` (K), `exit_gas_velocity_m_s` (m/s), `stack_source` and `note`.
   Leave the four stack columns blank to use the type's default.
 - **Source and license:** WRI Global Power Plant Database v1.3.0 (CC BY 4.0) for 52 power-plant
-  rows and OpenStreetMap (ODbL 1.0) for the others. The stack values of 9 coal plants are the
-  medians of their stacks in CREA (2021) appendix 2, Table A2 (see `kepco_stack_properties.csv`
-  below). An OpenStreetMap power plant's type comes from its name unless a named source (a
+  rows and OpenStreetMap (ODbL 1.0) for the others. Goseong Green Power, which neither lists by
+  name, was added by hand from its OpenStreetMap way, found by a Nominatim search
+  (`ADDED_POWER_PLANTS` in `spatial/facilities.py`). The stack values of 13 coal plants are the
+  medians of their stacks in CREA (2021) appendix 2, Table A2: 10 from
+  `kepco_stack_properties.csv` below (신서천 under P16 (shin-seocheon-crea-stacks)), Boryeong and
+  Shin Boryeong transcribed by hand from Table A2 under P17 (boryeong-crea-stacks), because the
+  plug-in's rows for them are still unmatched, and Goseong Green Power's units 1-2. An OpenStreetMap power plant's type comes from its name unless a named source (a
   company page, a government document, a Global Energy Monitor page or news that names the
   plant) states its fuel. Eight rows were retyped that way on 2026-12-10 (`OSM_RETYPED` in
   `spatial/facilities.py`), five to `power_coal`, one to `power_oil` and two to
@@ -275,9 +286,38 @@ reads it, its columns with units, its source and license, and how it is made.
 - **Read by:** `spatial/rules.py`.
 - **Columns:** `facility_type`, `stack_height_m` (m), `stack_diameter_m` (m),
   `exit_gas_temperature_k` (K), `exit_gas_velocity_m_s` (m/s) and `source`.
-- **Source and license:** each row names its source. The coal row is the median of the 45
-  transcribed rows from CREA (2021) appendix 2, Table A2, computed by hand and rounded (see
-  `kepco_stack_properties.csv` below).
+- **Source and license:** each row names its source. The coal row is the median over the 49
+  matched KEPCO units in CREA (2021) appendix 2, Table A2, each unit counted once
+  (P18 (coal-default-per-unit), see `kepco_stack_properties.csv` below). Gas is the planned
+  Yongin LNG cluster in Greenpeace East Asia (2026), Appendix 2.2, Table 11 (© Greenpeace East
+  Asia, four numbers cited). Integrated steel is Hyundai Steel Dangjin in Park et al. (2023),
+  Elementa, supplement Table S3 (CC BY 4.0). Cement, refinery, oil and biomass are US proxies:
+  US EPA's 2016v1 platform default stacks (`pstk_13nov2018_v1.txt`, public domain) for SCCs
+  30500623, 30600201, 10100401 and 10101201. `docs/data_provenance.md` records the files.
+- **Made:** by hand.
+
+#### `gcam_kaist_spatial_category_rules.csv`
+
+- **For:** CAPSS categories released apart from the rest of their group. Under P10
+  (elevated-sources), a stack group's fugitive rows go to the ground (fuel terminals and
+  storage, blast-furnace charging, casting, and coke-oven leaks and quenching except their NOx),
+  and the lime and other mineral kilns of the ground-level industrial fuel groups go to the
+  district's cement stacks. Passenger ships follow the passenger AIS layer (P8
+  (ships-near-coast-and-at-sea)). Charcoal kilns go on forest land and open burning on cropland
+  (P20 (rural-burning-off-population)). Fugitive dust is marked so each cell keeps only its
+  transportable fraction (P21 (fugitive-dust-transport-fraction)).
+- **Read by:** `spatial/rules.py`, applied in `spatial/allocation.py` (`category_placements`,
+  `placement_fractions`).
+- **Columns:** `rule_id`, `capss_level1`, `capss_level2`, `capss_level3` (patterns that must
+  match the whole CAPSS level, as in the CAPSS mapping rules), `pollutants` (`*` or a
+  `|`-separated list of CAPSS pollutants), `placement` (`ground`: a point group's rows at ground
+  level on its surrogate. `stack`: a grid group's rows on the district's facilities of `target`,
+  a facility type or chain, else on its own surrogate. `surrogate`: a grid group's rows on the
+  surrogate `target`. `dust`: a grid group's fugitive dust rows on its own surrogate, times each
+  cell's transportable fraction), `target` and `note`. The first matching row wins for each
+  CAPSS row and pollutant. The build fails if a `ground` row reaches a grid group or a `stack`,
+  `surrogate` or `dust` row reaches a point group.
+- **Source and license:** the project's own (MIT).
 - **Made:** by hand.
 
 #### `kepco_stack_properties.csv` (not here: in nzk-emissions-kepco)
@@ -298,16 +338,18 @@ reads it, its columns with units, its source and license, and how it is made.
   `--kepco-stacks`) takes, for each plant in `CREA_PLANTS`, the median of its matched rows'
   height, diameter, exit temperature (deg C plus 273.15, to K) and exit velocity. The
   `power_coal` default in `gcam_kaist_stack_defaults.csv` was computed by hand as the median over
-  the 45 matched rows (150 m, 6.5 m, 90 deg C, 19.13 m/s) and rounded to 150, 6.5, 363 K and
-  19.1 m/s. Counting each of the 49 units once would give 18.59 m/s.
+  the 49 matched units, in which a row that stands for two units counts twice (150 m, 6.5 m,
+  90 deg C, 18.59 m/s), with the temperature rounded to 363 K
+  (P18 (coal-default-per-unit)). The median over the 45 rows was 19.13 m/s.
 
 ### The build command
 
 #### `gcam_kaist_input_files.csv`
 
 - **For:** the raw inputs `make inputs` fetches besides the open map layers. These are the CAPSS
-  district files and the OpenStreetMap extract, mirrored on the `inputs-v1` GitHub release because
-  its source only serves a changing latest copy.
+  district files (2021, 2022 for C29's refinery process rows, and 2015) and the OpenStreetMap
+  extract, mirrored on the `inputs-v1` GitHub release because its source only serves a changing
+  latest copy.
 - **Read by:** `run/input_files.py`.
 - **Columns:** `file_id`, `path` (under `data/raw/`), `sha256`, `release_asset` (its name on the
   release, if mirrored), `availability` (`release`, `source` or `private`), `required` (whether the

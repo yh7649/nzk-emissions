@@ -4,7 +4,7 @@ build-backend = "flit_core.buildapi"
 
 [project]
 name = "nzk-emissions"
-version = "1.0.1"
+version = "1.1.0"
 description = "GCAM scenario activity to national air pollutant emissions by source group, spatially allocated for InMAP (primary PM2.5 and its precursors)"
 authors = [
   { name = "Yehyun Hong" },
@@ -47,10 +47,10 @@ spatial = [
     "rasterio==1.4.3",
 ]
 # Running on its own from GCAM scenarios (`nzk-emissions build --scenarios`): APHIAM's GCAM
-# reader, pinned, so a scenario gives the same activity as when APHIAM runs the build. It needs
-# read access to APHIAM's repository, which is not public.
+# reader, pinned to the commit of APHIAM's public v1.0.0 tag, so a scenario gives the same
+# activity as when APHIAM runs the build.
 standalone = [
-    "aphiam @ git+https://github.com/yh7649/APHIAM.git@1e26f0c00f7c03096aa4de3342d5e4660b1c596e",
+    "aphiam @ git+https://github.com/yh7649/APHIAM.git@fe4adb1fa64a7cd6461e02168b2afb0d85b8239d",
 ]
 
 [tool.flit.module]

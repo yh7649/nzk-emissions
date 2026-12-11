@@ -303,6 +303,11 @@ def combine(
                             "emissions_constant_ef_kg": kg,
                             "ef_multiplier": 1.0,
                             "emissions_kg": kg,
+                            # GCAM's own mass is used as is, so no part of it is held at 2021.
+                            # C22 (ships-and-flights-on-international-fuel) and C23
+                            # (fishing-and-leisure-boats-on-domestic-fuel) hold only the
+                            # package's own mass.
+                            "held_kg": 0.0,
                         }
                     )
     return pd.concat([keep, pd.DataFrame(rows, columns=projection.columns)], ignore_index=True)

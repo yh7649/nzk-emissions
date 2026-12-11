@@ -179,3 +179,36 @@ def test_the_packaged_editions_table_is_consistent() -> None:
     by_file = table.set_index("file")["sha256"]
     assert by_file["capss_2021_sigungu_source_fuel.xlsx"].startswith("3d21c269540ca675")
     assert by_file["capss_2015_sigungu_source_fuel.xlsx"].startswith("678c03f43f99e576")
+
+
+def test_only_the_2021_edition_takes_the_2022_refinery_rows(tmp_path: Path) -> None:
+    # C29 (refinery-categories-capss-2022-removes), the one exception to N2: in 2021 the refinery
+    # process rows come from the 2022 edition. The other calibration years do not.
+    names = ["CO", "NOx", "SOx", "TSP", "PM10", "PM-2.5", "VOC", "NH3", "BC"]
+
+    def refinery(sru_sox: float, nh3: float) -> list[list[object]]:
+        place = ["울산광역시", "남구", "생산공정", "석유제품산업"]
+        return [
+            [*place, "석유제품가공-유황회수시설", "-", "", 0, 0, sru_sox, *[0] * 6],
+            [*place, "석유제품가공", "-", "", 0, 0, 6.0, 0, 0, 0, nh3, nh3, 0],
+        ]
+
+    for year, sox, nh3 in ((2015, 40.0, 20.0), (2021, 49.0, 22.0), (2022, 1.0, 0.1)):
+        _workbook(
+            tmp_path / f"capss_{year}_sigungu_source_fuel.xlsx",
+            names,
+            refinery(sox, nh3),
+            same_row=False,
+        )
+    frame, edition = ce.read_edition(tmp_path / "capss_2021_sigungu_source_fuel.xlsx")
+    spliced = ce.splice_base_edition(frame, edition)
+    assert spliced["SOx"].sum() == pytest.approx(1.0 + 6.0)
+    assert spliced["NH3"].sum() == pytest.approx(0.1)
+    assert spliced["VOCs"].sum() == pytest.approx(0.1)
+    assert len(spliced) == len(frame)
+    frame, edition = ce.read_edition(tmp_path / "capss_2015_sigungu_source_fuel.xlsx")
+    assert ce.splice_base_edition(frame, edition) is frame
+    (tmp_path / "capss_2022_sigungu_source_fuel.xlsx").unlink()
+    frame, edition = ce.read_edition(tmp_path / "capss_2021_sigungu_source_fuel.xlsx")
+    with pytest.raises(FileNotFoundError, match="make inputs"):
+        ce.splice_base_edition(frame, edition)

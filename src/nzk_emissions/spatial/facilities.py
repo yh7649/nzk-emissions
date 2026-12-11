@@ -2,9 +2,10 @@
 
 This is how ``gcam_kaist_point_facilities.csv`` was made. It is not part of the build. Power plants
 come from the Global Power Plant Database (GPPD v1.3), corrected for 2021 Korea, plus named thermal
-plants in OpenStreetMap that GPPD lacks. Refineries, cement kilns and integrated steelworks are
-listed by hand below. Each facility gets its district (시군구), and the KEPCO coal plants named in
-``CREA_PLANTS`` get the medians of the stack parameters CREA (2021) lists for them. The script
+plants in OpenStreetMap that GPPD lacks, and the power plants in ``ADDED_POWER_PLANTS`` that
+neither lists. Refineries, cement kilns and integrated steelworks are listed by hand below. Each
+facility gets its district (시군구), and the KEPCO coal plants named in ``CREA_PLANTS`` get the
+medians of the stack parameters CREA (2021) lists for them. The script
 writes a candidate under ``data/interim/spatial/``. It never touches the packaged table.
 ``--check`` (``make facilities-check``) fails if the candidate and the packaged table differ, which
 happens when a newer OpenStreetMap extract than the one recorded in
@@ -19,7 +20,8 @@ private nzk-emissions-kepco plug-in because its license is unknown). Without it 
 values are copied from the packaged table rather than rebuilt.
 Writes: ``data/interim/spatial/gcam_kaist_point_facilities_candidate.csv``, reviewed and copied
 by hand into ``reference/gcam_kaist_point_facilities.csv``, which ``rules.py`` reads.
-Decisions: P11 (facility-list), P13 (stack-parameters)
+Decisions: P11 (facility-list), P13 (stack-parameters), P16 (shin-seocheon-crea-stacks), P17
+(boryeong-crea-stacks)
 """
 
 from __future__ import annotations
@@ -177,8 +179,26 @@ NAMED_SITES = (
      "OSM node 9295645664 bus stop '한라시멘트', 옥계면",
      "No plant polygon in OSM; the stop named after the plant fixes it to about 1 km."),
 )  # fmt: skip
-# GPPD plant name to the CREA appendix-2 plant name in the KEPCO stack table.
+# P11 (facility-list): power plants that neither GPPD nor the OpenStreetMap name rule lists, added
+# by hand from a named source: id, type, name, latitude, longitude, capacity (MW), where the
+# location comes from, the four stack parameters (blank for the type's default), their source,
+# and a note.
+ADDED_POWER_PLANTS = (
+    ("named_goseong_green_power", "power_coal", "Goseong Green Power", 34.9045, 128.1259, 2080,
+     "OSM way 1085668265 'Goseong Green (Goseong High) power station' (landuse=industrial) via "
+     "Nominatim",
+     ("190", "7.5", "363.1", "22.49"),
+     "CREA 2021 appendix 2 Table A2, Goseong Hi units 1-2",
+     "고성하이화력, 2 x 1,040 MW, units started in 2021. Not in GPPD v1.3, and its OSM way has "
+     "no name in the extract. CREA's Table A2 gives 34.902N 128.123E, 0.3 km from the OSM way."),
+)  # fmt: skip
+# GPPD or OpenStreetMap plant name to the CREA appendix-2 plant name in the KEPCO stack table.
+# P16 (shin-seocheon-crea-stacks) links 신서천, and P17 (boryeong-crea-stacks) Boryeong and Shin
+# Boryeong, whose rows the plug-in has yet to fill.
 CREA_PLANTS = {
+    "Boryeong (poryang)": "Boryeong",
+    "Shin Boryeong power station": "Shin-Boryeong",
+    "신서천발전본부": "Seocheon",
     "Dangjin": "Dangjin",
     "Donghae power station": "Donghae",
     "Hadong": "Hadong",
@@ -188,6 +208,15 @@ CREA_PLANTS = {
     "Taean": "Taean",
     "Yeongheung": "Yeongheung",
     "Yeosu": "Yeosu",
+}
+
+
+# P17 (boryeong-crea-stacks): the plug-in's table leaves Boryeong and Shin Boryeong unmatched, so
+# their per-plant medians were transcribed by hand from CREA (2021) Table A2 (height, diameter,
+# exit temperature in K, exit velocity). A plant the plug-in matches takes the plug-in's values.
+CREA_TRANSCRIBED = {
+    "Boryeong": ("150", "8.788", "363.1", "7.31"),
+    "Shin-Boryeong": ("150", "7.5", "363.1", "16.75"),
 }
 
 
@@ -292,6 +321,34 @@ def named_sites() -> pd.DataFrame:
     )
 
 
+def added_power_plants() -> pd.DataFrame:
+    """The hand-added power plants as table rows, with their own stack values."""
+    return pd.DataFrame(
+        [
+            {
+                "facility_id": fid,
+                "facility_type": ftype,
+                "name": name,
+                "latitude": lat,
+                "longitude": lon,
+                "capacity_mw": capacity,
+                "location_source": source,
+                "note": note,
+            }
+            for fid, ftype, name, lat, lon, capacity, source, _, _, note in ADDED_POWER_PLANTS
+        ]
+    )
+
+
+def _added_stacks(table: pd.DataFrame) -> pd.DataFrame:
+    """Fill the hand-added plants' stack values and their source (P13, stack-parameters)."""
+    for fid, *_, stack, stack_source, _ in ADDED_POWER_PLANTS:
+        index = table.index[table["facility_id"] == fid]
+        table.loc[index, list(STACK_PARAMETERS)] = list(stack)
+        table.loc[index, "stack_source"] = stack_source
+    return table
+
+
 def kepco_coal_stacks(path: Path) -> pd.DataFrame:
     """Per-plant medians of the matched KEPCO coal stacks (CREA 2021 appendix 2)."""
     stacks = pd.read_csv(path)
@@ -309,7 +366,7 @@ def build_candidate(raw_dir: Path, kepco_stacks: Path | None) -> pd.DataFrame:
     sources = load_sources()
     gppd = gppd_plants(source_path(sources, "gppd", raw_dir))
     osm = osm_power_plants(source_path(sources, "osm_korea", raw_dir), gppd)
-    table = pd.concat([gppd, osm, named_sites()], ignore_index=True)
+    table = pd.concat([gppd, osm, added_power_plants(), named_sites()], ignore_index=True)
 
     boundaries = load_boundaries(source_path(sources, "admdongkor_2021", raw_dir))
     points = gpd.GeoDataFrame(
@@ -340,11 +397,17 @@ def build_candidate(raw_dir: Path, kepco_stacks: Path | None) -> pd.DataFrame:
             if row["facility_type"] == "power_coal" and row["facility_id"] in packaged.index:
                 for column in (*STACK_PARAMETERS, "stack_source"):
                     table.loc[index, column] = packaged.at[row["facility_id"], column]
-        return _finish(table)
+        return _finish(_added_stacks(table))
     crea = kepco_coal_stacks(kepco_stacks)
     for index, row in table.iterrows():
         plant = CREA_PLANTS.get(row["name"])
-        if row["facility_type"] != "power_coal" or plant not in crea.index:
+        if row["facility_type"] != "power_coal":
+            continue
+        if plant not in crea.index and plant in CREA_TRANSCRIBED:
+            table.loc[index, list(STACK_PARAMETERS)] = list(CREA_TRANSCRIBED[plant])
+            table.loc[index, "stack_source"] = _transcribed_source(plant)
+            continue
+        if plant not in crea.index:
             continue
         stack = crea.loc[plant]
         table.loc[index, list(STACK_PARAMETERS)] = [
@@ -356,7 +419,15 @@ def build_candidate(raw_dir: Path, kepco_stacks: Path | None) -> pd.DataFrame:
         table.loc[index, "stack_source"] = (
             f"CREA 2021 appendix 2 median of {plant} stacks (table in nzk-emissions-kepco)"
         )
-    return _finish(table)
+    return _finish(_added_stacks(table))
+
+
+def _transcribed_source(plant: str) -> str:
+    """The stack source of a plant whose CREA medians were transcribed here (P17)."""
+    return (
+        f"CREA 2021 appendix 2 Table A2 median of {plant} stacks, transcribed by hand (not yet "
+        "in the nzk-emissions-kepco table)"
+    )
 
 
 def _finish(table: pd.DataFrame) -> pd.DataFrame:

@@ -2,23 +2,28 @@ Interim text, to be rewritten by the project owner.
 
 # Roadmap: open work
 
-Open modeling decisions are the rows of [`decisions.csv`](decisions.csv) with status `open`.
-This page lists the work around them, most pressing first.
+Two modeling decisions in [`decisions.csv`](decisions.csv) are open: where leisure boats go
+(P22 (leisure-boats-placement)) and whether grass-fire PM2.5 is rebuilt from GCAM-KAIST's BC
+and OC (C31 (grass-fire-pm25-from-bc-and-oc)). The others are decided or withdrawn. Two smaller
+choices are still open inside decided rows: the stack-placement edge cases
+(P10 (elevated-sources)) and a spike rule for the commercial AIS layer
+(P8 (ships-near-coast-and-at-sea)). This page lists the work around them, most pressing first.
 
 ## Before the numbers are used
 
-- **Update the expected factor table.** It predates the ship split
-  (C23 (fishing-and-leisure-boats-on-domestic-fuel)) and lacks `trn_shipping_fishing_leisure`, so
-  `make ef-groups-check` reports the ship groups until a reviewed candidate replaces it.
-- **Decide the open factor decisions**, starting with those that move national totals:
-  C2 (calibrate-each-scenario-on-its-own-2021), C21 (cement-kiln-split), C23, C24 (ammonia-slip)
-  and C25 (deforestation-fires).
-- **Decide which CAPSS edition holds where later editions break with 2021**: refinery processing
-  NH3, SOx and VOC (C29 (refinery-categories-capss-2022-removes)), which drive about 29% of the
-  2050 SOx and 35% of the NH3 difference between `ref` and `nz`, and orchard burning
-  (C30 (orchard-burning-capss-2023-drop)). Until then, treat SOx, NH3 and secondary PM results
-  as provisional. NH3 slip (C24) is most of the rest of the 2050 NH3 difference.
-- **Decide whether proxy groups add 2021 mass** (C28 (proxy-groups-with-base-year-activity)).
+- **Review the picks made on the project owner's delegation**: every row of `decisions.csv`
+  whose notes say "Claude, on the project owner's delegation". They include holding fishing and
+  leisure boats at 2021 (C23 (fishing-and-leisure-boats-on-domestic-fuel)), the coal stack
+  values (P15 (uniform-coal-stacks), P16 (shin-seocheon-crea-stacks),
+  P17 (boryeong-crea-stacks), P18 (coal-default-per-unit)), Goseong Green Power in the facility
+  list (P11 (facility-list)), the scope of the refinery splice
+  (C29 (refinery-categories-capss-2022-removes)), the US source categories for refinery and
+  biomass stacks (P13 (stack-parameters)), and most C, K and N rows decided on 2026-12-10.
+- **Ask NAIR two questions about CAPSS 2021**: whether 2021 will be recalculated, as 2016 to
+  2019 were, and why orchard burning almost vanishes in the 2023 edition. Until NAIR answers,
+  2021 takes its refinery process rows from the 2022 edition
+  (C29 (refinery-categories-capss-2022-removes)), and orchard burning keeps CAPSS 2021
+  (C30 (orchard-burning-capss-2023-drop)).
 - **Review the group mapping** (S1 (own-korean-factors) is agreed tentatively), including the
   cement and ship splits.
 - **Run the Handbook VII cross-check** before publication (C26 (handbook-cross-check)). It raised
@@ -46,28 +51,45 @@ This page lists the work around them, most pressing first.
   but the assumption has not been chosen (F1 (constant-factors-from-2021)).
 - **Uncalibrated factors outside power**: steel, road transport and cement, where net zero moves
   activity between technologies. Each needs a sourced per-technology value in GCAM's units.
-- **KEPCO's remaining questions**: coal's PM2.5 share (K5 (coal-pm25-share)), power BC
-  (K6 (power-bc-from-kepco-pm25)), gas zeros (K3 (kepco-zeros-are-unmeasured)), Yeongdong's pellet
-  plant booked as kerosene (K7 (yeongdong-biomass-plant-under-kerosene)).
+- **An AP-42 sensitivity for coal's PM2.5 share** (K5 (coal-pm25-share)), only if a paper
+  result uses the KEPCO variant. CAPSS's 0.770 is above AP-42's 0.29 to 0.53.
 - **Known gaps**: condensable PM (C16 (condensable-pm-missing)), tire and brake wear
   (C15 (no-tire-and-brake-wear)), PM10 and PM2.5 of CAPSS's direct-method rows, which carry no fuel.
 
 ## Spatial allocation
 
-- **Decide the coal stack questions**: one uniform value instead of CREA's
-  (P15 (uniform-coal-stacks)), 신서천's own CREA row (P16 (shin-seocheon-crea-stacks)), Boryeong
-  and Shin Boryeong's CREA values (P17 (boryeong-crea-stacks)) and the coal default counted per
-  unit (P18 (coal-default-per-unit)).
+- **Ask CREA in writing whether its Table A2 may be reused** (P15 (uniform-coal-stacks)). This
+  is an outward step for the project owner. Coal stacks keep CREA's medians until then, and take
+  one assumed value not taken from CREA if CREA declines.
+- **Fill Boryeong and Shin Boryeong in the plug-in's stack table** (nzk-emissions-kepco). Until
+  then their CREA medians are transcribed by hand in `spatial/facilities.py`
+  (P17 (boryeong-crea-stacks)).
+- **Find a named site for the Jangseong cement kiln and a 강서구 district-heating plant**
+  (P11 (facility-list)). Until then the kiln's mass is on the ground and 강서구 keeps
+  surrogate-located power stacks.
+- **Decide the stack-placement edge cases** (P10 (elevated-sources)): whether lime
+  calcination rows (석회(탄소제거공정)) join the lime kilns on the cement stacks, and whether
+  casting SOx and NOx go back on the stack like coke-oven NOx.
+- **Decide where leisure boats go** (P22 (leisure-boats-placement)). World Bank's leisure AIS
+  layer holds only spike-like values in Korean waters, so leisure boats (레저, 63% of ship VOC)
+  stay on the despiked fishing layer. The other option is uniform over each district's water.
+- **Review the WorldCover mapping of the dust transportable fractions**
+  (P21 (fugitive-dust-transport-fraction)), a pick Claude made on the project owner's delegation.
 - **A power-plant roster per scenario** to replace the constant 2021 district shares
   (P3 (constant-district-shares)): retirements, new plants and coal-to-gas conversions by year.
-- **Ammonia slip on the stacks** it comes from, if C24 says so.
 - **Capacities for OpenStreetMap power plants**, so a district does not fall back to equal
   shares.
 - **Check the grid against another inventory's map** (EDGAR or a gridded CAPSS product).
+- **Livestock NH3 on farm locations.** The livestock-manure facility permit data
+  (가축분뇨 배출시설 허가) list farms with coordinates. Use them if their licence allows.
+- **Fuel-station VOC on Opinet's station list**, if its licence allows.
+- **Read WorldCover at full resolution or a finer overview.** The build reads overview level 2
+  (8 times coarser than 10 m), which under-samples fragmented grassland.
+- **Small-boat activity from V-Pass**, the small-vessel position system, through a data request
+  to the agency that runs it. Fishing and leisure boats would then follow their own tracks.
 
 ## CAPSS-based non-CO2 input files
 
-- **Decide N1-N22** (all open except N11). 1.0.0 will be the first version with them decided.
 - **Load the files in GCAM-KAIST itself** and run `make gcam-nonco2-check`. So far they have
   been tested only in core GCAM 9.
 - **Read-ins for technologies outside `ref` and `nz`**, which needs GCAM-KAIST's full list of

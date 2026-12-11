@@ -1,0 +1,11 @@
+rule_id,capss_level1,capss_level2,capss_level3,pollutants,placement,target,note
+p10_fuel_transport,에너지수송 및 저장,휘발유 공급,(수송 및 저유소\(주유소 제외\)|정유사 출하기지),*,ground,,"Fuel terminals and depots evaporate from tanks and loading at ground level (P10). Filling stations are a grid group of their own (ene_fuel_retail)."
+p10_refinery_storage,.*,.*,석유제품 저장 및 취급,*,ground,,Refinery product storage and handling evaporates at ground level (P10).
+p10_steel_charging,생산공정,제철제강업,고로 장입,*,ground,,Blast-furnace charging is a fugitive release at ground level (P10).
+p10_steel_casting,생산공정,제철제강업,출선공정,*,ground,,Casting (tapping) is a fugitive release at ground level (P10).
+p10_coke_oven_leaks,생산공정,제철제강업,코우크스 오븐\(누출 및 소화\),CO|SOx|TSP|PM10|PM2.5|VOCs|NH3|BC,ground,,"Coke-oven leaks and quenching are fugitive, at ground level. Their NOx comes from heating the ovens and stays on the stack (P10)."
+p10_mineral_kilns,제조업 연소,공정로,(석회 생산|기타 비금속광물 제품제조업),*,stack,cement,"Lime and other non-metallic mineral kilns go on the district's cement kiln stacks, and stay on industrial land where the district has none (P10)."
+p8_passenger,비도로이동오염원,선박,여객,*,surrogate,ships_passenger,"Passenger ships follow the passenger AIS layer, each district's share of trn_shipping by CAPSS's own class split (P8)."
+p20_charcoal_kilns,생물성 연소,숯가마,.*,*,surrogate,forest_or_industrial,"Charcoal kilns go on forest land, or industrial land where a district has none (P20)."
+p20_open_burning,생물성 연소,노천 소각,.*,*,surrogate,cropland,Open burning of household waste goes on cropland (P20).
+p21_fugitive_dust,비산먼지,.*,.*,TSP|PM10|PM2.5,dust,,"Fugitive dust stays on its group's surrogate, times the transportable fraction of each cell's land cover (P21)."

@@ -87,8 +87,10 @@ This step matters, and nzk-emissions checks it. With `"capss_only"`, gcamdata wr
 CAPSS values into the tables nzk-emissions reads GCAM-KAIST's own emissions from, and a build
 that stopped at the drift check has already deleted its `outputs/` and `xml/`. In a `"none"`
 build, `outputs/K111.nonghg_capss_keys.csv` has a header and no data rows, and
-`make gcamdata-tables` refuses any other build. Then build, in R, from
-`input/gcamdata/`:
+`make gcamdata-tables` refuses any other build from a commit with the CAPSS layer. A clean
+checkout of a commit with no CAPSS layer at all (GCAM-KAIST's master before the CAPSS pull
+request merges) needs no setting: its build writes no K111 table, and the exporter accepts it.
+Then build, in R, from `input/gcamdata/`:
 
 ```r
 # The first time only: gcamdata's packages, at the versions in its renv.lock. gcamdata's

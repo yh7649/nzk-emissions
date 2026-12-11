@@ -19,7 +19,9 @@ from nzk_emissions.spatial.rules import load_spatial_tables, surrogate_gap_fill_
 from nzk_emissions.spatial.surrogates import (  # noqa: E402
     AIS_SPIKE_FLOOR,
     AIS_SPIKE_RATIO,
+    DUST_TRANSPORT_FRACTION,
     drop_ais_spikes,
+    dust_transport_fraction,
     regrid_by_area,
     snap_to_water,
     water_surface,
@@ -237,13 +239,15 @@ def test_the_ship_surface_never_puts_ships_on_land_in_a_district_with_water(
     monkeypatch.setattr(surrogates, "source_path", lambda sources, file_id, raw_dir: tif)
     monkeypatch.setattr(surrogates, "_ship_window", lambda archive, cache_dir: archive)
     monkeypatch.setattr(surrogates, "ship_share_inside_grid", lambda density, transform, eez: 1.0)
-    surface, _, spikes = surrogates._ships(
-        tmp_path, tmp_path, pd.Series({"ship_fishing": 1.0}), districts, None, grid
+    surface, inside, spikes = surrogates._ship_layer(
+        "ship_fishing", tmp_path, tmp_path, districts, None, grid
     )
-    assert surface.sum() == pytest.approx(1.0)
+    # The layer keeps its raw AIS counts (allocation.py normalizes them per district).
+    assert surface.sum() > 1.0
     assert surface[districts.land].sum() == 0.0
     assert surface[districts.raster == 0].sum() == 0.0
-    assert spikes["ship_fishing"]["pixels"] == 0
+    assert inside == 1.0
+    assert spikes["pixels"] == 0
 
 
 def test_a_district_whose_water_has_no_ais_spreads_its_ships_over_that_water() -> None:
@@ -254,18 +258,22 @@ def test_a_district_whose_water_has_no_ais_spreads_its_ships_over_that_water() -
     assert water[districts.raster == 0].sum() == 0.0
     assert water.sum() == ((districts.raster > 0) & ~districts.land).sum()
 
-    # Every ship group uses the ships surrogate, which falls back to water before land.
+    # P8: each ship surrogate is one vessel class's AIS layer, and each falls back to water
+    # before land.
     tables = load_spatial_tables()
-    ship_surrogates = set(
-        tables.rules.loc[tables.rules["group_id"].str.startswith("trn_ship"), "surrogate_id"]
-    )
-    assert ship_surrogates == {"ships"}
-    order = surrogate_gap_fill_order(tables.surrogates, "ships")
-    assert order.index("water") < order.index("uniform")
+    ships = tables.surrogates.loc[tables.surrogates["kind"] == "ship_density"]
+    assert dict(zip(ships["surrogate_id"], ships["source_file_ids"])) == {
+        "ships_commercial": "ship_commercial",
+        "ships_passenger": "ship_passenger",
+        "ships_fishing": "ship_fishing",
+    }
+    for surrogate_id in ships["surrogate_id"]:
+        order = surrogate_gap_fill_order(tables.surrogates, surrogate_id)
+        assert order[1] == "water" and order.index("water") < order.index("uniform")
     raster = np.array([[1, 1], [2, 2]], dtype=np.int16)
     weights = pd.DataFrame(
         {
-            "surrogate_id": ["ships", "water", "water", "uniform", "uniform"],
+            "surrogate_id": ["ships_fishing", "water", "water", "uniform", "uniform"],
             "district_id": [2, 1, 1, 1, 1],
             "cell": [30, 10, 11, 20, 21],
             "weight": [1.0, 1.0, 3.0, 1.0, 1.0],
@@ -274,9 +282,24 @@ def test_a_district_whose_water_has_no_ais_spreads_its_ships_over_that_water() -
     table = pd.DataFrame(
         {"district_id": [1, 2], "province": ["도", "도"], "district": ["가", "나"]}
     )
-    matrix, picks = gridding_matrix("ships", tables, SpatialInputs(table, raster, weights))
+    matrix, picks = gridding_matrix("ships_fishing", tables, SpatialInputs(table, raster, weights))
     assert picks.set_index("district_id")["used_surrogate_id"].to_dict() == {
         1: "water",
-        2: "ships",
+        2: "ships_fishing",
     }
     assert matrix.toarray()[0, [20, 21]].sum() == 0.0
+
+
+def test_a_cells_dust_transport_fraction_is_the_area_mean_of_its_land_cover() -> None:
+    # P21 (fugitive-dust-transport-fraction): a 2 x 2 cell grid, each cell 5 x 5 working pixels.
+    grid = Grid(west=0.0, north=1.0, dx=0.01, nx=2, ny=2)
+    land_cover = np.zeros((10, 10), dtype=int)
+    land_cover[:5, :5] = 10  # tree cover
+    land_cover[:5, 5:] = 40  # cropland
+    land_cover[5:, 5:8] = 10  # three fifths tree cover, two fifths built-up
+    land_cover[5:, 8:] = 50
+    fraction = np.vectorize(lambda c: DUST_TRANSPORT_FRACTION.get(c, 0.0))(land_cover)
+    cells = dust_transport_fraction(fraction, (fraction > 0).astype(float), grid)
+    assert cells[0].tolist() == pytest.approx([0.05, 0.85])
+    # The bottom-left cell has no WorldCover class and keeps all its dust.
+    assert cells[1].tolist() == pytest.approx([1.0, 0.6 * 0.05 + 0.4 * 0.40])

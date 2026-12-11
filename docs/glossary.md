@@ -98,6 +98,16 @@ the group's CAPSS 2021 emissions and constant in every year.
 road traffic or cropland. When a district has none, the next surrogate in its gap-filling order
 is used.
 
+**transportable fraction**: The share of fugitive dust (비산먼지) that escapes the land cover
+it is raised over and stays in the air long enough to travel. Most freshly raised dust settles
+within metres, more so among trees than over bare land. EPA's modeling platform multiplies
+fugitive dust by the fraction of each grid cell's land cover before air quality modeling, and
+this package does the same for the InMAP grid (P21 (fugitive-dust-transport-fraction)). The
+emissions summary keeps the full inventory mass. *Source:* Countess, R. (2003), Reconciling fugitive
+dust emission inventories with ambient measurements, 12th EPA Emission Inventory Conference,
+which tabulates Cowherd and Pace's (2002) fractions by land cover. US EPA (2024), Dust emissions
+in the 2022v1 emissions modeling platform, which applies the fraction to all fugitive dust.
+
 **elevated stack (point source)**: A source released from a stack, for which InMAP computes
 plume rise: power plants, refineries, cement kilns, integrated steelworks. Everything else is
 ground level, on the grid.

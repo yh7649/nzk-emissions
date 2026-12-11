@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+import subprocess
 
 import pandas as pd
 import pytest
@@ -501,4 +502,31 @@ def test_the_inputs_record_whether_the_gcamdata_build_loaded_capss(
     folder, _ = gb.write_gcamdata_inputs(out, checkout, tmp_path / "written", years=YEARS)
     _, manifest = read_activity_folder(folder)
     assert manifest["gcamdata"]["capss_key_rows"] == rows
+    # The list of CAPSS keys is itself a K111 table, so only a build without it counts none.
+    assert manifest["gcamdata"]["k111_tables"] == (0 if text is None else 1)
+    assert "capss_layer" in manifest["gcamdata"]
     assert (folder / manifest["gcamdata"]["recipes"]).is_file()
+
+
+@pytest.mark.parametrize(
+    ("constants", "expected"), [("x <- 1\n", False), ("gcam.KOREA_NONCO2_CAPSS <- 'none'\n", True)]
+)
+def test_the_inputs_record_whether_the_commit_has_the_capss_layer(
+    tmp_path: Path, constants: str, expected: bool
+) -> None:
+    repo = tmp_path / "gcam-kaist9"
+    (repo / "input" / "gcamdata" / "R").mkdir(parents=True)
+    (repo / "input" / "gcamdata" / "R" / "constants_kr.R").write_text(constants, encoding="utf-8")
+    git = ["git", "-C", str(repo), "-c", "user.name=t", "-c", "user.email=t@t"]
+    subprocess.run(["git", "init", "-q", str(repo)], check=True)
+    subprocess.run([*git, "add", "-A"], check=True)
+    subprocess.run([*git, "commit", "-q", "-m", "x"], check=True)
+    assert gb.has_capss_layer(repo) is expected
+    assert gb.has_capss_layer(tmp_path / "not-a-checkout") is None
+    # A folder inside the repository is not its root, so the commit would not be its own.
+    assert gb.has_capss_layer(repo / "input") is None
+    out = tmp_path / "outputs"
+    out.mkdir()
+    assert gb.k111_tables(out) == 0
+    (out / "K111.nonghg_tg_R_en_S_F_Yh.csv").write_text("a\n", encoding="utf-8")
+    assert gb.k111_tables(out) == 1

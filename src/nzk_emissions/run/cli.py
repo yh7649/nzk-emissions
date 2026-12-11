@@ -72,7 +72,7 @@ SPATIAL_RULE_TABLES = ("gcam_kaist_spatial_*.csv", "gcam_kaist_road_class_weight
 STANDALONE_INSTALL = (
     'install the standalone extra: pip install "nzk-emissions[standalone] @ '
     'git+https://github.com/yh7649/nzk-emissions.git@<tag>", or in a checkout '
-    "make install-standalone (it needs read access to APHIAM's repository, which is not public)"
+    "make install-standalone"
 )
 
 

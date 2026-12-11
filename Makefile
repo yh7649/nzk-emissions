@@ -32,7 +32,7 @@ export NZK_EMISSIONS_HOME ?= $(CURDIR)
 #   OUTPUT_DIR=<folder>          where `make all` writes the bundle (default: model_inputs/emissions_bundle)
 #   GCAM_DIR=<path to gcam-v9>   for `make gcam-nonco2-check`
 #   POWER_FACTORS=capss_only|kepco  power's emission factors for every target that builds or
-#                                checks outputs (all, bundle, trend-sensitivity, ef-groups,
+#                                checks outputs (all, bundle, trend-sensitivity, stack-sensitivity, ef-groups,
 #                                gcam-nonco2, gcam-nonco2-check). capss_only: calibrated to CAPSS
 #                                2021 like every other sector. kepco: KEPCO's, from the
 #                                nzk-emissions-kepco plug-in (its non-CO2 files end in _kepco).
@@ -60,7 +60,7 @@ REFERENCE := src/nzk_emissions/reference
 TREND_MULTIPLIERS := $(NZK_EMISSIONS_HOME)/results/diagnostics/ef_groups/gcam_kaist_ef_multipliers_historical_trend.csv
 POWER_OPTION = $(if $(POWER_FACTORS),--power-factors $(POWER_FACTORS),)
 
-.PHONY: help install all inputs activity require-activity bundle trend-sensitivity \
+.PHONY: help install all inputs activity require-activity bundle trend-sensitivity stack-sensitivity \
 	install-standalone require-input \
 	ef-groups ef-groups-check capss-editions gcam-emissions gcam-nonco2 gcamdata-tables \
 	gcam-nonco2-check \
@@ -111,6 +111,13 @@ trend-sensitivity: $(SURROGATE_WEIGHTS)  ## The historical-trend sensitivity run
 	@test -f $(TREND_MULTIPLIERS) || { echo "$(TREND_MULTIPLIERS) is missing; run make ef-groups first."; exit 1; }
 	$(PYTHON_INTERPRETER) -m nzk_emissions.spatial.bundle --ef-multipliers $(TREND_MULTIPLIERS) \
 		--output-dir $(NZK_EMISSIONS_HOME)/model_inputs/historical_trend_sensitivity $(POWER_OPTION)
+
+# P19 (stack-height-sensitivity): every stack 30% lower and 30% higher, masses unchanged.
+stack-sensitivity: $(SURROGATE_WEIGHTS)  ## The stack-height sensitivity runs: every stack's height x 0.7 and x 1.3 (P19, stack-height-sensitivity)
+	$(PYTHON_INTERPRETER) -m nzk_emissions.spatial.bundle --stack-height-scale 0.7 \
+		--output-dir $(NZK_EMISSIONS_HOME)/model_inputs/stack_height_sensitivity/minus_30 $(POWER_OPTION)
+	$(PYTHON_INTERPRETER) -m nzk_emissions.spatial.bundle --stack-height-scale 1.3 \
+		--output-dir $(NZK_EMISSIONS_HOME)/model_inputs/stack_height_sensitivity/plus_30 $(POWER_OPTION)
 
 ##@ Spatial allocation (spatial/)
 

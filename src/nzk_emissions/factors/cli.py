@@ -8,8 +8,8 @@ factor table. The bundle build does not run this. It calibrates each scenario it
 
 Reads: the grouping tables, the multiplier table and the expected factor table
 (``reference/``), the workspace activity table (made by ``make activity``, ``run/activity.py``),
-CAPSS 2021 and 2015 (``data/raw/capss/``, fetched by ``make inputs``, ``run/input_files.py``),
-and GCAM-KAIST's own emissions when present (``data/interim/gcam_emissions_by_sector/``, made by
+CAPSS 2021 (with the 2022 refinery process rows, C29) and 2015 (``data/raw/capss/``, fetched by
+``make inputs``, ``run/input_files.py``), and GCAM-KAIST's own emissions when present (``data/interim/gcam_emissions_by_sector/``, made by
 ``make gcam-emissions``).
 Writes: ``results/diagnostics/ef_groups/`` (``gcam_kaist_ef_*.csv``, the candidate
 ``gcam_kaist_ef_expected.csv`` and ``gcam_kaist_ef_groups.metadata.json``), read by people
@@ -77,7 +77,7 @@ from nzk_emissions.factors.power_factors import (
     add_power_factors_option,
     load_power_factors,
 )
-from nzk_emissions.factors.projection import project, technology_factors
+from nzk_emissions.factors.projection import project, technology_factors, trajectory_inputs
 from nzk_emissions.factors.tables import (
     EMISSION_METHODS,
     TECHNOLOGY_KEY,
@@ -185,12 +185,15 @@ def build_ef_groups(  # noqa: PLR0915
         gcam_emissions_by_group=gcam_emissions_by_group if not gcam_emissions.empty else None,
         expected=expected,
     )
+    trajectories, open_sea_share = trajectory_inputs(tables.groups, capss, tables.capss_rules)
     projection = project(
         group_factors,
         totals,
         ef_multipliers,
         members=members,
         uncalibrated_mass=grouped.uncalibrated_mass,
+        trajectories=trajectories,
+        open_sea_share=open_sea_share,
     )
     technology = technology_factors(
         group_factors,

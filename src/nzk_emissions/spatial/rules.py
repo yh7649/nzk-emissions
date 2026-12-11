@@ -3,27 +3,34 @@
 Each emission group has one spatial rule: whether it is released from stacks (``point``) or at
 ground level (``grid``), where its district shares come from (``district_basis``), which
 surrogate spreads it within a district, and, for stacks, which facility type it goes to. The
-surrogate table links each surrogate to a gap-filling one, ending at ``uniform``.
+surrogate table links each surrogate to a gap-filling one, ending at ``uniform``. The category
+placement table moves some CAPSS categories of a group elsewhere: a stack group's fugitive rows to
+the ground, a ground-level group's kiln rows to the cement stacks, or a ground-level group's
+rows to another surrogate. It also marks fugitive dust, which reaches InMAP only in part.
 
 Reads: from ``reference/``, ``gcam_kaist_spatial_rules.csv``,
 ``gcam_kaist_spatial_surrogates.csv``, ``gcam_kaist_road_class_weights.csv``,
-``gcam_kaist_stack_defaults.csv`` and ``gcam_kaist_point_facilities.csv`` (packaged, edited by
-hand). For the check, also the emission factor groups (``factors/tables.py``) and the source list
-(``sources.py``).
+``gcam_kaist_stack_defaults.csv``, ``gcam_kaist_point_facilities.csv`` and
+``gcam_kaist_spatial_category_rules.csv`` (packaged, edited by hand). For the check, also the
+emission factor groups (``factors/tables.py``) and the source list (``sources.py``).
 Writes: nothing. ``make validate`` runs the check, and ``surrogates.py``, ``allocation.py`` and
 ``bundle.py`` use the tables.
-Decisions: P5 (spatial-surrogates), P10 (elevated-sources), P13 (stack-parameters)
+Decisions: P5 (spatial-surrogates), P8 (ships-near-coast-and-at-sea), P10 (elevated-sources),
+P13 (stack-parameters), P20 (rural-burning-off-population), P21 (fugitive-dust-transport-fraction),
+C24 (ammonia-slip)
 """
 
 from __future__ import annotations
 
 import argparse
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
+import re
 
 import numpy as np
 import pandas as pd
 
+from nzk_emissions.config.constants import CAPSS_POLLUTANTS
 from nzk_emissions.config.paths import REFERENCE_DIR
 from nzk_emissions.spatial.grid import EMISSIONS_GRID
 
@@ -32,6 +39,7 @@ SURROGATES_FILENAME = "gcam_kaist_spatial_surrogates.csv"
 ROAD_WEIGHTS_FILENAME = "gcam_kaist_road_class_weights.csv"
 STACK_DEFAULTS_FILENAME = "gcam_kaist_stack_defaults.csv"
 FACILITIES_FILENAME = "gcam_kaist_point_facilities.csv"
+CATEGORY_RULES_FILENAME = "gcam_kaist_spatial_category_rules.csv"
 
 RULE_COLUMNS = (
     "group_id",
@@ -73,6 +81,16 @@ FACILITY_COLUMNS = (
     "stack_source",
     "note",
 )
+CATEGORY_RULE_COLUMNS = (
+    "rule_id",
+    "capss_level1",
+    "capss_level2",
+    "capss_level3",
+    "pollutants",
+    "placement",
+    "target",
+    "note",
+)
 
 # P10 (elevated-sources): a rule's allocation_geometry says stack (point) or ground level (grid).
 # "none" is for the bookkeeping groups that emit nothing on site.
@@ -95,6 +113,18 @@ SURROGATE_KINDS = {
     "water",
     "uniform",
 }
+# P10 (elevated-sources): where a CAPSS category's share of a group goes instead of the group's
+# own rule. ground: a stack group's fugitive rows, at ground level on its surrogate. stack: a
+# ground-level group's rows, on the district's facilities of the target chain. surrogate: a
+# ground-level group's rows, on the target surrogate (P8, P20). dust: P21
+# (fugitive-dust-transport-fraction), a ground-level group's fugitive dust rows, on the group's
+# own surrogate times each cell's transportable fraction.
+PLACEMENTS = {"ground", "stack", "surrogate", "dust"}
+# The placements that name no target.
+UNTARGETED_PLACEMENTS = {"ground", "dust"}
+# A facility_type may be a chain, "power_coal|cement": the first type (or its family) a district
+# has wins.
+CHAIN_SEPARATOR = "|"
 # Every gap-filling order must end here, so every district always has somewhere to put mass.
 TERMINAL_SURROGATE = "uniform"
 ROAD_SELECTORS = {"ldv", "hdv", "bus", "all"}
@@ -104,15 +134,25 @@ class SpatialRuleError(ValueError):
     """Raised when the spatial reference tables are inconsistent."""
 
 
+def _no_category_rules() -> pd.DataFrame:
+    return pd.DataFrame(columns=list(CATEGORY_RULE_COLUMNS))
+
+
 @dataclass
 class SpatialTables:
-    """The five packaged spatial tables, every cell read as text."""
+    """The six packaged spatial tables, every cell read as text."""
 
     rules: pd.DataFrame
     surrogates: pd.DataFrame
     road_weights: pd.DataFrame
     stack_defaults: pd.DataFrame
     facilities: pd.DataFrame
+    category_rules: pd.DataFrame = field(default_factory=_no_category_rules)
+
+
+def facility_chain(facility_type: str) -> list[str]:
+    """The facility types of a rule's ``facility_type``, in the order they are tried."""
+    return [t for t in facility_type.split(CHAIN_SEPARATOR) if t]
 
 
 def _read(path: Path, columns: tuple[str, ...]) -> pd.DataFrame:
@@ -124,13 +164,14 @@ def _read(path: Path, columns: tuple[str, ...]) -> pd.DataFrame:
 
 
 def load_spatial_tables(reference_dir: Path = REFERENCE_DIR) -> SpatialTables:
-    """Read the five tables, keeping only the expected columns, and fail if one is missing."""
+    """Read the six tables, keeping only the expected columns, and fail if one is missing."""
     return SpatialTables(
         rules=_read(reference_dir / RULES_FILENAME, RULE_COLUMNS),
         surrogates=_read(reference_dir / SURROGATES_FILENAME, SURROGATE_COLUMNS),
         road_weights=_read(reference_dir / ROAD_WEIGHTS_FILENAME, ROAD_COLUMNS),
         stack_defaults=_read(reference_dir / STACK_DEFAULTS_FILENAME, STACK_DEFAULT_COLUMNS),
         facilities=_read(reference_dir / FACILITIES_FILENAME, FACILITY_COLUMNS),
+        category_rules=_read(reference_dir / CATEGORY_RULES_FILENAME, CATEGORY_RULE_COLUMNS),
     )
 
 
@@ -187,6 +228,9 @@ def validate_spatial_tables(  # noqa: PLR0912
             raise SpatialRuleError(
                 f"{row.surrogate_id}: unknown sources {files - source_file_ids}"
             )
+        # P8 (ships-near-coast-and-at-sea): each ship surrogate is one vessel class's AIS layer.
+        if row.kind == "ship_density" and len(files) != 1:
+            raise SpatialRuleError(f"{row.surrogate_id}: a ship surrogate reads one AIS layer")
         if row.kind == "osm_roads" and row.selector not in ROAD_SELECTORS:
             raise SpatialRuleError(f"{row.surrogate_id}: road selector must be {ROAD_SELECTORS}")
 
@@ -232,8 +276,10 @@ def validate_spatial_tables(  # noqa: PLR0912
             )
         if (row.allocation_geometry == "point") != bool(row.facility_type):
             raise SpatialRuleError(f"{where}: point rules, and only they, name a facility type")
-        if row.facility_type and row.facility_type not in facility_types:
-            raise SpatialRuleError(f"{where}: no stack defaults for {row.facility_type}")
+        # C24 (ammonia-slip): a chain such as power_coal|cement needs defaults for every type.
+        lacking = set(facility_chain(row.facility_type)) - facility_types
+        if lacking:
+            raise SpatialRuleError(f"{where}: no stack defaults for {sorted(lacking)}")
         if (row.allocation_geometry == "point") != (
             row.unlisted_allocation in UNLISTED_ALLOCATIONS
         ):
@@ -265,6 +311,65 @@ def validate_spatial_tables(  # noqa: PLR0912
         and lon.between(EMISSIONS_GRID.west, EMISSIONS_GRID.east).all()
     ):
         raise SpatialRuleError("facility coordinates fall outside the emissions grid")
+    _validate_category_rules(tables.category_rules, known, facility_types)
+
+
+def _validate_category_rules(
+    category_rules: pd.DataFrame, surrogate_ids: set[str], facility_types: set[str]
+) -> None:
+    """Fail on a category placement row that could not be applied (P10, elevated-sources).
+
+    Which groups a row touches depends on CAPSS, so ``check_placements`` checks that part when
+    the build has mapped CAPSS 2021.
+    """
+    if category_rules["rule_id"].duplicated().any():
+        raise SpatialRuleError("category placement rule_id repeats")
+    for row in category_rules.itertuples(index=False):
+        where = f"category placement {row.rule_id}"
+        for column in ("capss_level1", "capss_level2", "capss_level3"):
+            try:
+                re.compile(getattr(row, column))
+            except re.error as error:
+                raise SpatialRuleError(f"{where}: bad {column} pattern ({error})") from error
+        pollutants = set(row.pollutants.split("|"))
+        if row.pollutants != "*" and not pollutants <= set(CAPSS_POLLUTANTS):
+            raise SpatialRuleError(
+                f"{where}: unknown pollutants {pollutants - set(CAPSS_POLLUTANTS)}"
+            )
+        if row.placement not in PLACEMENTS:
+            raise SpatialRuleError(f"{where}: placement must be one of {sorted(PLACEMENTS)}")
+        if (row.placement in UNTARGETED_PLACEMENTS) == bool(row.target):
+            raise SpatialRuleError(
+                f"{where}: stack and surrogate need a target, ground and dust none"
+            )
+        if row.placement == "stack" and set(facility_chain(row.target)) - facility_types:
+            raise SpatialRuleError(f"{where}: no stack defaults for {row.target}")
+        if row.placement == "surrogate" and row.target not in surrogate_ids:
+            raise SpatialRuleError(f"{where}: unknown surrogate {row.target}")
+
+
+def placement_key(placement: str, target: str) -> str:
+    """How a placement is named in the allocation: ``ground``, ``dust``, ``stack:cement``, ..."""
+    return placement if placement in UNTARGETED_PLACEMENTS else f"{placement}:{target}"
+
+
+def check_placements(placed: dict[str, set[str]], rules: pd.DataFrame) -> None:
+    """Fail where a category placement touches a group it cannot apply to (P10).
+
+    ``placed`` lists, per group, the placement keys its CAPSS 2021 rows took. ``ground`` moves a
+    stack group's rows to the ground, so it only applies to point groups. ``stack``,
+    ``surrogate`` and ``dust`` move a ground-level group's rows, so they only apply to grid
+    groups.
+    """
+    geometry = dict(zip(rules["group_id"], rules["allocation_geometry"]))
+    for group_id, keys in placed.items():
+        for key in keys:
+            wanted = "point" if key == "ground" else "grid"
+            if geometry.get(group_id) != wanted:
+                raise SpatialRuleError(
+                    f"category placement {key} reaches {group_id}, a "
+                    f"{geometry.get(group_id, 'unknown')} group. It applies to {wanted} groups only"
+                )
 
 
 def facility_stacks(facilities: pd.DataFrame, defaults: pd.DataFrame) -> pd.DataFrame:
@@ -303,7 +408,8 @@ def main(argv: list[str] | None = None) -> None:
     validate_spatial_tables(tables, load_ef_tables().groups, set(load_sources()["file_id"]))
     print(
         f"spatial tables valid: {len(tables.rules)} group rules, "
-        f"{len(tables.surrogates)} surrogates, {len(tables.facilities)} facilities"
+        f"{len(tables.surrogates)} surrogates, {len(tables.facilities)} facilities, "
+        f"{len(tables.category_rules)} category placements"
     )
 
 

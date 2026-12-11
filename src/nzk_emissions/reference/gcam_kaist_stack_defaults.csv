@@ -1,8 +1,8 @@
 facility_type,stack_height_m,stack_diameter_m,exit_gas_temperature_k,exit_gas_velocity_m_s,source
-power_coal,150,6.5,363,19.1,"Median of 45 matched KEPCO coal stacks (CREA 2021 South Korea appendix 2, table in nzk-emissions-kepco)."
-power_gas,60,6.0,373,18.0,Assumption: heat-recovery steam generator stack of a combined-cycle unit.
-power_oil,120,5.0,423,15.0,Assumption: oil-fired steam unit.
-power_biomass,100,4.0,413,15.0,Assumption: SRF or wood-fired steam unit.
-cement,100,4.0,423,15.0,Assumption: main stack of a preheater kiln after the bag filter.
-steel_integrated,120,6.0,423,15.0,Assumption: sinter and blast-furnace stove stacks dominate the mass.
-refinery,80,3.0,473,10.0,Assumption: process heater and FCC stacks.
+power_coal,150,6.5,363,18.59,"Median of the 49 KEPCO coal units matched in CREA (2021) appendix 2 Table A2, each unit counted once (table in nzk-emissions-kepco)."
+power_gas,80,7.2,352.35,20.54,"Greenpeace East Asia (2026), 허가된 오염의 대가, 보이지 않는 청구서, Appendix 2.2 Table 11: the planned Yongin LNG combined-cycle cluster, from its environmental impact assessment (본안 9.2.2) adjusted toward operating LNG plants."
+power_oil,77.08,3.08,416.5,12.98,"US proxy: US EPA 2016v1 platform default stacks (ge_dat/point/pstk_13nov2018_v1.txt), SCC 10100401, residual oil boiler, normal firing."
+power_biomass,69.52,2.16,427.3,20.37,"US proxy: US EPA 2016v1 platform default stacks (ge_dat/point/pstk_13nov2018_v1.txt), SCC 10101201, solid waste boiler (SRF)."
+cement,40.84,2.74,406.9,13.14,"US proxy: US EPA 2016v1 platform default stacks (ge_dat/point/pstk_13nov2018_v1.txt), SCC 30500623, preheater/precalciner kiln."
+steel_integrated,150,8.0,412,12.0,"Park et al. (2023), Elementa 11:00105, supplement Table S3, Hyundai Steel Dangjin: site average from CAPSS 2016."
+refinery,42.28,2.16,522.6,16.22,"US proxy: US EPA 2016v1 platform default stacks (ge_dat/point/pstk_13nov2018_v1.txt), SCC 30600201, fluid catalytic cracking unit."

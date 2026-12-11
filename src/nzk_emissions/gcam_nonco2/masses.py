@@ -14,15 +14,15 @@ Where CAPSS gives a biomass group's PM2.5 but not its BC, the group takes BC and
 fractions of that PM2.5 (``gcam_kaist_nonco2_pm25_fractions.csv``).
 
 Reads: one CAPSS edition per year (``data/raw/capss/``, from ``make capss-editions``, read
-through ``capss_editions``), ``gcam_kaist_nonco2_edition_splices.csv`` and
-``gcam_kaist_nonco2_pm25_fractions.csv`` (packaged, ``reference/``), and
-the factor tables and the activity grouped into factor groups (``factors/``, passed in by ``cli``).
+through ``capss_editions``), with 2021 taking its refinery process rows from the 2022 edition
+(C29), ``gcam_kaist_nonco2_edition_splices.csv`` and ``gcam_kaist_nonco2_pm25_fractions.csv``
+(packaged, ``reference/``), and the factor tables and the activity grouped into factor groups (``factors/``, passed in by ``cli``).
 Writes: nothing. It returns each year's group status and technology masses to ``cli``, which
 writes them as ``gcam_kaist_nonco2_group_status.csv`` and ``gcam_kaist_nonco2_technology_mass.csv``
 and passes the masses on to ``calibration_year_emissions``.
 Decisions: N1 (each-year-from-its-own-edition), N6 (edition-zero-is-a-gap), N13
-(cars-and-rvs-pooled-before-2007), C23 (fishing-and-leisure-boats-on-domestic-fuel), K1
-(power-kepco-factors), C10 (proxy-factors-for-new-technologies), C13 (not-emitted-overrides), N23
+(cars-and-rvs-pooled-before-2007), C23 (fishing-and-leisure-boats-on-domestic-fuel), C29
+(refinery-categories-capss-2022-removes), K1 (power-kepco-factors), C10 (proxy-factors-for-new-technologies), C13 (not-emitted-overrides), N23
 (biomass-bc-oc-shares-of-pm25)
 """
 
@@ -354,6 +354,9 @@ def year_input_emissions(
     frame, edition = ce.read_edition(capss_path)
     if edition.year != year:
         raise NonCO2FilesError(f"{capss_path.name} is the {edition.year} edition, not {year}")
+    # C29 (refinery-categories-capss-2022-removes): in 2021 only, the refinery process rows come
+    # from the 2022 edition. The earlier calibration years keep their own editions.
+    frame = ce.splice_base_edition(frame, edition)
     mass = ce.group_mass(frame, edition, tables.capss_rules)
     cover = ce.coverage(base_edition, edition)
     members = grouped.members.loc[
