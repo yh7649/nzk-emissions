@@ -198,10 +198,10 @@ def future_coefficients(
     calibration years' rule (``contribution_sum``: N5, no-estimate-does-not-block, and N8,
     new-species-write-resolved-part).
 
-    Candidates are the technologies the activity extract shows running after 2021 (GCAM-KAIST's
-    databases: two scenarios, to 2050). A technology that runs only in another scenario, or
-    first after 2050, gets no read-in and keeps GCAM's own coefficient (docs/gcam_nonco2.md,
-    "New technologies").
+    Candidates are the technologies the activity extract shows running after 2021 (two
+    scenarios, read to 2050 although GCAM-KAIST runs to 2100). A technology that runs only in
+    another scenario, or first after 2050, gets no read-in and keeps GCAM's own coefficient
+    (docs/gcam_nonco2.md, "New technologies").
     """
     base_edition = next(t for t in per_year if t.year == BASE_YEAR)
     lookup = base_edition.group_status.set_index(["group_id", "pollutant"])

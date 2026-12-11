@@ -102,5 +102,12 @@ choices are still open inside decided rows: the stack-placement edge cases
 - **APHIAM reads bundle version 2.** Its reader must accept the changes in
   [`bundle.md`](bundle.md) §3 before its Korea configuration pins this release.
 - **An end-to-end run from a clean clone**, through APHIAM, on the full scenarios.
+- **Run to 2100** (F2 (past-source-years-scale-with-population)). GCAM-KAIST runs to 2100, but
+  APHIAM's Korea configuration asks for activity to 2050 (`ACTIVITY_YEARS`), the bundle writes
+  to 2050 (`BUNDLE_YEARS`), and the non-CO2 step reads activity to 2050. Extend APHIAM first,
+  then this package, then P3, P4 and the README's 2050 lines. Years past a source's own
+  projections scale with GCAM's population. Before that is built, the project owner sets which
+  sources end before 2100, which GCAM population series scales them, and which join keeps the
+  value and the slope continuous where they meet.
 - **Power from MACRO.** GCAM-KAIST's power sectors are the interim source for projected power
   emissions until the NZK-APHIAM MACRO power model is ready (S4 (gcam-power-sectors-until-macro)).

@@ -8,7 +8,7 @@ Writes: nothing.
 Decisions: S2 (base-year-2021), S3 (capss-2021-match-not-a-test), N3
 (years-before-capss-keep-gcam), P1 (grid-format-and-boundaries), K10 (kepco-as-plugin), N11
 (power-2021-capss-by-default), C29 (refinery-categories-capss-2022-removes), C22
-(ships-and-flights-on-international-fuel)
+(ships-and-flights-on-international-fuel), F2 (past-source-years-scale-with-population)
 """
 
 from __future__ import annotations
@@ -42,9 +42,10 @@ OUT_OF_SAMPLE_YEAR = 2015
 # listed and keep GCAM-KAIST's own values.
 CALIBRATION_YEARS = (2005, 2010, 2015, 2021)
 
-# Every GCAM period after the last calibration year. Read-in coefficients and read-in overrides
-# are constants from 2021, so the non-CO2 files write them to GCAM's last period, not to the end of
-# the activity the build reads (2050 for GCAM-KAIST's databases).
+# Every GCAM period after the last calibration year, to 2100, GCAM-KAIST's last period
+# (F2 (past-source-years-scale-with-population)). Read-in coefficients and read-in overrides are
+# constants from 2021, so the non-CO2 files write them to every one of these periods. The
+# activity APHIAM reads and the bundle stop at 2050 for now (ACTIVITY_YEARS, BUNDLE_YEARS).
 FUTURE_MODEL_YEARS = tuple(range(2025, 2101, 5))
 
 # The years APHIAM's Korea region config asks its GCAM reader for.

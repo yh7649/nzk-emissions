@@ -27,6 +27,7 @@ Nothing. Every step (`run/`, `factors/`, `spatial/` and `gcam_nonco2/`) imports 
    - `BASE_YEAR = 2021`, the year every factor is calibrated on.
    - `OUT_OF_SAMPLE_YEAR = 2015`, the year the 2021 factors are tested on.
    - `CALIBRATION_YEARS`, the years the non-CO2 files for GCAM-KAIST write from CAPSS.
+   - `FUTURE_MODEL_YEARS`, GCAM's periods after 2021, to 2100, GCAM-KAIST's last.
    - `BUNDLE_YEARS`, the years the bundle writes by default (2021, then every 5 years to 2050).
    - `CAPSS_POLLUTANTS`, the nine species CAPSS reports.
    - `INMAP_FIELDS`, the five of them InMAP takes (NOx, SOx, NH3, VOCs, PM2.5). The bundle
@@ -41,15 +42,16 @@ Nothing. Every step (`run/`, `factors/`, `spatial/` and `gcam_nonco2/`) imports 
 
 | Decision | Status | Where in the code |
 | --- | --- | --- |
-| [N3 (years-before-capss-keep-gcam)](../../../docs/decisions.csv#L88) | decided | `constants.py`: `CALIBRATION_YEARS` |
+| [F2 (past-source-years-scale-with-population)](../../../docs/decisions.csv#L64) | decided | `constants.py`: `FUTURE_MODEL_YEARS` (the population scaling is not built yet) |
+| [N3 (years-before-capss-keep-gcam)](../../../docs/decisions.csv#L89) | decided | `constants.py`: `CALIBRATION_YEARS` |
 
 `constants.py` also holds the values of decisions that other folders apply.
 [S2 (base-year-2021)](../../../docs/decisions.csv#L3) and
 [S3 (capss-2021-match-not-a-test)](../../../docs/decisions.csv#L4) set `BASE_YEAR` and
 `OUT_OF_SAMPLE_YEAR`, applied in `factors/`.
-[P1 (grid-format-and-boundaries)](../../../docs/decisions.csv#L64) sets the `EMISSIONS_GRID_*`
+[P1 (grid-format-and-boundaries)](../../../docs/decisions.csv#L65) sets the `EMISSIONS_GRID_*`
 values, applied in `spatial/`. [K10 (kepco-as-plugin)](../../../docs/decisions.csv#L62) and
-[N11 (power-2021-capss-by-default)](../../../docs/decisions.csv#L96) set `POWER_FACTORS`,
+[N11 (power-2021-capss-by-default)](../../../docs/decisions.csv#L97) set `POWER_FACTORS`,
 applied in `factors/` and `gcam_nonco2/`.
 
 ## Start reading at
