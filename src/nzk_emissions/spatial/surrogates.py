@@ -6,7 +6,7 @@ ships. Every layer is first accumulated on the 0.002-degree working grid, then s
 (district, 0.01-degree cell) pairs. Weights are stored raw. ``allocation.py`` normalizes them
 within each district and walks the surrogate gap-filling order (primary,
 secondary, ..., uniform) when a district has none of a layer. One vintage of each layer serves
-every year. This is the slow step (about 7 GB of memory). It runs only when the weights are
+every year. This is the slow step (about 5 GB of memory). It runs only when the weights are
 missing or older than the spatial reference tables.
 
 Reads: the map layers under ``data/raw/spatial/`` (``sources.py``) and the spatial tables
@@ -673,44 +673,48 @@ def build_surrogates(  # noqa: PLR0912, PLR0915
             )
             for name, surface in binned.items():
                 (dust if name in dust else surfaces)[name] += surface
+        del binned  # the last tile's layers, already added in
     dust_fraction = dust_transport_fraction(dust["fraction_sum"], dust["samples"])
+    # Each surface is summed into (district, cell) weights as soon as it is complete, and the
+    # full-resolution arrays (about 110 MB each) are let go once used, so they are not all held
+    # in memory at once.
+    weight_tables = {
+        sid: district_cell_weights(surface, districts, sid) for sid, surface in surfaces.items()
+    }
+    del surfaces, dust
 
     # Every other surrogate kind is built on its own, but the road layers are built together.
     roads = tables.surrogates.loc[tables.surrogates["kind"] == "osm_roads"]
     road_surfaces = _road_layers(raw_dir, tables.road_weights) if not roads.empty else {}
     for row in tables.surrogates.itertuples(index=False):
-        if row.kind == "landcover":
-            continue
         if row.kind == "raster_sum":
             path = source_path(sources, row.source_file_ids, raw_dir)
-            surfaces[row.surrogate_id] = _bin_raster(path, {"v": lambda v: np.clip(v, 0, None)})[
-                "v"
-            ]
+            surface = _bin_raster(path, {"v": lambda v: np.clip(v, 0, None)})["v"]
         elif row.kind == "osm_roads":
-            surfaces[row.surrogate_id] = road_surfaces[row.selector]
+            surface = road_surfaces[row.selector]
         elif row.kind == "osm_polygons":
-            surfaces[row.surrogate_id] = _osm_polygons(raw_dir, row.selector)
+            surface = _osm_polygons(raw_dir, row.selector)
         elif row.kind == "osm_points":
-            surfaces[row.surrogate_id] = _osm_points(raw_dir, row.selector)
+            surface = _osm_points(raw_dir, row.selector)
         elif row.kind == "osm_lines":
-            surfaces[row.surrogate_id] = _osm_lines(raw_dir, row.selector)
+            surface = _osm_lines(raw_dir, row.selector)
         elif row.kind == "ship_density":
             file_id = row.source_file_ids
-            surfaces[row.surrogate_id], ship_inside[file_id], ship_spikes[file_id] = _ship_layer(
+            surface, ship_inside[file_id], ship_spikes[file_id] = _ship_layer(
                 file_id, raw_dir, output_dir / "shipdensity", districts, eez
             )
         elif row.kind == "water":
-            surfaces[row.surrogate_id] = water_surface(districts)
+            surface = water_surface(districts)
         elif row.kind == "uniform":
             # The end of every gap-filling order: every land pixel and every open-sea pixel weighs the same.
-            surfaces[row.surrogate_id] = (
-                districts.land | (districts.raster == OPEN_SEA_ID)
-            ).astype(float)
+            surface = (districts.land | (districts.raster == OPEN_SEA_ID)).astype(float)
+        else:
+            continue  # landcover, done in the WorldCover pass above
+        weight_tables[row.surrogate_id] = district_cell_weights(
+            surface, districts, row.surrogate_id
+        )
 
-    weights = pd.concat(
-        [district_cell_weights(surfaces[sid], districts, sid) for sid in surfaces],
-        ignore_index=True,
-    )
+    weights = pd.concat(weight_tables.values(), ignore_index=True)
     # Per surrogate and district: total weight and number of cells. A district missing here has
     # none of that layer and falls back along the gap-filling order in allocation.py.
     coverage = (
@@ -735,7 +739,7 @@ def build_surrogates(  # noqa: PLR0912, PLR0915
                 )
             ).sum()
         )
-        for sid in surfaces
+        for sid in weight_tables
     }
     metadata: dict[str, object] = {
         "dataset": "GCAM-KAIST spatial surrogate weights",
@@ -749,7 +753,7 @@ def build_surrogates(  # noqa: PLR0912, PLR0915
         },
         "working_grid_dx_degrees": WORKING_GRID.dx,
         "districts": int(len(districts.table)),
-        "surrogates": sorted(surfaces),
+        "surrogates": sorted(weight_tables),
         "districts_without_weight": missing,
         "ship_density_share_of_eez_inside_grid": {k: round(v, 4) for k, v in ship_inside.items()},
         "ais_spikes_removed": {

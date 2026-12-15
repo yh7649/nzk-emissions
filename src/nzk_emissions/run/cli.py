@@ -191,7 +191,7 @@ def build(
     # Step 3: the surrogate weights (how a district's emissions spread over the grid) depend
     # only on the maps and rules, not on the scenario, so they are built once and reused.
     if not weights_are_current():
-        print("building the spatial surrogate weights (about 7 GB of memory)")
+        print("building the spatial surrogate weights (about 5 GB of memory)")
         surrogates.build_surrogates()
     # Step 4: factors calibrated on each scenario's own 2021 activity (C2,
     # calibrate-each-scenario-on-its-own-2021), national masses per group and year, allocated to

@@ -62,7 +62,7 @@ packaged tables agree with each other), `make inputs` (fetch CAPSS and the open 
 `make surrogates` (the map weights), `make facilities-check` (rebuild the facility table) and
 `make capss-editions` (every CAPSS edition and its diagnostics).
 
-You need Python 3.11 or newer, about 2 GB of disk for downloads and 7 GB of memory.
+You need Python 3.11 or newer, about 2 GB of disk for downloads and 5 GB of memory.
 
 1. Install:
 

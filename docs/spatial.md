@@ -268,7 +268,7 @@ plume rise too. Each bundle's `diagnostics/run_options.json` records its scale.
 The folder README ([`src/nzk_emissions/spatial/README.md`](../src/nzk_emissions/spatial/README.md))
 lists every file. District shares, gridding and stacks are in `allocation.py`
 (`district_shares`, `gridding_matrix`, `point_allocation`, `allocate`). The surrogate weights are
-in `surrogates.py` (`make surrogates`, run once, about 7 GB of memory), and the loop over
+in `surrogates.py` (`make surrogates`, run once, about 5 GB of memory), and the loop over
 scenario-years and the files in `bundle.py` (`build_bundle`). The rules are data.
 `gcam_kaist_spatial_rules.csv` gives each group its geometry, district basis and surrogate, and
 `gcam_kaist_spatial_surrogates.csv` gives each surrogate's gap-filling order.

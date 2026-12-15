@@ -124,7 +124,7 @@ stack-sensitivity: $(SURROGATE_WEIGHTS)  ## The stack-height sensitivity runs: e
 $(SURROGATE_WEIGHTS): $(wildcard $(REFERENCE)/gcam_kaist_spatial_*.csv) $(REFERENCE)/gcam_kaist_road_class_weights.csv
 	$(PYTHON_INTERPRETER) -m nzk_emissions.spatial.surrogates
 
-surrogates:  ## Rebuild the per-district surrogate weights on the 0.01-degree grid (about 7 GB RAM)
+surrogates:  ## Rebuild the per-district surrogate weights on the 0.01-degree grid (about 5 GB RAM)
 	$(PYTHON_INTERPRETER) -m nzk_emissions.spatial.surrogates
 
 facilities-check:  ## Rebuild the facility table from GPPD and OpenStreetMap (coal stacks copied, not rebuilt), and fail if it differs
