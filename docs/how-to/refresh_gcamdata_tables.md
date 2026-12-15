@@ -203,14 +203,16 @@ devtools::test(filter = "capss")
   - `KOR_nonco2_capss_activity_basis.csv` and `basis_gcam_value` in the rows file are where a
     data refresh shows. Their changes should match what changed in GCAM-KAIST's energy data.
   - `KOR_nonco2_capss_members.csv` changes only if GCAM-KAIST added or removed a technology.
-  - nzk-emissions' `results/gcam_nonco2/gcam_kaist_nonco2_checks.csv` has one row per year
-    and pollutant. `after_over_capss` is South Korea's total once the CAPSS files are loaded,
-    over CAPSS's total. It is above 1 where GCAM-KAIST keeps its own values for sources CAPSS
-    has no estimate for. On the build of the first CAPSS pull request it was about 1.00 for
-    PM10 and PM2.5, 1.01 for NH3, 1.02 to 1.03 for NOx, 1.05 to 1.20 for SOx, 1.09 to 1.11 for
-    VOCs, 1.32 to 1.40 for CO, and 1.15 to 1.53 for BC. A large move from those means some
-    source moved between CAPSS and GCAM-KAIST's own values. Find which before you open the
-    pull request.
+  - nzk-emissions' `results/gcam_nonco2/gcam_kaist_nonco2_checks.csv` has one row per year and
+    pollutant. `after_over_capss` is South Korea's total once the CAPSS files are loaded, over
+    CAPSS's total. It is above 1 where GCAM-KAIST keeps its own values for sources CAPSS has no
+    estimate for. On a December 2026 build it was about 1.00 for PM10 and PM2.5, 1.01 for NH3,
+    1.00 to 1.01 for SOx, 1.02 to 1.03 for NOx, 1.06 to 1.08 for VOCs, and 1.15 (2021) and 1.53
+    (2015) for BC. CO was 1.03 to 1.04 in 2015 and 2021, and 1.32 to 1.34 in 2005 and 2010.
+    Earlier builds gave higher CO, SOx and VOCs, because the check took coal, oil and gas
+    production from L111's masses instead of the factors gcamdata writes. A large move from
+    these means some source moved between CAPSS and GCAM-KAIST's own values. Find which before
+    you open the pull request.
 
 ## 6. Open one data-only pull request
 

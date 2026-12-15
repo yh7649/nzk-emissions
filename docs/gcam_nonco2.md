@@ -156,15 +156,21 @@ from the level-1 and level-2 emissions tables before K111. Some of those stop ea
 residue burning and forest fires stop after 2005, and grass fires after 2015. GCAM carries each one's
 last emission coefficient forward, so the later years here take that year's mass over its
 driver times the later year's driver. Crop residue burning BC and OC after 2005 are
-`L2112.AWB_BCOC_EmissCoeff` x crop production. A G value counts as present only when it is
-above 0.
+`L2112.AWB_BCOC_EmissCoeff` x crop production. Resource production (coal, crude oil and
+natural gas) is the one level-1 exception. gcamdata's L112 replaces a fossil resource's emission
+factor above its threshold with the median factor of the top producers, so L111's mass is not
+what GCAM emits. Its G is the factor gcamdata writes (`L201.nonghg_res`) x the production
+instead. For Korea's coal in 2021 that is 1.8 kt of CO, where L111 holds 258 kt. A G value counts
+as present only when it is above 0.
 
 Against a February 2026 solved run, about 85% of the shared activity values agree within 1%
 (1,702 of 2,001). The rest moved in gcamdata itself since that run: the buildings deciles,
 district heat and industrial processes. Three parts of G are not reproduced. Refining's biomass
-liquids G is in none of the tables. Forest-fire G is 16.4 times the solved run's, cause
-untraced. And for aviation and iron and steel the tables give L111's values, while GCAM-KAIST
-keeps what K112 and L201 make of them.
+liquids G is in none of the tables. Forest-fire G is 16.4 times the solved run's. The `L212`
+forest tables hold two rows for each fire technology, one per forest land item, and G adds them,
+while GCAM's XML file keeps only the last (open, see [`roadmap.md`](roadmap.md)). And for
+aviation and iron and steel the tables give L111's values, while GCAM-KAIST keeps what K112 and
+L201 make of them.
 
 gcamdata computes no year after 2021. Give a solved run as well (`ACTIVITY=` or `SCENARIOS=`)
 and its years after 2021 are added to every scenario of the XML files. Without one, the XML

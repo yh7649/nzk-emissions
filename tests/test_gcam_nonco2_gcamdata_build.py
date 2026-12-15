@@ -66,6 +66,7 @@ COLUMNS = {
     "L111.nonghg_tg_R_en_S_F_Yh": (
         "GCAM_region_ID,Non.CO2,supplysector,subsector,stub.technology,year,value"
     ),
+    gb.G_RESOURCE_FACTORS: "region,resource,subresource,technology,year,Non.CO2,emiss.coef",
     **dict.fromkeys(gb.G_ENERGY_LIKE, f"{STUB},Non.CO2,input.emissions"),
     **dict.fromkeys(
         gb.G_AGRICULTURE,
@@ -288,7 +289,6 @@ def test_gcam_values_rename_carry_forward_and_keep_only_positive_values(tmp_path
         {
             "L111.nonghg_tg_R_en_S_F_Yh": [
                 (28, "SO2", "electricity", "coal", "coal (conv pul)", 2021, 0.01),
-                (28, "NOx", "out_resources", "coal", "coal", 2021, 0.002),
                 (28, "NOx", "iron and steel", "coal", "BLASTFUR", 2021, 0.003),
                 (28, "CO", "electricity", "gas", "gas (CC)", 2021, 0.0),
                 (1, "NOx", "electricity", "coal", "coal (conv pul)", 2021, 5.0),
@@ -313,7 +313,6 @@ def test_gcam_values_rename_carry_forward_and_keep_only_positive_values(tmp_path
         ["sector", "subsector", "technology", "gcam_pollutant", "year"]
     )["gcam_emissions"]
     assert values[("electricity", "coal", "coal (conv pul)", "SO2_2", 2021)] == 0.01
-    assert values[("coal", "coal", "coal", "NOx", 2021)] == 0.002
     assert values[("iron and steel", "BLASTFUR", "BLASTFUR", "NOx", 2021)] == 0.003
     # 0.4 on 2.0 of production in 2015, carried to 3.0 in 2021.
     assert values[(*crop, "NOx_AWB", 2021)] == pytest.approx(0.6)
@@ -324,7 +323,45 @@ def test_gcam_values_rename_carry_forward_and_keep_only_positive_values(tmp_path
     assert values[(*fire, "OC", 2021)] == pytest.approx(0.1)
     # A zero value is not present, and another region is not read.
     assert ("electricity", "gas", "gas (CC)", "CO", 2021) not in values.index
-    assert len(values) == 9
+    assert len(values) == 8
+
+
+def test_resource_values_take_the_factor_gcamdata_writes_not_l111s_mass(tmp_path: Path) -> None:
+    # Korea's coal production in the 2021 build: L111 holds 0.258 Tg of CO on 0.01705 EJ, but
+    # L112 replaces that factor (15.1 Tg/EJ) with the top producers' median, 0.1065 Tg/EJ, and
+    # GCAM emits 0.1065 x 0.01705.
+    build = _build(
+        tmp_path,
+        {
+            "L210.RsrcCalProd": [
+                (KOR, "coal", "coal", 2021, 0.01705),
+                (KOR, "crude oil", "crude oil", 2021, 0.0501),
+                (KOR, "crude oil", "unconventional oil", 2021, 0.0),
+            ],
+            "L111.nonghg_tg_R_en_S_F_Yh": [
+                (28, "CO", "out_resources", "coal", "coal", 2021, 0.258),
+                (28, "NMVOC", "out_resources", "crude oil", "crude oil", 2021, 0.0301),
+            ],
+            gb.G_RESOURCE_FACTORS: [
+                (KOR, "coal", "coal", "coal", 2021, "CO", 0.1065),
+                (KOR, "crude oil", "crude oil", "crude oil", 2021, "NMVOC", 0.0539),
+                (KOR, "crude oil", "crude oil", "crude oil", 2021, "SO2_2", 0.0),
+                ("USA", "coal", "coal", "coal", 2021, "CO", 9.0),
+            ],
+        },
+    )
+    activity = gb.calibration_activity(build)
+    values = gb.gcam_values(build, activity).set_index(
+        ["sector_type", "sector", "subsector", "technology", "gcam_pollutant", "year"]
+    )["gcam_emissions"]
+    assert values[("resource", "coal", "coal", "coal", "CO", 2021)] == pytest.approx(
+        0.1065 * 0.01705
+    )
+    assert values[("resource", "crude oil", "crude oil", "crude oil", "NMVOC", 2021)] == (
+        pytest.approx(0.0539 * 0.0501)
+    )
+    # A zero factor is not present, and L111's resource masses are not read.
+    assert len(values) == 2
 
 
 def test_a_flow_two_tables_give_stops_the_read(tmp_path: Path) -> None:

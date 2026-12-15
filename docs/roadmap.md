@@ -100,6 +100,11 @@ choices are still open inside decided rows: the stack-placement edge cases
   Korean technologies.
 - **Emission factor multipliers as a GCAM file**, so GCAM-KAIST and this package follow the same
   cleanup. Settle N21 (keep-gdp-controls) first, or the cleanup counts twice.
+- **Forest-fire G from one land item.** GCAM-KAIST's XML keeps the last of the two `L212` rows
+  of each fire technology, but G adds both, here and in K111's own values. G is then 16.4 times
+  what GCAM carries, and the OC that N17 (bc-and-oc-within-pm25) caps on the unprotected forest
+  fire in 2015 and 2021 is written above GCAM-KAIST's own. Fixing it changes that written OC, so
+  it waits for the project owner and goes into K111 in the same release.
 
 ## Interface with APHIAM
 

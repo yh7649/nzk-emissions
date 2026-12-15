@@ -38,8 +38,11 @@ Five of these tables are not in ``outputs/`` (``L2233.StubTechEff_elec_cool``,
 ``en_transformation.xml`` and ``an_input.xml``.
 
 G comes from the energy technologies' emissions before K111 (``L111.nonghg_tg_R_en_S_F_Yh``, with
-SO2 named ``SO2_2``, ``out_resources`` moved to its resource and iron and steel to its
-technology), ``L232.nonco2_prc``, ``L211``, ``L2112`` and the split ``L212`` tables. Several of
+SO2 named ``SO2_2`` and iron and steel moved to its technology), ``L232.nonco2_prc``, ``L211``,
+``L2112`` and the split ``L212`` tables. Resource production (coal, crude oil and natural gas)
+is the exception: its G is the factor gcamdata writes (``L201.nonghg_res``) x the calibrated
+production, not L111's mass. gcamdata's L112 replaces a resource factor above its threshold
+with the median factor of the top producers, and the XML files carry that factor. Several of
 these stop before 2021 (crop residue burning after 2005, forest fires after 2005, grass fires
 after 2015). GCAM carries each one's last mass forward by its driver, and so does this module.
 It takes that year's mass over its driver, times the later year's driver (crop production, or
@@ -138,6 +141,9 @@ MASS_INPUTS = ("limestone", "scrap", "iron ore")
 # AgSupplySubsector and AgProductionTechnology, and by unmanaged land technology.
 G_ENERGY_LIKE = ("L232.nonco2_prc", "L211.AnEmissions", "L211.AnNH3Emissions")
 G_AGRICULTURE = ("L2112.AGREmissions", "L2112.AWBEmissions")
+# The resource production factors (Tg per EJ) gcamdata writes into the XML files, after L112
+# replaces outliers. G is this factor x L210.RsrcCalProd, as GCAM computes it.
+G_RESOURCE_FACTORS = "L201.nonghg_res"
 G_LAND = (
     "L212.FORESTEmissions_FF_noprot",
     "L212.FORESTEmissions_FF_prot",
@@ -1241,19 +1247,42 @@ def _carried(
     return frames
 
 
+def _resource_values(build: GcamdataBuild, activity: pd.DataFrame) -> pd.DataFrame:
+    """Resource production's emissions as GCAM computes them: the factor in the XML files
+    (``L201.nonghg_res``, Tg per EJ) x the resource's calibrated production (the activity's
+    output, from ``L210.RsrcCalProd``). The resource is GCAM's object, and its subresource is
+    the technology."""
+    rows = _g_rows(
+        build.korea(G_RESOURCE_FACTORS),
+        "resource",
+        ("resource", "subresource", "technology"),
+        "Non.CO2",
+        "emiss.coef",
+    )
+    produced = activity.loc[
+        (activity["sector_type"] == "resource") & (activity["flow"] == "output")
+    ]
+    driver = (
+        produced.groupby(KEY, as_index=False)["value"].sum().rename(columns={"value": "driver"})
+    )
+    rows["gcam_emissions"] = rows["gcam_emissions"].to_numpy() * _with_driver(rows, driver)
+    return rows
+
+
 def gcam_values(build: GcamdataBuild, activity: pd.DataFrame) -> pd.DataFrame:
     """GCAM-KAIST's own Korean emissions (Tg) per technology, species and calibration year.
 
     Only values above 0 are kept: a G value is present when it is positive.
     """
     level1 = build.table("L111.nonghg_tg_R_en_S_F_Yh")
+    # L111's resource production masses are left out: L112 replaces the factors of some of them,
+    # so G takes the resources from the factor gcamdata writes (``_resource_values``).
     level1 = level1.loc[
-        (level1["GCAM_region_ID"] == KOREA_REGION_ID) & level1["year"].isin(build.years)
+        (level1["GCAM_region_ID"] == KOREA_REGION_ID)
+        & level1["year"].isin(build.years)
+        & (level1["supplysector"] != "out_resources")
     ].copy()
     level1["Non.CO2"] = level1["Non.CO2"].replace({"SO2": SPECIES["SOx"]})
-    # Resource emissions sit on the resource itself, which L111 names as the subsector.
-    resource = level1["supplysector"] == "out_resources"
-    level1.loc[resource, "supplysector"] = level1.loc[resource, "subsector"]
     # L111 files iron and steel under a fuel subsector, but GCAM's object is the technology's own
     # subsector (BLASTFUR / BLASTFUR).
     steel = level1["supplysector"] == "iron and steel"
@@ -1261,11 +1290,12 @@ def gcam_values(build: GcamdataBuild, activity: pd.DataFrame) -> pd.DataFrame:
     by_source = {
         "L111.nonghg_tg_R_en_S_F_Yh": _g_rows(
             level1,
-            resource.map({True: "resource", False: "supplysector"}),
+            "supplysector",
             ("supplysector", "subsector", "stub.technology"),
             "Non.CO2",
             "value",
-        )
+        ),
+        G_RESOURCE_FACTORS: _resource_values(build, activity),
     }
     for names, sector_type, columns in (
         (G_ENERGY_LIKE, "supplysector", ("supplysector", "subsector", "stub.technology")),
