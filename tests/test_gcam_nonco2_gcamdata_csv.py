@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import csv
+import dataclasses
 from pathlib import Path
 import re
 import subprocess
@@ -597,6 +598,26 @@ def test_the_mass_table_carries_pools_proxies_and_no_tsp(written: Path) -> None:
     assert by.loc[("trn_lct_liquids", "NOx", 2010), "pool_id"] == ""
     proxy = by.loc[("trn_ldv_hybrid", "NOx", 2021)]
     assert (proxy["value"], proxy["proxy_source_group_id"]) == ("", "trn_car_liquids")
+
+
+def test_a_not_estimated_splice_pools_nothing_in_the_mass_table(tmp_path: Path) -> None:
+    # C23: the group the old edition counts elsewhere has no mass row that year, and the group that
+    # holds the class keeps its own mass with no pool_id, so R does not weigh shared fuel twice.
+    build = _build(tmp_path)
+    splices = build.splices.assign(method="not_estimated")
+    per_year = []
+    for year_tables in build.per_year:
+        status = year_tables.group_status.copy()
+        if year_tables.year == 2005:
+            lct = status["group_id"] == "trn_lct_liquids"
+            status.loc[lct, ["status", "capss_kg"]] = ["not_estimated_by_capss", 0.0]
+            status["merged_with"] = ""
+        per_year.append(dataclasses.replace(year_tables, group_status=status))
+    mass = gc.group_mass_table(_build(tmp_path, splices=splices, per_year=per_year))
+    in_2005 = mass.loc[mass["year"] == 2005]
+    assert "trn_lct_liquids" not in set(in_2005["group_id"])
+    assert set(in_2005.loc[in_2005["group_id"] == "trn_car_liquids", "pool_id"]) == {""}
+    assert set(mass["pool_id"]) == {""}
 
 
 def test_the_tables_refuse_future_years_kepco_and_a_build_with_capss(tmp_path: Path) -> None:
