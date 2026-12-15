@@ -26,7 +26,7 @@ and passes the masses on to ``calibration_year_emissions``.
 Decisions: N1 (each-year-from-its-own-edition), N6 (edition-zero-is-a-gap), N13
 (cars-and-rvs-pooled-before-2007), C23 (fishing-and-leisure-boats-on-domestic-fuel), K1
 (power-kepco-factors), C10 (proxy-factors-for-new-technologies), C13 (not-emitted-overrides), N23
-(biomass-bc-oc-shares-of-pm25)
+(biomass-bc-oc-shares-of-pm25), N30 (boats-not-estimated-before-2014, open, applied until decided)
 """
 
 from __future__ import annotations
@@ -239,8 +239,9 @@ def group_status(
     """
     own = capss  # each group's own mass, before any splice pools it with its partner
     partner: dict[str, str] = {}
-    # C23 (fishing-and-leisure-boats-on-domestic-fuel): a group an old edition has no class for
-    # and does not estimate. The edition's one class keeps its mass over its own activity.
+    # C23 (fishing-and-leisure-boats-on-domestic-fuel) and N30 (boats-not-estimated-before-2014,
+    # open): a group an old edition has no class for and does not estimate. The edition's one
+    # class keeps its mass over its own activity.
     not_estimated: set[str] = set()
     if splices is not None:
         capss, activity_totals, partner = splice_groups(
@@ -286,8 +287,9 @@ def group_status(
                 elif pd.notna(share) and share < ce.COMPLETE_COVERAGE:
                     status = "partial_coverage"
                 elif not kg > 0:
-                    # An exception to N6: the edition has no class for the group and does not
-                    # estimate it, so its zero adds nothing and blocks nothing (NE).
+                    # N30 (boats-not-estimated-before-2014, open), an exception to N6: the
+                    # edition has no class for the group and does not estimate it, so its zero
+                    # adds nothing and blocks nothing (NE).
                     status = (
                         "not_inventoried"
                         if _base_edition_positive(base_edition_kg, group.group_id, pollutant)

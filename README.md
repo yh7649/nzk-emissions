@@ -149,8 +149,7 @@ change, gcamdata's check of them (K111 and K299) stops or warns. Then the tables
 
 4. Set `gcam.KOREA_NONCO2_CAPSS` back to `"capss_only"` and rebuild gcamdata. K111 and K299
    should now pass with no warning. That needs a K111 that keeps the last forest fire row of a
-   repeated key, as GCAM-KAIST's pull request #19 does from its 2026-12-15 revision. An older
-   K111 warns on 4 forest fire rows.
+   repeated key, as gcamdata's XML conversion does. An older K111 warns on 4 forest fire rows.
 
 [`docs/how-to/refresh_gcamdata_tables.md`](docs/how-to/refresh_gcamdata_tables.md) gives every
 step from a fresh clone, what to check and how to open the pull request.
