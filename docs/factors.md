@@ -2,16 +2,17 @@ Interim text, to be rewritten by the project owner.
 
 # Emission factors: from GCAM-KAIST activity to national emissions
 
-GCAM-KAIST says how much each of its 685 Korean technologies does in each year: fuel burned,
-tonnes of cement made, passenger-km driven. It does not give Korean air pollutant emissions we
-can trust. The factor step ([`src/nzk_emissions/factors/`](../src/nzk_emissions/factors/README.md))
-supplies them. It sorts the technologies into 77 emission factor groups and gives each group one
-emission factor per pollutant, taken from Korea's national inventory, CAPSS. Factor times
-activity is the national mass that the spatial step then allocates to the map. Decision
-S1 (own-korean-factors) chose this over GCAM-KAIST's own (CEDS-based) emissions. Since
-2026-12-15 the main runs take GCAM-KAIST's own emissions instead, from a GCAM-KAIST that loads
-this package's CAPSS-based files, and factor times activity is their check
-(S5 (gcam-emissions-for-main-runs)).
+GCAM-KAIST says how much each of its 685 Korean technologies does in each year: fuel burned, tonnes
+of cement made, passenger-km driven. Its own Korean air pollutant emissions come from CEDS unless
+it loads this package's CAPSS-based non-CO2 files. The factor step
+([`src/nzk_emissions/factors/`](../src/nzk_emissions/factors/README.md)) sorts the technologies
+into 77 emission factor groups and gives each group one emission factor per pollutant, taken from
+Korea's national inventory, CAPSS. Factor times activity is this package's own national mass. The
+main runs take GCAM-KAIST's own emissions, from a GCAM-KAIST that loads the CAPSS-based files, and
+this mass is their check and fills any pollutant GCAM-KAIST does not report
+(S5 (gcam-emissions-for-main-runs)). In package mode the spatial step allocates this mass to the
+map. S5 replaced S1 (own-korean-factors), now withdrawn, which had chosen this mass over
+GCAM-KAIST's own (CEDS-based) emissions.
 
 ## The life of a factor
 
@@ -112,12 +113,13 @@ identical factors.
 | A proxy species the process cannot emit (SOx from hydrogen) | `not_emitted`, with a one-line reason in `gcam_kaist_ef_overrides.csv` (105 rows) | C12 (hydrogen-and-biofuels-drop-impossible-species), C13 (not-emitted-overrides) |
 | A species the process does emit, but nobody estimates | Blank, with its reason | C14 (leave-real-gaps-blank) |
 
-**The gap-fill rate is ref's in every scenario.** `nzk-emissions build` does not read GCAM-KAIST's
-own emissions, so the three `gcam_gap_fill` groups take the factor `ref` gives, from the expected
-factor table (`gcam_kaist_ef_expected.csv`, `factor_origin` `expected_table`), in every scenario.
-Every other group is calibrated on each scenario's own 2021 (C2). For `ref` and `nz`, whose 2021
-is the same, this changes nothing. A scenario from another GCAM build also takes `ref`'s
-gap-fill rate (C27 (gap-fill-factor-per-scenario)).
+**The gap-fill rate is ref's in every scenario.** `nzk-emissions build` calibrates no factor on
+GCAM-KAIST's own emissions (gcam mode reads them only as the masses to place), so the three
+`gcam_gap_fill` groups take the factor `ref` gives, from the expected factor table
+(`gcam_kaist_ef_expected.csv`, `factor_origin` `expected_table`), in every scenario. Every other
+group is calibrated on each scenario's own 2021 (C2). For `ref` and `nz`, whose 2021 is the same,
+this changes nothing. A scenario from another GCAM build also takes `ref`'s gap-fill rate
+(C27 (gap-fill-factor-per-scenario)).
 
 **A missing factor is never zero.** A blank factor carries a status that says why. In IPCC terms
 each status maps to a notation key:
@@ -163,12 +165,18 @@ not scaled to CAPSS. They are still checked.
 
 ## 5. Future model years
 
-Every factor stays constant at its 2021 value in every scenario and year
-(F1 (constant-factors-from-2021)). That is a fixed air pollution control assumption. The 2015
-test (§6) shows combustion factors fell 25-50% between 2015 and 2021, so keeping them constant
-errs high and widens the gap between a reference and a net-zero scenario. The factors, KEPCO's
-power factors and the ship masses held at 2021 (C22, C23) stay flat until GCAM-KAIST's
-pollution-control curves (its pull request 4) land.
+This package's own masses keep every factor constant at its 2021 value in every scenario and year
+(F1 (constant-factors-from-2021)). That is a fixed air pollution control assumption. The 2015 test
+(§6) shows combustion factors fell 25-50% between 2015 and 2021, so keeping them constant errs high
+and widens the gap between a reference and a net-zero scenario. These masses are the main runs'
+check, and they fill any pollutant GCAM-KAIST does not report.
+
+The main runs take GCAM-KAIST's own emissions (S5 (gcam-emissions-for-main-runs)), and the ship
+holds of C22 and C23 do not apply to a pollutant GCAM-KAIST reports. Once GCAM-KAIST's
+pollution-control menu (its pull request #20) merges and a run loads its files, the curve each run
+picks sets the main runs' factors after 2021. Until then GCAM's GDP controls cut only the
+coefficients they are attached to (N21 (keep-gdp-controls)), and every other coefficient stays at
+2021, so the main runs err high for combustion too.
 
 An emission factor multiplier table changes that. Each row is one point of a multiplier for a
 scenario, group and pollutant (`*` for all), starting at 1.0 in 2021, linear between points and
@@ -211,17 +219,18 @@ held, so the 2015 test still tests the factor. Multipliers apply to the held par
   biomass boilers (C18 (accept-boundary-mismatches)), and rail (C19 (rail-diesel-boundary)).
   Rail is too small for a split or a driver sensitivity to change a headline result.
 - Ships and international flights carry only the part CAPSS counts in Korea's domain
-  (C22 (ships-and-flights-on-international-fuel)). In the bundle, cargo and passenger ships
-  hold their open-sea (바다) mass at CAPSS 2021, because most ships in Korean waters are neither
-  fuelled nor regulated by Korea. Their coastal and port mass scales with all of GCAM's marine
-  fuel, so only that part falls when GCAM moves ships to batteries and fuel cells. Of 101.4 kt of
-  2021 NOx, 32.9 kt is held and 68.5 kt follows GCAM. International flights scale with GCAM's
-  jet fuel.
-- Fishing and leisure boats are their own group, calibrated on GCAM's Domestic Ship fuel in
-  2021 (C23 (fishing-and-leisure-boats-on-domestic-fuel)). No GCAM-KAIST fuel holds fishing
-  (IEA books it to industry), so the bundle holds their mass at CAPSS 2021 in every scenario
-  and year: 58.6 kt NOx and 47.0 kt VOC. GCAM-KAIST's own future ship emissions still scale
-  with its fuel, so the bundle and GCAM-KAIST differ there.
+  (C22 (ships-and-flights-on-international-fuel)). In this package's own masses (the check), cargo
+  and passenger ships hold their open-sea (바다) mass at CAPSS 2021, because most ships in Korean
+  waters are neither fuelled nor regulated by Korea. Their coastal and port mass scales with all of
+  GCAM's marine fuel, so only that part falls when GCAM moves ships to batteries and fuel cells. Of
+  101.4 kt of 2021 NOx, 32.9 kt is held and 68.5 kt follows GCAM. International flights scale with
+  GCAM's jet fuel.
+- Fishing and leisure boats are their own group, calibrated on GCAM's Domestic Ship fuel in 2021
+  (C23 (fishing-and-leisure-boats-on-domestic-fuel)). No GCAM-KAIST fuel holds fishing (IEA books
+  it to industry), so in this package's own masses their mass is held at CAPSS 2021 in every
+  scenario and year: 58.6 kt NOx and 47.0 kt VOC. The main runs take GCAM-KAIST's own ship
+  emissions, which scale with its marine fuel, so for a pollutant GCAM-KAIST reports nothing is
+  held (S5 (gcam-emissions-for-main-runs)).
 - Ammonia slip from NOx controls is one factor per GJ of all power fossil fuel, although
   CAPSS's total also holds cement kilns' SNCR (C24 (ammonia-slip)). The bundle puts it on the
   power stacks, or the cement kilns where a district has no power plant.

@@ -104,10 +104,10 @@ reads it, its columns with units, its source and license, and how it is made.
   `aggregation` (`collapse`, `embedded_mix`, `keep`, `proxy_activity`, `none`, `excluded`),
   `factor_method` (`capss_2021_calibrated`, `proxy_group`, `gcam_gap_fill`, `research_gap`,
   or `none`/`excluded` for bookkeeping groups), `proxy_source_group_id` (the calibrated group a
-  `proxy_group` takes its factor from), `future_trajectory` (how the bundle's mass moves after
-  2021: `constant_2021`, the factor times each year's activity, `held_2021_mass`, the 2021 mass
-  in every year (C23), or `open_sea_held_2021`, the open-sea part of the 2021 mass held and the
-  rest scaled (C22)), `turnover_multiplier`
+  `proxy_group` takes its factor from), `future_trajectory` (how this package's own mass, the
+  main runs' check (S5), moves after 2021: `constant_2021`, the factor times each year's
+  activity, `held_2021_mass`, the 2021 mass in every year (C23), or `open_sea_held_2021`, the
+  open-sea part of the 2021 mass held and the rest scaled (C22)), `turnover_multiplier`
   (`pending` where a fleet-turnover multiplier is still to be chosen), `activity_id` (its activity in
   the non-power activity list, a planning table that left the package on 2026-12-10. Git history
   keeps it until the research repository holds a copy), `known_gaps` and `note`.

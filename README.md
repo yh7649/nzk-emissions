@@ -6,18 +6,21 @@
 > repository and a gcam-kaist9 checkout, and no GCAM run.
 
 nzk-emissions is South Korea's emissions data package for APHIAM, a region-neutral framework (not
-yet public) that turns energy scenarios into air quality and health impacts. It takes the
-activity of a GCAM-KAIST scenario (how much fuel each technology burns, how much each plant
-produces) and turns it into Korea's air pollutant emissions for every model year from 2021 to
-the scenario's last. It multiplies that activity by Korean emission factors calibrated to the
-national inventory, CAPSS 2021, and spatially allocates the result over a map of Korea for the
-[InMAP](https://inmap.run) air quality model.
+yet public) that turns energy scenarios into air quality and health impacts. It gives Korea's air
+pollutant emissions for every model year of a GCAM-KAIST scenario, from 2021 to the scenario's
+last, spatially allocated over a map of Korea for the [InMAP](https://inmap.run) air quality model.
+For APHIAM's main runs it takes the emissions GCAM-KAIST itself reports per technology and only
+places them on the map (S5 (gcam-emissions-for-main-runs)). They are CAPSS-based when GCAM-KAIST
+loads this package's non-CO2 input files. As a check, the package also multiplies the scenario's
+activity (how much fuel each technology burns, how much each plant produces) by Korean emission
+factors calibrated to the national inventory, CAPSS 2021. Those masses fill any pollutant
+GCAM-KAIST does not report.
 
 ## What it makes
 
 | Product | Who uses it | Command | Where it lands |
 |---|---|---|---|
-| **The InMAP emissions bundle**: per scenario and year, one ground-level grid (0.01°) and one file of elevated stacks, for NOx, SOx, NH3, VOCs and primary PM2.5 | APHIAM, which runs InMAP and the health step on it | `nzk-emissions build --activity <folder>` (`make all`) | `model_inputs/emissions_bundle/` |
+| **The InMAP emissions bundle**: per scenario and year, one ground-level grid (0.01°) and one file of elevated stacks, for NOx, SOx, NH3, VOCs and primary PM2.5 | APHIAM, which runs InMAP and the health step on it | `nzk-emissions build --activity <folder> --mass-source gcam` for the main runs, `make all` for the check | `model_inputs/emissions_bundle/` |
 | **The CAPSS-based non-CO2 input files for GCAM-KAIST**: XML files that replace GCAM-KAIST's own Korean air pollutant emissions with CAPSS's in 2005, 2010, 2015 and 2021 | The GCAM-KAIST team, who load them into the model | `make gcam-nonco2` | `results/gcam_nonco2/` |
 
 ## How it fits
@@ -32,7 +35,8 @@ activity folder  (one table per scenario; schema aphiam/gcam-activity/1)
 run/      import the activity; fetch CAPSS and the map layers
 factors/  sort technologies into emission factor groups; factor = CAPSS 2021 / 2021 activity;
           national mass = factor × activity, per group, pollutant, scenario and year
-          (APHIAM's main runs take GCAM-KAIST's own masses instead and keep these as the check)
+          (APHIAM's main runs take GCAM-KAIST's own masses instead, with these as the check
+          and for any pollutant GCAM-KAIST does not report)
 spatial/  split each group's mass over Korea's 250 districts, then onto grid cells or stacks
    ▼
 emissions bundle  (schema aphiam/emissions-bundle/2)
@@ -88,8 +92,13 @@ You need Python 3.11 or newer, about 2 GB of disk for downloads and 5 GB of memo
    make all SCENARIOS=scenarios
    ```
 
-   The first run downloads the inputs (CAPSS and the open map layers) and checks each against
-   its recorded SHA-256. Then it builds the map weights, which later builds reuse.
+   The first run downloads the inputs (CAPSS and the open map layers) and checks each against its
+   recorded SHA-256. Then it builds the map weights, which later builds reuse.
+
+   `make all` builds with this package's own masses, the check. APHIAM's main runs take
+   GCAM-KAIST's own masses (S5 (gcam-emissions-for-main-runs)) with
+   `nzk-emissions build --activity <folder> --mass-source gcam`, which needs GCAM's emissions
+   tables (`<label>.emissions.csv`) in the activity folder.
 
 4. Look at the result. Each scenario gets a folder named after its file (`scenarios/ref.xml`
    gives `ref`), with one folder per year: `model_inputs/emissions_bundle/ref/2050/` holds
@@ -168,12 +177,17 @@ the unfamiliar words.
 ## Status and limitations
 
 - **Decisions.** Every modeling choice is one row of [`docs/decisions.csv`](docs/decisions.csv):
-  110 decided, 2 open and 2 withdrawn. Claude made 50 of the decided picks, wholly or in part,
+  110 decided, 2 open and 3 withdrawn. Claude made 50 of the decided picks, wholly or in part,
   on the project owner's delegation, and their notes say so until he reviews them. Code cites a
   decision as its ID and short name, for example K1 (power-kepco-factors).
-- **Factors stay constant at their 2021 values** in every future model year unless you pass emission factor
-  multipliers (F1 (constant-factors-from-2021)). This errs high for combustion, whose factors fell
-  from 2015 to 2021 (`docs/factors.md` §5).
+- **Most factors stay at their 2021 values.** The main runs take GCAM-KAIST's own emissions
+  (S5 (gcam-emissions-for-main-runs)). Once GCAM-KAIST's pollution-control menu (its pull
+  request #20) merges and a run loads its files, their factors after 2021 follow the curve each run
+  picks. Until then GCAM's GDP controls cut only the coefficients they are attached to, and the
+  rest stay at 2021, so the main runs err high for combustion, whose factors fell from 2015 to 2021
+  (`docs/factors.md` §5). This package's own masses, the check, keep every factor at its 2021 value
+  unless you pass emission factor multipliers (F1 (constant-factors-from-2021)), and err high in
+  the same way.
 - **The 2021 district pattern stays constant in every future year**
   (P3 (constant-district-shares)). A coal plant that closes in a scenario keeps its district's
   share of the remaining coal power.

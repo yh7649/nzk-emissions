@@ -12,8 +12,9 @@ avoid. A change to a term goes there first.
 health impacts. It reads the GCAM scenarios, calls this package for Korea's emissions, and runs
 InMAP and the health impact assessment.
 
-**GCAM-KAIST**: KAIST's Korea-focused version of GCAM, the Global Change Analysis Model. It is
-the source of every scenario's activity.
+**GCAM-KAIST**: KAIST's Korea-focused version of GCAM, the Global Change Analysis Model. It is the
+source of every scenario's activity and, in the main runs, of the emissions this package places on
+the map (S5 (gcam-emissions-for-main-runs)).
 
 **reference scenario `ref` and net-zero scenario `nz`**: The two GCAM-KAIST scenarios used today,
 labeled by their database names. They share their 2021 activity.
@@ -73,8 +74,10 @@ technology, from the generation subsidiaries' CEMS data, applied with no CAPSS s
 plants' electricity. The code calls them "uncalibrated" because they are not scaled to CAPSS,
 though they are still checked. They ship in the optional nzk-emissions-kepco plug-in.
 
-**constant 2021 factors**: Every factor kept at its 2021 value in every future model year. It
-is the default, and a fixed air pollution control assumption.
+**constant 2021 factors**: Every factor kept at its 2021 value in every future model year. It is
+the default for this package's own masses (the check), and a fixed air pollution control
+assumption. The main runs take GCAM-KAIST's own emissions, whose factors after 2021 depend on the
+pollution controls each GCAM-KAIST run loads ([`factors.md`](factors.md) §5).
 
 **emission factor multiplier**: A multiplier on a 2021 factor, by scenario, group, pollutant and
 year, linear between its points. A table of them is a sensitivity case, such as the

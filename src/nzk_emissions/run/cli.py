@@ -18,18 +18,19 @@ Outputs go under the workspace root (``NZK_EMISSIONS_HOME``). The function retur
 path of the bundle manifest.
 
 Reads: an APHIAM activity folder (``--activity``, made by APHIAM) or a folder of GCAM scenarios
-(``--scenarios``, default ``scenarios/``), the packaged spatial rule tables (to see whether
-the surrogate weights are out of date) and the emission factor multiplier table
-(``--ef-multipliers``, optional).
+(``--scenarios``, default ``scenarios/``). With ``--mass-source gcam``, the main runs' mode, it
+also reads GCAM's own emissions tables in that folder (``<label>.emissions.csv``). Also the
+packaged spatial rule tables (to see whether the surrogate weights are out of date) and the
+emission factor multiplier table (``--ef-multipliers``, optional).
 Writes: through the steps it calls: ``data/raw/`` (``input_files.py``, ``spatial/sources.py``),
 ``data/interim/scenario_activity/`` (standalone runs), the imported activity table
 (``activity.py``), the surrogate weights (``spatial/surrogates.py``), and the emissions bundle
 ``model_inputs/emissions_bundle/<label>/<year>/`` with its ``manifest.json``
 (``spatial/bundle.py``), which APHIAM reads.
 Decisions: none here. The options pass on choices made elsewhere. ``--power-factors`` picks
-K10 (kepco-as-plugin) in ``factors/power_factors.py``, ``--mass-source gcam`` gives the
-main runs' masses (S5 (gcam-emissions-for-main-runs)), and ``--ef-multipliers`` runs a sensitivity
-case of F1 (constant-factors-from-2021).
+K10 (kepco-as-plugin) in ``factors/power_factors.py``, ``--mass-source gcam`` gives the main runs'
+masses (S5 (gcam-emissions-for-main-runs)), and ``--ef-multipliers`` runs a sensitivity case of
+F1 (constant-factors-from-2021).
 """
 
 from __future__ import annotations
@@ -165,8 +166,9 @@ def build(
 
     if (activity_dir is None) == (scenarios_dir is None):
         raise ActivityError("give exactly one of an activity folder and a scenarios folder")
-    # gcam: allocate GCAM-KAIST's own masses, the main runs' mode (S5, gcam-emissions-for-main-runs).
-    # package: mass = GCAM activity x this package's Korean factors, S5's check.
+    # gcam: allocate GCAM-KAIST's own masses, the main runs' mode
+    # (S5 (gcam-emissions-for-main-runs)). package, the default: mass = GCAM activity x this
+    # package's Korean factors, S5's check.
     if mass_source not in {"package", "gcam"}:
         raise ActivityError(f"mass_source is package or gcam, not {mass_source!r}")
     # K10 (kepco-as-plugin): the factors calibrated to CAPSS 2021, or KEPCO's if asked for.

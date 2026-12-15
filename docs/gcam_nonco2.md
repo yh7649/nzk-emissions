@@ -2,13 +2,13 @@ Interim text, to be rewritten by the project owner.
 
 # The CAPSS-based non-CO2 input files for GCAM-KAIST
 
-The emissions bundle computes Korean emissions outside GCAM. These files make GCAM-KAIST
-itself report CAPSS's emissions, so its own output can be trusted for any scenario. This
-step ([`src/nzk_emissions/gcam_nonco2/`](../src/nzk_emissions/gcam_nonco2/README.md)) writes GCAM
-input files that replace GCAM-KAIST's Korean air pollutant emissions with CAPSS's in the
-calibration years 2005, 2010, 2015 and 2021. It reuses the factor step's emission factor groups.
-To build and test them, see
-[`how-to/make_gcam_nonco2_files.md`](how-to/make_gcam_nonco2_files.md).
+These files make GCAM-KAIST itself report CAPSS's emissions, so its own output can be trusted for
+any scenario. The main runs' emissions bundle takes that output and only places it on the map
+(S5 (gcam-emissions-for-main-runs)), and this package's own masses are the check. This step
+([`src/nzk_emissions/gcam_nonco2/`](../src/nzk_emissions/gcam_nonco2/README.md)) writes GCAM input
+files that replace GCAM-KAIST's Korean air pollutant emissions with CAPSS's in the calibration
+years 2005, 2010, 2015 and 2021. It reuses the factor step's emission factor groups. To build and
+test them, see [`how-to/make_gcam_nonco2_files.md`](how-to/make_gcam_nonco2_files.md).
 
 ## 1. How GCAM stores non-CO2 emissions
 
@@ -209,9 +209,10 @@ totals move from about 1.7-2.7 times CAPSS to within 3% of it.
   VOC goes from 68.0 to 26.8 kt. Splicing the earlier years too would be an estimate, so the
   break is reported instead. A later step that fits a decline over the calibration years, such
   as GDP-control speeds, would read this break as a cleanup.
-- The files hold the calibration years only, so the bundle's holds after 2021 do not reach
-  GCAM-KAIST. GCAM-KAIST's own future ship emissions scale with its marine fuel, while the bundle
-  holds fishing and leisure boats (C23) and the open-sea part of other ships (C22) at 2021.
+- The files hold the calibration years only, so the ship holds after 2021 (C22, C23) do not reach
+  GCAM-KAIST. GCAM-KAIST's own future ship emissions scale with its marine fuel, and the main runs
+  take them (S5 (gcam-emissions-for-main-runs)). Only this package's own masses, the check, hold
+  fishing and leisure boats (C23) and the open-sea part of other ships (C22) at 2021.
 - Names come from the GCAM-KAIST 9 databases. GCAM ignores a technology it does not have
   (`nocreate`), so rebuild the files if GCAM-KAIST renames one.
 

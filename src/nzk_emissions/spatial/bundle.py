@@ -1,12 +1,14 @@
 """Write the emissions bundle: InMAP's grid and stack files per scenario-year, and a manifest.
 
 Each scenario's factors are calibrated on its own 2021 activity and projected
-(``factors.projection.national_projection``). Each scenario-year's national group masses are then
-allocated (``allocation.allocate``). A job is a COARDS NetCDF-3 grid of ground-level sources and an
-elevated point shapefile, plus a national emissions summary (``emissions_summary.csv``) that keeps
-every unestimated factor visible. ``manifest.json`` lists the jobs. Each job's
-``emission_inputs.json`` lists its two input files the way APHIAM's InMAP runner reads them, and
-``factors/`` holds the factor table each scenario was built with.
+(``factors.projection.national_projection``). With ``--mass-source gcam``, the main runs' mode,
+GCAM's own masses replace those of every pollutant GCAM reports (``gcam_mass.py``). Each
+scenario-year's national group masses are then allocated (``allocation.allocate``). A job is a
+COARDS NetCDF-3 grid of ground-level sources and an elevated point shapefile, plus a national
+emissions summary (``emissions_summary.csv``) that keeps every unestimated factor visible.
+``manifest.json`` lists the jobs. Each job's ``emission_inputs.json`` lists its two input files the
+way APHIAM's InMAP runner reads them, and ``factors/`` holds the factor table each scenario was
+built with.
 
 Reads: the imported activity table (``data/interim/gcam_activity_by_technology/``, made by
 ``run/activity.py``), CAPSS 2021 with the 2022 refinery process rows (C29) (``data/raw/capss/``,
@@ -19,7 +21,8 @@ Writes: ``model_inputs/emissions_bundle/`` (read by APHIAM's InMAP runner). It h
 ``emissions_summary.csv`` and ``emission_inputs.json``, plus ``factors/`` (the factor tables
 each scenario used) and ``diagnostics/`` (checks for people, not read by any step, with
 ``run_options.json`` recording the stack height scale).
-Decisions: P1 (grid-format-and-boundaries), P3 (constant-district-shares), P10
+Decisions: S5 (gcam-emissions-for-main-runs), whose GCAM masses replace the package's for every
+pollutant GCAM reports, P1 (grid-format-and-boundaries), P3 (constant-district-shares), P10
 (elevated-sources), P14 (missing-factors-add-nothing), P19 (stack-height-sensitivity), P21
 (fugitive-dust-transport-fraction), whose untransported dust the mass check counts, F2
 (past-source-years-scale-with-population), which writes every year of the activity, C22
@@ -306,8 +309,9 @@ def build_bundle(  # noqa: PLR0912, PLR0915
     }
     gcam_tables: dict[str, pd.DataFrame] = {}
     if gcam_emissions is not None:
-        # --mass-source gcam (S5, gcam-emissions-for-main-runs, the main runs): replace the masses of
-        # every pollutant GCAM reports with GCAM's own, split over the groups (gcam_mass.py).
+        # --mass-source gcam, the main runs' mode (S5 (gcam-emissions-for-main-runs)): replace the
+        # masses of every pollutant GCAM reports with GCAM's own, split over the groups
+        # (gcam_mass.py).
         activity = load_activity_table(activity_path) if activity_path else load_activity_table()
         grouped = group_scenarios(activity, ef_tables)
         emission_objects = emission_object_map(

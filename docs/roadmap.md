@@ -3,11 +3,12 @@ Interim text, to be rewritten by the project owner.
 # Roadmap: open work
 
 Two modeling decisions in [`decisions.csv`](decisions.csv) are open: where leisure boats go
-(P22 (leisure-boats-placement)) and whether grass-fire PM2.5 is rebuilt from GCAM-KAIST's BC
-and OC (C31 (grass-fire-pm25-from-bc-and-oc)). The others are decided or withdrawn. Two smaller
-choices are still open inside decided rows: the stack-placement edge cases
-(P10 (elevated-sources)) and a spike rule for the commercial AIS layer
-(P8 (ships-near-coast-and-at-sea)). This page lists the work around them, most pressing first.
+(P22 (leisure-boats-placement)) and whether grass-fire PM2.5 is rebuilt from GCAM-KAIST's BC and OC
+(C31 (grass-fire-pm25-from-bc-and-oc)). The others are decided or withdrawn. Three smaller choices
+are still open inside decided rows: the stack-placement edge cases (P10 (elevated-sources)), a
+spike rule for the commercial AIS layer (P8 (ships-near-coast-and-at-sea)), and whether the main
+runs keep the ship holds of C22 and C23 for a pollutant GCAM-KAIST reports
+(S5 (gcam-emissions-for-main-runs)). This page lists the work around them, most pressing first.
 
 ## Before the numbers are used
 
@@ -49,8 +50,12 @@ choices are still open inside decided rows: the stack-placement edge cases
 
 - **Choose an emission factor multiplier table** for the groups marked
   `turnover_multiplier=pending` (road, nonroad, rail, aviation, shipping). The mechanism exists,
-  but the assumption has not been chosen (F1 (constant-factors-from-2021)). Everything held at
-  2021 stays flat until GCAM-KAIST's pollution-control curves (its pull request 4) land.
+  but the assumption has not been chosen (F1 (constant-factors-from-2021)). It changes only this
+  package's own masses, the check, and the pollutants GCAM-KAIST does not report
+  (S5 (gcam-emissions-for-main-runs)). A table that matches GCAM-KAIST's own controls would keep
+  the check comparable with the main runs. Those controls are GCAM's GDP controls
+  (N21 (keep-gdp-controls)) and, once it merges, GCAM-KAIST's pollution-control menu (its pull
+  request #20).
 - **Uncalibrated factors outside power**: steel, road transport and cement, where net zero moves
   activity between technologies. Each needs a sourced per-technology value in GCAM's units.
 - **An AP-42 sensitivity for coal's PM2.5 share** (K5 (coal-pm25-share)), only if a paper
@@ -95,12 +100,11 @@ choices are still open inside decided rows: the stack-placement edge cases
 
 ## CAPSS-based non-CO2 input files
 
-- **Load the files in GCAM-KAIST itself** and run `make gcam-nonco2-check`. So far they have
-  been tested only in core GCAM 9.
+- **Load the files in GCAM-KAIST itself** and run `make gcam-nonco2-check`. So far they have been
+  tested only in core GCAM 9. The main runs need them (S5 (gcam-emissions-for-main-runs)). Until a
+  GCAM-KAIST run loads them (its pull requests #18 and #19), gcam mode gives CEDS-based emissions.
 - **Read-ins for technologies outside `ref` and `nz`**, which needs GCAM-KAIST's full list of
   Korean technologies.
-- **Emission factor multipliers as a GCAM file**, so GCAM-KAIST and this package follow the same
-  cleanup. Settle N21 (keep-gdp-controls) first, or the cleanup counts twice.
 - **Forest-fire G from one land item.** GCAM-KAIST's XML keeps the last of the two `L212` rows
   of each fire technology, but G adds both, here and in K111's own values. G is then 16.4 times
   what GCAM carries, and the OC that N17 (bc-and-oc-within-pm25) caps on the unprotected forest

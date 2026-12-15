@@ -13,6 +13,9 @@ South Korea. You can also run it on your own from a folder of GCAM scenarios.
 - An activity folder (schema `aphiam/gcam-activity/1`) made by APHIAM (`--activity`), or a
   folder of GCAM scenarios (`--scenarios`). This step turns the scenarios into an activity
   folder with APHIAM's own reader, so both routes give the same activity.
+- With `--mass-source gcam`, the main runs' mode (S5 (gcam-emissions-for-main-runs)), GCAM's own
+  emissions tables in that folder (`<label>.emissions.csv`). APHIAM writes them when asked, and
+  `--scenarios` reads them with APHIAM's reader.
 - The raw inputs: CAPSS (the Korean national emission inventory) and the OpenStreetMap extract,
   from their publishers or the project's `inputs-v1` release, as listed in
   `reference/gcam_kaist_input_files.csv`. The other map layers are listed in
@@ -48,10 +51,11 @@ All of these go under the workspace root (`NZK_EMISSIONS_HOME`, see `config/`).
 ## Decisions
 
 None. This step only passes choices on. `--power-factors` selects
-[K10 (kepco-as-plugin)](../../../docs/decisions.csv#L63), `--mass-source gcam` gives the
-main runs' masses ([S5 (gcam-emissions-for-main-runs)](../../../docs/decisions.csv#L6)), and `--ef-multipliers`
-is a sensitivity run of [F1 (constant-factors-from-2021)](../../../docs/decisions.csv#L64). Each is
-implemented in `factors/` or `spatial/`.
+[K10 (kepco-as-plugin)](../../../docs/decisions.csv#L63), `--mass-source gcam` gives the main
+runs' masses ([S5 (gcam-emissions-for-main-runs)](../../../docs/decisions.csv#L6)), and
+`--ef-multipliers` is a sensitivity run of
+[F1 (constant-factors-from-2021)](../../../docs/decisions.csv#L64). Each is implemented in
+`factors/` or `spatial/`.
 
 ## Start reading at
 

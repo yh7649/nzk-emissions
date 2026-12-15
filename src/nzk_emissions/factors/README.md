@@ -6,13 +6,15 @@ GCAM-KAIST says how much each technology does (fuel burned, cement made, kilomet
 step sorts its technologies into 77 emission factor groups and gives each group one factor per
 pollutant. The factor is CAPSS 2021 (the Korean national inventory) divided by the group's 2021
 activity, so 2021 reproduces CAPSS. The refinery process rows of CAPSS 2021 come from the 2022
-edition (C29). Groups CAPSS does not cover take a related group's implied factor or use GCAM-KAIST's
-own rate. In `nzk-emissions build`, every scenario uses `ref`'s rate from the expected factor table
-(C27). With `--power-factors kepco` and the KEPCO plug-in, power uses the KEPCO emission factors
-instead. Factor times activity gives the national mass per group, pollutant, scenario and year. Two
-ship groups hold mass at 2021 instead: fishing and leisure boats all of it (C23), and cargo and
-passenger ships the part on the open sea (C22). A missing factor stays blank with its reason, never
-zero.
+edition (C29). Groups CAPSS does not cover take a related group's implied factor or use
+GCAM-KAIST's own rate. In `nzk-emissions build`, every scenario uses `ref`'s rate from the expected
+factor table (C27). With `--power-factors kepco` and the KEPCO plug-in, power uses the KEPCO
+emission factors instead. Factor times activity gives this package's own national mass per group,
+pollutant, scenario and year. Two ship groups hold mass at 2021 instead: fishing and leisure boats
+all of it (C23), and cargo and passenger ships the part on the open sea (C22). A missing factor
+stays blank with its reason, never zero. The main runs take GCAM-KAIST's own emissions
+(S5 (gcam-emissions-for-main-runs)), so these masses are their check, and they fill any pollutant
+GCAM-KAIST does not report.
 
 ## Reads
 
@@ -28,7 +30,10 @@ zero.
 ## Writes
 
 - To `spatial/` (in memory, `projection.national_projection`): the national mass per group,
-  pollutant, scenario and year, with each scenario's factors and checks, for the bundle.
+  pollutant, scenario and year, with each scenario's factors and checks, for the bundle. In package
+  mode the bundle allocates this mass. In gcam mode, the main runs' mode, it is the check and fills
+  the pollutants GCAM-KAIST does not report, and the factors weight how `spatial/gcam_mass.py`
+  splits GCAM-KAIST's masses over the groups.
 - To `gcam_nonco2/` (in memory): the grouping of technologies and of CAPSS rows.
 - With `make ef-groups` only: diagnostics in `results/diagnostics/ef_groups/` for review, and
   a candidate expected factor table, copied into `reference/` by hand to accept a change.
@@ -114,6 +119,11 @@ zero.
 
 Most grouping and mapping decisions are rows of the rule tables in `reference/`.
 `mapping.py` only applies them, first match wins.
+
+[S5 (gcam-emissions-for-main-runs)](../../../docs/decisions.csv#L6), at home in `spatial/`, applies
+here too. The masses `projection.py` computes are the check beside the main runs, which take
+GCAM-KAIST's own emissions. They also fill any pollutant GCAM-KAIST does not report, and
+`spatial/gcam_mass.py` uses this step's factors to split GCAM-KAIST's masses over the groups.
 
 C31 proposes rebuilding grass fire's PM2.5 from GCAM-KAIST's BC and OC. Until the project owner
 decides it, that PM2.5 stays a blank gap (C14).

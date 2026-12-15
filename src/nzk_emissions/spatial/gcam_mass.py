@@ -3,9 +3,10 @@
 By default the build computes each group's mass from GCAM's activity and the Korean factors. With
 ``--mass-source gcam`` it takes the masses GCAM itself reports per technology (APHIAM's emissions
 tables, ``aphiam/gcam-activity/1``) and only allocates them: same groups, same district shares and
-surrogates, same emissions bundle. That is how a GCAM modeler runs a GCAM-KAIST that loads the
-CAPSS-based non-CO2 input files (``docs/gcam_nonco2.md``), or compares a core GCAM's emissions on
-the map.
+surrogates, same emissions bundle. That is the main runs' mode (S5
+(gcam-emissions-for-main-runs)), meant for a GCAM-KAIST that loads the CAPSS-based non-CO2 input
+files (``docs/gcam_nonco2.md``). Against a core GCAM, or a GCAM-KAIST without those files, it puts
+that GCAM's own CEDS-based emissions on the map.
 
 Spatial allocation works per emission group, but GCAM reports one number per technology and
 species, and several groups can share a technology (a petrol car's NMVOC is exhaust plus
@@ -20,7 +21,7 @@ A pollutant GCAM does not carry at all for the region (core GCAM has no PM2.5) c
 from GCAM. Writing it as zero would hide it, so it keeps this package's own masses, and the
 manifest records the source of every pollutant. ``gcam_mass_coverage.csv`` also lists the
 mass this package's factors would put on technologies and species GCAM has no emission object
-for.
+for. That mass is not added to a pollutant GCAM carries.
 
 Reads: GCAM's emissions per technology and species (APHIAM's ``aphiam/gcam-activity/1``
 emissions tables, passed in by ``run/cli.py``). Also the emission object map

@@ -2,15 +2,17 @@ Interim text, to be rewritten by the project owner.
 
 # Spatial allocation: where in Korea the emissions go
 
-The factor step gives national emissions, such as so many tonnes of NOx from trucks in 2040.
-InMAP needs to know where they are released. The spatial step
+In the main runs GCAM-KAIST gives national emissions per technology, such as so many tonnes of NOx
+from trucks in 2040, and `spatial/gcam_mass.py` splits them over the emission factor groups
+(S5 (gcam-emissions-for-main-runs)). In package mode, the check, the factor step gives them. InMAP
+needs to know where they are released. The spatial step
 ([`src/nzk_emissions/spatial/`](../src/nzk_emissions/spatial/README.md)) allocates each emission
 factor group's national mass to a 0.01° grid over Korea, or to the stacks of listed plants.
 
 ## 1. The method in three steps
 
 ```text
-national_kg[g, p, year]                      from the factor step
+national_kg[g, p, year]                      GCAM-KAIST's (main runs) or the factor step's (check)
   × district_share[g, p, d]                  CAPSS 2021 mass of group g in district d / national
   = district_kg[g, p, d]
   → elevated (point) groups:  × facility share     stacks of the listed plants in d
@@ -111,11 +113,14 @@ district's weighted road length gets 60 t.
   closes in a scenario keeps its district's share of the remaining coal power. A power-plant
   roster per scenario is the planned fix. Until then the main runs keep the 2021 plants, and a
   member of the KAIST team who is working on plant locations will be asked first.
-- Cargo and passenger ships (`trn_shipping`) are the one group whose district pattern changes
-  with the year. Their open-sea (바다) mass is held at CAPSS 2021 and stays on the open sea,
-  and the rest scales with GCAM's marine fuel over the coastal and port districts
-  (C22 (ships-and-flights-on-international-fuel), `allocation.open_sea_patterns`). When the
-  ports' share falls, the open sea's share of the group rises. In 2021 the pattern is CAPSS's.
+- In this package's own masses (the check), cargo and passenger ships (`trn_shipping`) are the one
+  group whose district pattern changes with the year. Their open-sea (바다) mass is held at CAPSS
+  2021 and stays on the open sea, and the rest scales with GCAM's marine fuel over the coastal and
+  port districts (C22 (ships-and-flights-on-international-fuel), `allocation.open_sea_patterns`).
+  When the ports' share falls, the open sea's share of the group rises. In 2021 the pattern is
+  CAPSS's. In the main runs, a pollutant GCAM-KAIST reports takes GCAM-KAIST's own ship mass,
+  nothing is held, and the ships keep their full 2021 district pattern
+  (S5 (gcam-emissions-for-main-runs)).
 - One vintage of every map layer serves every model year (P4 (one-map-vintage)): OpenStreetMap
   2026, WorldPop 2020, ESA WorldCover 2021, AIS 2015-2021. The main runs hold the maps at today's.
   A run with gridded SSP population maps for the future years is a sensitivity, not built yet.
@@ -168,8 +173,11 @@ gas stack takes the gas default, 80 m.
 How much the results depend on the heights is checked by a sensitivity run
 (P19 (stack-height-sensitivity)). `make stack-sensitivity` writes two more bundles, with every
 stack's height times 0.7 and times 1.3, in `model_inputs/stack_height_sensitivity/minus_30` and
-`plus_30`. Masses, diameters, temperatures and velocities do not change, although they drive
-plume rise too. Each bundle's `diagnostics/run_options.json` records its scale.
+`plus_30`. They are built with this package's own masses (package mode), so compare them with a
+package bundle (`make all`), not with a main run, which takes GCAM-KAIST's own masses
+(S5 (gcam-emissions-for-main-runs)). Within that comparison, masses, diameters, temperatures and
+velocities do not change, although they drive plume rise too. Each bundle's
+`diagnostics/run_options.json` records its scale.
 
 ## 5. Checks
 

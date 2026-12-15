@@ -13,15 +13,18 @@ This folder is the whole model. Each subfolder is one step, and the steps run in
    each group one factor per pollutant, calibrated to CAPSS 2021. Factor times activity gives
    national emissions. Explained in [`docs/factors.md`](../../docs/factors.md).
    - **Passes on:** the national mass of every group and pollutant, per scenario and year.
-3. [`spatial/`](spatial/README.md): splits each group's national mass over Korea's 250
-   districts, then onto 0.01° grid cells or stacks, and writes the emissions bundle. Explained
-   in [`docs/spatial.md`](../../docs/spatial.md).
+3. [`spatial/`](spatial/README.md): splits each group's national mass over Korea's 250 districts,
+   then onto 0.01° grid cells or stacks, and writes the emissions bundle. In the main runs
+   (`--mass-source gcam`, S5 (gcam-emissions-for-main-runs)), `gcam_mass.py` takes GCAM-KAIST's own
+   masses per technology instead and splits them over the groups, and step 2's masses are the
+   check. Explained in [`docs/spatial.md`](../../docs/spatial.md).
    - **Passes on:** the emissions bundle, to APHIAM.
 
 The non-CO2 input files for GCAM-KAIST are a separate product with a separate command:
 
-4. [`gcam_nonco2/`](gcam_nonco2/README.md): reuses step 2's groups to write CAPSS's emissions
-   into GCAM-KAIST's own input files for 2005, 2010, 2015 and 2021. Explained in
+4. [`gcam_nonco2/`](gcam_nonco2/README.md): reuses step 2's groups to write CAPSS's emissions into
+   GCAM-KAIST's own input files for 2005, 2010, 2015 and 2021. A GCAM-KAIST that loads them reports
+   CAPSS-based emissions, which the main runs take. Explained in
    [`docs/gcam_nonco2.md`](../../docs/gcam_nonco2.md).
    - **Passes on:** XML files for GCAM-KAIST, and tables for people to check them.
 
@@ -43,11 +46,12 @@ the package.
 
 ## How the files fit together
 
-Steps hand each other their results through function calls. `run/cli.py` calls
-`spatial/bundle.py`, which calls `factors/projection.py` for the national masses. The only files
-passed between steps are the raw inputs (`data/raw/`), the activity table and the map weights
-(`data/interim/`), so a later run can skip what is up to date. `gcam_nonco2/` imports the
-grouping functions of `factors/` and runs on its own.
+Steps hand each other their results through function calls. `run/cli.py` calls `spatial/bundle.py`,
+which calls `factors/projection.py` for this package's own national masses and, in gcam mode,
+`spatial/gcam_mass.py` for GCAM-KAIST's. The only files passed between steps are the raw inputs
+(`data/raw/`), the activity table and the map weights (`data/interim/`), so a later run can skip
+what is up to date. `gcam_nonco2/` imports the grouping functions of `factors/` and runs on its
+own.
 
 ## Decisions
 
@@ -58,4 +62,5 @@ None here. Each step folder lists the decisions it implements, and
 
 `run/cli.py`, function `build`. Its seventy or so lines run the whole build in order. Follow its
 call into `spatial/bundle.py` (`build_bundle`) and from there into `factors/projection.py`
-(`national_projection`).
+(`national_projection`). In gcam mode, the main runs' mode, `build_bundle` then calls
+`spatial/gcam_mass.py` (`group_masses`, `combine`).

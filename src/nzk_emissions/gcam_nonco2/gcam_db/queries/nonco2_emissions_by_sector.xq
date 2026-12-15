@@ -31,7 +31,7 @@
   - `sector_type = "resource"` rows are fugitive emissions from resource extraction
     (e.g. coal-mining CH4), not supplysector output -- kept distinct on purpose.
   - These are GCAM-KAIST's own emissions, used by the non-CO2 file build and as a comparison
-    in the factor build; they are not the project's activity-times-factor emissions.
+    in the factor build. They are not this package's activity-times-factor emissions.
 :)
 
 declare variable $region-name external := 'South Korea';

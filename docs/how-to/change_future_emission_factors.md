@@ -2,9 +2,11 @@ Interim text, to be rewritten by the project owner.
 
 # Change the emission factors for future model years
 
-By default every factor stays at its 2021 value (F1 (constant-factors-from-2021)). To let factors
-change, give the build a table of emission factor multipliers. [`../factors.md`](../factors.md)
-§5 has the background.
+This package's own masses (the check, and the pollutants GCAM-KAIST does not report) keep every
+factor at its 2021 value by default (F1 (constant-factors-from-2021)). To let those factors change,
+give the build a table of emission factor multipliers. The main runs take GCAM-KAIST's own
+emissions for every pollutant it reports (S5 (gcam-emissions-for-main-runs)), and a multiplier does
+not change them. [`../factors.md`](../factors.md) §5 has the background.
 
 ## 1. Write the table
 
@@ -38,7 +40,8 @@ make all ACTIVITY=<folder> EF_MULTIPLIERS=/path/to/my_multipliers.csv OUTPUT_DIR
 ```
 
 Give an output folder (`OUTPUT_DIR=`, `--output-dir`) so the sensitivity case does not overwrite
-the main bundle. The manifest's `ef_multipliers` records the table's name.
+the bundle in `model_inputs/emissions_bundle/`. The manifest's `ef_multipliers` records the table's
+name.
 
 `make ef-groups EF_MULTIPLIERS=...` applies the table only to the diagnostics of the factor
 build, not to a bundle.

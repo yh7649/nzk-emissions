@@ -2,18 +2,20 @@
 
 ## What this step does
 
-`factors/` says how much each emission group emits nationally per scenario and year. This step
-says where. It splits each group's national total over the 250 districts (시군구) in the
-proportions of that group's CAPSS 2021 emissions. Within a district, a map layer (a surrogate,
-such as population, road traffic or industrial land) puts it into 0.01-degree grid cells.
-Power plants, refineries, cement kilns and steelworks go to their stacks instead. The result is
-the emissions bundle, with one ground-level grid file and one stack file per scenario-year.
-These are the files InMAP reads.
+In the main runs, GCAM-KAIST says how much each technology emits, and `gcam_mass.py` splits that
+over the emission groups (S5 (gcam-emissions-for-main-runs)). In package mode, the check,
+`factors/` says how much each group emits nationally per scenario and year. This step says where.
+It splits each group's national total over the 250 districts (시군구) in the proportions of that
+group's CAPSS 2021 emissions. Within a district, a map layer (a surrogate, such as population, road
+traffic or industrial land) puts it into 0.01-degree grid cells. Power plants, refineries, cement
+kilns and steelworks go to their stacks instead. The result is the emissions bundle, with one
+ground-level grid file and one stack file per scenario-year. These are the files InMAP reads.
 
 ## Reads
 
-- National masses per group, pollutant, scenario and year, from `factors/` (its projection).
-  For `--mass-source gcam`, GCAM's own emissions instead, passed in by `run/`.
+- National masses per group, pollutant, scenario and year, from `factors/` (its projection). For
+  `--mass-source gcam`, the main runs' mode, GCAM's own emissions per technology instead, passed in
+  by `run/`.
 - CAPSS 2021 (the Korean emission inventory), with the refinery process rows from CAPSS 2022 (C29),
   and the open map layers in `data/raw/`, fetched by `make inputs` (CAPSS by `run/`, the map
   layers by `sources.py` here).
@@ -88,11 +90,11 @@ and [K10 (kepco-as-plugin)](../../../docs/decisions.csv#L63) in the manifest. Th
 GCAM-KAIST's own masses through `gcam_mass.py` (S5, in the table above), and this package's own
 masses are the check.
 `allocation.py` (`open_sea_patterns`, `allocate`) applies
-[C22 (ships-and-flights-on-international-fuel)](../../../docs/decisions.csv#L44): the ships'
-open-sea mass held at 2021 stays on the open sea (바다), and the rest goes to the coastal and port
-districts, so the ships' district pattern changes with the year. `bundle.py` checks that the 2021
-held mass equals CAPSS 2021's open-sea mass. The district shares come from CAPSS 2021 with the
-refinery process rows from CAPSS 2022
+[C22 (ships-and-flights-on-international-fuel)](../../../docs/decisions.csv#L44) to this
+package's own masses. The ships' open-sea mass held at 2021 stays on the open sea (바다), and the
+rest goes to the coastal and port districts, so the ships' district pattern changes with the
+year. `bundle.py` checks that the 2021 held mass equals CAPSS 2021's open-sea mass. The district
+shares come from CAPSS 2021 with the refinery process rows from CAPSS 2022
 ([C29 (refinery-categories-capss-2022-removes)](../../../docs/decisions.csv#L51)), through
 `factors/mapping.py`'s `load_capss`. `bundle.py` writes every year of the activity from 2021
 on, to whatever year it ends, so the model years run as far as
