@@ -108,6 +108,11 @@ runs keep the ship holds of C22 and C23 for a pollutant GCAM-KAIST reports
   GCAM-KAIST run loads them (its pull requests #18 and #19), gcam mode gives CEDS-based emissions.
 - **Read-ins for technologies outside `ref` and `nz`**, which needs GCAM-KAIST's full list of
   Korean technologies.
+- **Cite N30 in the gcamdata tables once it is decided.** The v1.3.0 tables apply N30
+  (boats-not-estimated-before-2014) to 12 Domestic Ship entries in 2005 and 2010, but their
+  headers do not cite it, since it is open. Under (a) the next release adds it to the decision
+  lists of the group mass and rows tables. Under (b) those 12 entries change, and the tables
+  are refreshed.
 
 ## Interface with APHIAM
 
