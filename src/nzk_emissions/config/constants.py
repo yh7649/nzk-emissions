@@ -100,9 +100,9 @@ KG_PER_TG = 1e9
 # ----------------------------------------------------------------------------- the emissions grid
 
 # P1 (grid-format-and-boundaries): the emissions grid, 124-132 E and 32-39 N in 0.01-degree
-# cells. 0.01 degrees is finer than Global InMAP's smallest nest (2.5/128 x 2/128 degrees), so
-# InMAP, not this grid, sets the effective resolution. The box covers mainland Korea, Jeju,
-# Ulleung and Dokdo, and the EEZ north of 32 N.
+# cells. 0.01 degrees is finer than Global InMAP's smallest nest (2.5/64 x 2/64 degrees, about
+# 3.5 km over Korea), so InMAP, not this grid, sets the effective resolution. The box covers
+# mainland Korea, Jeju, Ulleung and Dokdo, and about 78% of the Korean EEZ's area.
 EMISSIONS_GRID_WEST = 124.0
 EMISSIONS_GRID_NORTH = 39.0
 EMISSIONS_GRID_DX = 0.01

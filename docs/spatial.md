@@ -76,7 +76,7 @@ district's weighted road length gets 60 t.
 ## 2. Grids, water and boundaries
 
 - **Emissions grid** (P1 (grid-format-and-boundaries)): 0.01°, 800 × 700 cells, 124-132°E and
-  32-39°N. Global InMAP's finest cells are coarser (about 1.7 km), so InMAP sets the real
+  32-39°N. Global InMAP's finest cells are coarser (about 3.5 km over Korea), so InMAP sets the real
   resolution.
 - **Working grid:** 0.002°, 5 × 5 pixels per emissions-grid cell. Districts and surrogates are drawn
   here and summed up, so a cell split by a district border keeps both districts' mass.
