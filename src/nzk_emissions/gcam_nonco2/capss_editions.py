@@ -24,9 +24,9 @@ the edition workbooks in ``data/raw/capss/`` (downloaded by ``fetch``, ``make ca
 and the CAPSS rules of the factor step (``factors/``).
 Writes: ``data/raw/capss/<edition file>`` (``--fetch``, checked against its SHA-256) and
 ``results/diagnostics/capss_editions/capss_editions_*.csv`` (``--summary``, with totals, unmatched
-categories, group coverage and category changes per edition, for people). The build
-(``masses``, ``cli``) calls ``read_edition``, ``splice_base_edition``, ``group_mass`` and
-``coverage`` in memory.
+categories, group coverage and category changes per edition, for people). In the build,
+``cli`` calls ``read_edition``, ``splice_base_edition`` and ``group_mass`` in memory, and
+``masses`` calls ``group_mass`` and ``coverage``.
 Decisions: N1 (each-year-from-its-own-edition), N2 (editions-as-published), C29
 (refinery-categories-capss-2022-removes)
 """

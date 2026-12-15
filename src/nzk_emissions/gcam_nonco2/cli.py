@@ -23,9 +23,11 @@ puts ``_kepco`` before each extension. With ``--gcamdata-tables`` (``make gcamda
 gcamdata build made without CAPSS, capss_only, calibration years only, at a release tag only), also
 the tables GCAM-KAIST's data system reads to compute the same entries (``gcamdata_csv``, copied
 into GCAM-KAIST by hand).
-Decisions: N3 (years-before-capss-keep-gcam), since only the calibration years are written, and
-K10 (kepco-as-plugin), since the variant follows the power-factor setting. The modules it calls
-apply the others.
+Decisions: N1 (each-year-from-its-own-edition) and C29 (refinery-categories-capss-2022-removes),
+since ``build_nonco2_files`` reads each calibration year's own edition and gives 2021 the refinery
+process rows of 2022. Also N3 (years-before-capss-keep-gcam), since only the calibration years are
+written, and K10 (kepco-as-plugin), since the variant follows the power-factor setting. The
+modules it calls apply the others.
 """
 
 from __future__ import annotations
@@ -277,25 +279,32 @@ def build_nonco2_files(  # noqa: PLR0915
     inputs = emission_object_inputs(activity)
 
     # --- 2. Each calibration year's CAPSS mass per group, then per technology (``masses``).
+    # N1 (each-year-from-its-own-edition): each year's edition is read once, here.
+    # C29 (refinery-categories-capss-2022-removes): in 2021 only, the refinery process rows come
+    # from the 2022 edition. The earlier calibration years keep their own editions.
+    capss_by_year = {}
+    for y in years:
+        frame, edition = ce.read_edition(ce.edition_path(y, capss_dir))
+        capss_by_year[y] = (ce.splice_base_edition(frame, edition), edition)
     # Every other edition's coverage is measured against the 2021 edition.
-    base_edition_path = ce.edition_path(BASE_YEAR, capss_dir)
-    base_edition_frame, base_edition_info = ce.read_edition(base_edition_path)
-    # C29 (refinery-categories-capss-2022-removes): 2021 takes its refinery process rows from 2022.
-    base_edition_frame = ce.splice_base_edition(base_edition_frame, base_edition_info)
+    base_edition_frame, base_edition_info = capss_by_year[BASE_YEAR]
     base_edition = ce.group_mass(base_edition_frame, base_edition_info, tables.capss_rules)
-    per_year = [
-        year_input_emissions(
-            y,
-            ce.edition_path(y, capss_dir),
-            base_edition,
-            tables,
-            grouped,
-            scenario,
-            splices,
-            pm25_fractions,
+    per_year = []
+    for y in years:
+        frame, edition = capss_by_year[y]
+        per_year.append(
+            year_input_emissions(
+                y,
+                frame,
+                edition,
+                base_edition,
+                tables,
+                grouped,
+                scenario,
+                splices,
+                pm25_fractions,
+            )
         )
-        for y in years
-    ]
     technology_mass = pd.concat([t.technology_mass for t in per_year], ignore_index=True)
     statuses = pd.concat([t.group_status for t in per_year], ignore_index=True)
 

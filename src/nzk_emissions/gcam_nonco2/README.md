@@ -95,7 +95,7 @@ loaded the files.
 
 | Decision | Status | Where in the code |
 | --- | --- | --- |
-| [N1 (each-year-from-its-own-edition)](../../../docs/decisions.csv#L87) | decided | `masses.py`: `year_input_emissions`; `capss_editions.py`: `edition_path` |
+| [N1 (each-year-from-its-own-edition)](../../../docs/decisions.csv#L87) | decided | `masses.py`: `year_input_emissions`; `capss_editions.py`: `edition_path`; `cli.py`: `build_nonco2_files` |
 | [N2 (editions-as-published)](../../../docs/decisions.csv#L88) | decided | `capss_editions.py`: `read_edition`, `splice_base_edition` (the C29 exception) |
 | [N4 (gap-keeps-gcam-value)](../../../docs/decisions.csv#L90) | decided | `calibration_year_emissions.py`: `input_emission_rows`, `zero_or_keep` |
 | [N5 (no-estimate-does-not-block)](../../../docs/decisions.csv#L91) | decided | `calibration_year_emissions.py`: `_blocking`, `contribution_sum`; `settings.py`: `NON_BLOCKING` |
@@ -132,8 +132,8 @@ It also applies decisions that live in other folders. `cli.py` applies
 [C10 (proxy-factors-for-new-technologies)](../../../docs/decisions.csv#L31) and
 [C13 (not-emitted-overrides)](../../../docs/decisions.csv#L34) in `group_status`, and
 [C23 (fishing-and-leisure-boats-on-domestic-fuel)](../../../docs/decisions.csv#L44) in
-`splice_groups` (before 2014). `capss_editions.py` (`splice_base_edition`, called by `cli.py`
-and `masses.py`) applies
+`splice_groups` (before 2014). `capss_editions.py` (`splice_base_edition`, called by `cli.py`)
+applies
 [C29 (refinery-categories-capss-2022-removes)](../../../docs/decisions.csv#L50) to the 2021
 edition only: the refinery process rows come from the 2022 edition, the one exception to
 N2. `gcamdata_csv.py` names it in the Source line's free text, not in the token. `read_ins.py`

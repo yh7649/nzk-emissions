@@ -164,6 +164,14 @@ def test_biomass_bc_and_oc_are_named_fractions_of_capss_pm25_only_where_pm25_is_
     assert ("wood", "OC") not in table.index
 
 
+def test_a_year_given_another_years_edition_is_refused() -> None:
+    # N1 (each-year-from-its-own-edition): cli reads each year's edition and passes it in, and
+    # year_input_emissions checks the year first, so it needs none of its other inputs here.
+    edition = ce.Edition(2015, Path("capss_2015.xlsx"), False, tuple(CAPSS_POLLUTANTS), (), "")
+    with pytest.raises(NonCO2FilesError, match="capss_2015.xlsx is the 2015 edition, not 2010"):
+        masses.year_input_emissions(2010, pd.DataFrame(), edition, None, None, None, "ref")
+
+
 def test_packaged_pm25_fractions_have_a_named_source_and_a_positive_fraction(
     tmp_path: Path,
 ) -> None:

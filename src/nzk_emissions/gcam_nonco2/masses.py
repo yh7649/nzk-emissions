@@ -13,16 +13,17 @@ spliced (``gcam_kaist_nonco2_edition_splices.csv``) and share one factor from th
 Where CAPSS gives a biomass group's PM2.5 but not its BC, the group takes BC and OC as named
 fractions of that PM2.5 (``gcam_kaist_nonco2_pm25_fractions.csv``).
 
-Reads: one CAPSS edition per year (``data/raw/capss/``, from ``make capss-editions``, read
-through ``capss_editions``), with 2021 taking its refinery process rows from the 2022 edition
-(C29), ``gcam_kaist_nonco2_edition_splices.csv`` and ``gcam_kaist_nonco2_pm25_fractions.csv``
-(packaged, ``reference/``), and the factor tables and the activity grouped into factor groups (``factors/``, passed in by ``cli``).
+Reads: ``gcam_kaist_nonco2_edition_splices.csv`` and ``gcam_kaist_nonco2_pm25_fractions.csv``
+(packaged, ``reference/``). ``cli`` passes in each year's CAPSS edition (``data/raw/capss/``, from
+``make capss-editions``, read once through ``capss_editions``, with 2021 taking its refinery
+process rows from the 2022 edition, C29), the factor tables and the activity grouped into factor
+groups (``factors/``).
 Writes: nothing. It returns each year's group status and technology masses to ``cli``, which
 writes them as ``gcam_kaist_nonco2_group_status.csv`` and ``gcam_kaist_nonco2_technology_mass.csv``
 and passes the masses on to ``calibration_year_emissions``.
 Decisions: N1 (each-year-from-its-own-edition), N6 (edition-zero-is-a-gap), N13
-(cars-and-rvs-pooled-before-2007), C23 (fishing-and-leisure-boats-on-domestic-fuel), C29
-(refinery-categories-capss-2022-removes), K1 (power-kepco-factors), C10 (proxy-factors-for-new-technologies), C13 (not-emitted-overrides), N23
+(cars-and-rvs-pooled-before-2007), C23 (fishing-and-leisure-boats-on-domestic-fuel), K1
+(power-kepco-factors), C10 (proxy-factors-for-new-technologies), C13 (not-emitted-overrides), N23
 (biomass-bc-oc-shares-of-pm25)
 """
 
@@ -337,7 +338,8 @@ def _base_edition_positive(
 
 def year_input_emissions(
     year: int,
-    capss_path: Path,
+    frame: pd.DataFrame,
+    edition: ce.Edition,
     base_edition: ce.GroupMass,
     tables: EFTables,
     grouped: GroupedActivity,
@@ -347,16 +349,14 @@ def year_input_emissions(
 ) -> YearInputEmissions:
     """Every technology's mass (kg) and status for one calibration year, from that year's edition.
 
-    N1 (each-year-from-its-own-edition): ``capss_path`` must be the edition of ``year``.
-    ``base_edition`` is the 2021 edition's group mass, against which this edition's coverage is
-    measured. ``pm25_fractions`` (N23) adds OC rows for the groups it lists.
+    N1 (each-year-from-its-own-edition): ``frame`` and ``edition`` must be the edition of
+    ``year``, as ``capss_editions.read_edition`` reads it, and in 2021 with the refinery process
+    rows of 2022 (``capss_editions.splice_base_edition``, C29). ``base_edition`` is the 2021
+    edition's group mass, against which this edition's coverage is measured. ``pm25_fractions``
+    (N23) adds OC rows for the groups it lists.
     """
-    frame, edition = ce.read_edition(capss_path)
     if edition.year != year:
-        raise NonCO2FilesError(f"{capss_path.name} is the {edition.year} edition, not {year}")
-    # C29 (refinery-categories-capss-2022-removes): in 2021 only, the refinery process rows come
-    # from the 2022 edition. The earlier calibration years keep their own editions.
-    frame = ce.splice_base_edition(frame, edition)
+        raise NonCO2FilesError(f"{edition.path.name} is the {edition.year} edition, not {year}")
     mass = ce.group_mass(frame, edition, tables.capss_rules)
     cover = ce.coverage(base_edition, edition)
     members = grouped.members.loc[
