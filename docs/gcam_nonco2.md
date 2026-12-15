@@ -47,13 +47,16 @@ RVs share one factor, their pooled mass over their pooled fuel
 stays with cargo and passenger ships (`trn_shipping`) over their own fuel, and fishing and
 leisure boats are not estimated (NE) in those years
 (C23 (fishing-and-leisure-boats-on-domestic-fuel)). A pool would count Domestic Ship fuel twice,
-since both groups take it as activity. This was chosen under the project owner's rule for these
-fixes (the most realistic values, One Earth first for precedent), and it is an exception to
-N6 (edition-zero-is-a-gap) that he has yet to confirm. Ship totals stay CAPSS's (NOx 54.3 kt in
-2005 and 83.6 kt in 2010), and Domestic Ship gets 4.6 and 6.8 kt NOx where the pool gave 8.6
-and 12.6. CAPSS's method also changes between the 2010 and 2015 editions. Domestic Ship's NOx rises
-from 6.8 to 64.0 kt and its CO from 0.6 to 52.3 kt while its fuel falls by a quarter, and N2
-(editions-as-published) leaves that break as published.
+since both groups take it as activity. The boats' NE is an exception to N6
+(edition-zero-is-a-gap) and stretches N5 (no-estimate-does-not-block). It was chosen under the
+project owner's rule for these fixes (the most realistic values, One Earth first for precedent),
+and it is open until he confirms it (N30 (boats-not-estimated-before-2014)). Ship totals stay
+CAPSS's (NOx 54.3 kt in 2005 and 83.6 kt in 2010), and Domestic Ship gets 4.6 and 6.8 kt NOx
+where the pool gave 8.5 and 12.6. Domestic Ship's NOx then rises from 6.8 kt in 2010 to 64.0 kt
+in 2015, and its CO from 0.6 to 52.3 kt, while its fuel falls by a quarter. The jump is the
+fishing and leisure boats, which CAPSS has from the 2014 edition: in 2015 they bring 58.6 of
+the 64.0 kt of NOx and 51.8 of the 52.3 kt of CO, and the ship class's own share falls from 6.8
+to 5.4 kt. N2 (editions-as-published) leaves that break as published.
 
 **From groups to technologies.** Each group's CAPSS mass in that year is shared over its member
 technologies by their activity, exactly as the factor step does, so in 2021 the masses equal
@@ -73,7 +76,7 @@ listed in `gcam_kaist_nonco2_unresolved.csv`. What counts as a gap:
 | Not emitted | Adds zero |
 | CAPSS has no estimate for the process, in that edition and in 2021 | Adds nothing, does not block (N5 (no-estimate-does-not-block)) |
 | The edition does not report the pollutant, or covers less than 99% of the group's 2021 sources | Blocks, and GCAM keeps its value |
-| The edition puts the group at zero although CAPSS 2021 estimates it | Blocks (N6 (edition-zero-is-a-gap)) |
+| The edition puts the group at zero although CAPSS 2021 estimates it | Blocks (N6 (edition-zero-is-a-gap)), except the fishing and leisure boats before 2014, which add nothing (N30 (boats-not-estimated-before-2014), open) |
 | GCAM-KAIST's own rate or a research gap | Blocks |
 
 Three refinements apply. PM10 and PM2.5, which GCAM-KAIST does not carry, write the resolved
@@ -175,12 +178,11 @@ as present only when it is above 0.
 
 Against a February 2026 solved run, about 85% of the shared activity values agree within 1%
 (1,702 of 2,001). The rest moved in gcamdata itself since that run: the buildings deciles,
-district heat and industrial processes. Three parts of G are not reproduced. Refining's biomass
-liquids G is in none of the tables. Forest-fire G is 16.4 times the solved run's. The `L212`
-forest tables hold two rows for each fire technology, one per forest land item, and G adds them,
-while GCAM's XML file keeps only the last (open, see [`roadmap.md`](roadmap.md)). And for
-aviation and iron and steel the tables give L111's values, while GCAM-KAIST keeps what K112 and
-L201 make of them.
+district heat and industrial processes. Two parts of G are not reproduced. Refining's biomass
+liquids G is in none of the tables. And for aviation and iron and steel the tables give L111's
+values, while GCAM-KAIST keeps what K112 and L201 make of them. The `L212` forest tables hold two
+rows for each fire technology, one per forest land item. gcamdata's XML conversion keeps the
+last row of a repeated key, so G takes that row too.
 
 gcamdata computes no year after 2021. Give a solved run as well (`ACTIVITY=` or `SCENARIOS=`)
 and its years after 2021 are added to every scenario of the XML files. Without one, the XML

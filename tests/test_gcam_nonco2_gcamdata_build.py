@@ -305,7 +305,11 @@ def test_gcam_values_rename_carry_forward_and_keep_only_positive_values(tmp_path
                 (KOR, "UnmanagedHardwood_Forest_Korea", 2015, 10.0),
                 (KOR, "UnmanagedHardwood_Forest_Korea", 2021, 5.0),
             ],
-            "L212.FORESTEmissions_FF_noprot": [(KOR, *fire, 2015, "OC", 0.2)],
+            # Two forest land items under one fire technology: GCAM reads the last row only.
+            "L212.FORESTEmissions_FF_noprot": [
+                (KOR, *fire, 2015, "OC", 0.5),
+                (KOR, *fire, 2015, "OC", 0.2),
+            ],
         },
     )
     activity = gb.calibration_activity(build)
@@ -319,7 +323,9 @@ def test_gcam_values_rename_carry_forward_and_keep_only_positive_values(tmp_path
     # BC_AWB after the table's last year: the coefficient x production, not carried.
     assert values[(*crop, "BC_AWB", 2021)] == pytest.approx(0.15)
     assert values[(*crop, "BC_AWB", 2015)] == 0.1
-    # Forest fire OC carried by land area: 0.2 on 10 in 2015, 5 in 2021.
+    # Forest fire OC takes the last of the two rows, not their sum, and is carried by land area:
+    # 0.2 on 10 in 2015, 5 in 2021.
+    assert values[(*fire, "OC", 2015)] == pytest.approx(0.2)
     assert values[(*fire, "OC", 2021)] == pytest.approx(0.1)
     # A zero value is not present, and another region is not read.
     assert ("electricity", "gas", "gas (CC)", "CO", 2021) not in values.index

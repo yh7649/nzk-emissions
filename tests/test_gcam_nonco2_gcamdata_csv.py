@@ -692,6 +692,16 @@ def test_a_table_that_breaks_the_shape_is_refused(tmp_path: Path) -> None:
     assert any(p.startswith("X4") for p in gc.check_across(tables))
 
 
+def test_a_pool_whose_groups_share_an_activity_member_is_refused(tmp_path: Path) -> None:
+    tables = gc.gcamdata_tables(_build(tmp_path))
+    assert gc.check_across(tables) == []
+    # RVs pooled with cars in 2005: give the RV group the cars' own technology as well.
+    members = tables[gc.MEMBERS]
+    members.loc[members["group_id"] == "trn_lct_liquids", "subsector"] = "Car"
+    problems = gc.check_across(tables)
+    assert any("counts one activity member in two groups" in p for p in problems)
+
+
 def test_the_group_mass_check_stops_where_k111_would(tmp_path: Path) -> None:
     mass = gc.gcamdata_tables(_build(tmp_path))[gc.GROUP_MASS]
     assert gc.check_table(gc.GROUP_MASS, mass) == []

@@ -123,6 +123,7 @@ loaded the files.
 | [N27 (gcamdata-tables-interface-doc)](../../../docs/decisions.csv#L114) | decided | not in the code ([`docs/gcamdata_tables.md`](../../../docs/gcamdata_tables.md), matching `gcamdata_csv.py`: `GCAMDATA_TABLES`) |
 | [N28 (gcamdata-tables-calibration-years-only)](../../../docs/decisions.csv#L115) | decided | `gcamdata_csv.py`: `check_build`, `rows_table`, `members_table`; `cli.py`: `main` |
 | [N29 (gcamdata-tables-capss-only)](../../../docs/decisions.csv#L116) | decided | `gcamdata_csv.py`: `check_build`; `cli.py`: `main` |
+| [N30 (boats-not-estimated-before-2014)](../../../docs/decisions.csv#L117) | open | `masses.py`: `group_status` (applied until it is decided) |
 
 It also applies decisions that live in other folders. `cli.py` applies
 [N3 (years-before-capss-keep-gcam)](../../../docs/decisions.csv#L90) through

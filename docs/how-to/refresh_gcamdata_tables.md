@@ -50,7 +50,7 @@ results/gcam_nonco2/KOR_nonco2_capss_*.csv   (the four tables)
    │  4. copy by hand, all four together
    ▼
 gcam-kaist9: input/gcamdata/inst/extdata/emissions/
-   │  5. gcamdata driver, with gcam.KOREA_NONCO2_CAPSS back to "capss_only": the drift check passes
+   │  5. gcamdata driver, with gcam.KOREA_NONCO2_CAPSS back to "capss_only": K111 and K299 pass
    ▼
 6. one data-only pull request to GCAM-KAIST
 ```
@@ -87,7 +87,7 @@ gcam.KOREA_NONCO2_CAPSS <- "none"
 
 This step matters, and nzk-emissions checks it. With `"capss_only"`, gcamdata writes the old
 CAPSS values into the tables nzk-emissions reads GCAM-KAIST's own emissions from, and a build
-that stopped at the drift check has already deleted its `outputs/` and `xml/`. In a `"none"`
+that stopped in K111 or K299 (the drift check) has already deleted its `outputs/` and `xml/`. In a `"none"`
 build, `outputs/K111.nonghg_capss_keys.csv` has a header and no data rows, and
 `make gcamdata-tables` refuses any other build from a commit with the CAPSS layer. A clean
 checkout of a commit with no CAPSS layer at all (GCAM-KAIST's master before the CAPSS pull
@@ -187,7 +187,7 @@ driver(write_outputs = TRUE, write_xml = TRUE)
 devtools::test(filter = "capss")
 ```
 
-- **The drift check passes.** The build finishes with no stop and no warning about the CAPSS
+- **K111 and K299 pass.** The build finishes with no stop and no warning about the CAPSS
   tables. A warning left over most likely means the build you refreshed from is not the one
   you are building now (a different commit, or a setting other than `"none"` in step 1).
 - **The shape holds.** nzk-emissions checked every table against its shape before writing it.
@@ -234,7 +234,7 @@ Open the pull request against GCAM-KAIST's `master`. Say in it:
 - the nzk-emissions release it was written with (the tag),
 - the gcam-kaist9 commit of the gcamdata build, and that it was built with
   `gcam.KOREA_NONCO2_CAPSS` set to `"none"` (the Source line's "with uncommitted changes"),
-- what the drift check said before and after, and what `git diff --stat` shows.
+- what K111 and K299 said before and after, and what `git diff --stat` shows.
 
 If the shape number changed, the R chunk has to change too. The new files and the R change go
 in one pull request, and gcamdata's tests check the real shipped files

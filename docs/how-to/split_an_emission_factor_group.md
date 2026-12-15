@@ -30,7 +30,12 @@ and no code changes.
 
 6. **Optional rows.** `gcam_kaist_ef_overrides.csv` takes rows for species it cannot emit, and
    `gcam_kaist_nonco2_edition_splices.csv` takes them if older CAPSS editions do not separate the
-   two groups (CAPSS has one ship class before 2014).
+   two groups. Each splice row needs a `method`. `pool` gives the two groups one factor, their
+   pooled mass over their pooled activity (cars and RVs before 2007). Use it only when the two
+   groups share no technology, or the shared activity counts twice. `not_estimated` keeps the
+   old class's mass on `into_group_id` over its own activity, and the new group is not estimated
+   in those editions (CAPSS has one ship class before 2014, and both ship groups take Domestic
+   Ship fuel).
 
 7. **Check and rebuild:**
 

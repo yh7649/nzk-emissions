@@ -385,10 +385,10 @@ reads it, its columns with units, its source and license, and how it is made.
   (C23 (fishing-and-leisure-boats-on-domestic-fuel)).
 - **Read by:** `gcam_nonco2/masses.py`.
 - **Columns:** `splice_id`, `first_year`, `last_year` (the CAPSS editions it applies to),
-  `group_id` (the group missing from those editions), `into_group_id` (the group that holds it),
-  `method` (`pool`: the two share one factor, their pooled mass over their pooled activity, or
-  `not_estimated`: `into_group_id` keeps the mass over its own activity and `group_id` is not
-  estimated) and `reason`.
+  `group_id` (the group missing from those editions), `into_group_id` (the group that keeps the
+  edition's class), `method` (`pool`: the two share one factor, their pooled mass over their
+  pooled activity, or `not_estimated`: `into_group_id` keeps the mass over its own activity and
+  `group_id` is not estimated) and `reason`.
 - **Source and license:** the project's own (MIT).
 - **Made:** by hand.
 

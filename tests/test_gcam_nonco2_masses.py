@@ -3,11 +3,14 @@
 from __future__ import annotations
 
 from pathlib import Path
+import re
 
 import pandas as pd
 import pytest
 
 from nzk_emissions.config.constants import CAPSS_POLLUTANTS
+from nzk_emissions.config.paths import REFERENCE_DIR
+from nzk_emissions.factors import tables
 from nzk_emissions.gcam_nonco2 import calibration_year_emissions as cye
 from nzk_emissions.gcam_nonco2 import capss_editions as ce
 from nzk_emissions.gcam_nonco2 import masses
@@ -38,7 +41,7 @@ def test_spliced_groups_share_one_factor_from_pooled_mass() -> None:
     assert none == {} and same.loc["rv", "NOx"] == 0.0
 
 
-def test_a_group_an_old_edition_counts_elsewhere_is_not_estimated_and_pools_nothing(
+def test_a_group_an_old_edition_has_no_class_for_is_not_estimated_and_pools_nothing(
     tmp_path: Path,
 ) -> None:
     # C23: before 2014 CAPSS has one ship class. Its mass stays with the ships over their own
@@ -243,6 +246,38 @@ def test_a_year_given_another_years_edition_is_refused() -> None:
     edition = ce.Edition(2015, Path("capss_2015.xlsx"), False, tuple(CAPSS_POLLUTANTS), (), "")
     with pytest.raises(NonCO2FilesError, match="capss_2015.xlsx is the 2015 edition, not 2010"):
         masses.year_input_emissions(2010, pd.DataFrame(), edition, None, None, None, "ref")
+
+
+def test_no_packaged_pool_splice_joins_groups_that_take_the_same_activity() -> None:
+    # A pool divides by its groups' summed activity, so a technology both groups take would
+    # count twice. Two rules can name one technology when, field by field, the patterns are the
+    # same or one matches the other's text.
+    rules = tables.read_reference_table(
+        REFERENCE_DIR / tables.GCAM_RULES_FILENAME, tables.GCAM_RULE_COLUMNS
+    )
+    rules = rules.loc[rules["role"] == "activity"]
+    fields = ["sector", "subsector", "technology", "activity_flow_names"]
+
+    def shared(group: str, other: str) -> list[tuple[str, str]]:
+        return [
+            (a.rule_id, b.rule_id)
+            for a in rules.loc[rules["group_id"] == group].itertuples(index=False)
+            for b in rules.loc[rules["group_id"] == other].itertuples(index=False)
+            if all(
+                getattr(a, f) == getattr(b, f)
+                or re.fullmatch(getattr(a, f), getattr(b, f))
+                or re.fullmatch(getattr(b, f), getattr(a, f))
+                for f in fields
+            )
+        ]
+
+    splices = masses.load_splices()
+    for splice in splices.loc[splices["method"] == "pool"].itertuples(index=False):
+        assert shared(splice.group_id, splice.into_group_id) == [], splice.splice_id
+    # The test can fail: the ship splice's groups both take Domestic Ship fuel, so it is not a pool.
+    ships = splices.set_index("splice_id").loc["ships_one_class"]
+    assert ships["method"] == "not_estimated"
+    assert shared(ships["group_id"], ships["into_group_id"])
 
 
 def test_packaged_pm25_fractions_have_a_named_source_and_a_positive_fraction(

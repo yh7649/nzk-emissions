@@ -239,19 +239,19 @@ def group_status(
     """
     own = capss  # each group's own mass, before any splice pools it with its partner
     partner: dict[str, str] = {}
-    # C23 (fishing-and-leisure-boats-on-domestic-fuel): a group an old edition counts inside
-    # another class. That class's mass stays with the group that holds it.
-    counted_elsewhere: set[str] = set()
+    # C23 (fishing-and-leisure-boats-on-domestic-fuel): a group an old edition has no class for
+    # and does not estimate. The edition's one class keeps its mass over its own activity.
+    not_estimated: set[str] = set()
     if splices is not None:
         capss, activity_totals, partner = splice_groups(
             capss, activity_totals, groups, splices, edition.year
         )
-        counted_elsewhere = set(active_splices(splices, edition.year, "not_estimated")["group_id"])
-        separated = [g for g in counted_elsewhere if g in capss.index and capss.loc[g].gt(0).any()]
+        not_estimated = set(active_splices(splices, edition.year, "not_estimated")["group_id"])
+        separated = [g for g in not_estimated if g in capss.index and capss.loc[g].gt(0).any()]
         if separated:
             raise NonCO2FilesError(
                 f"{edition.path.name} has mass for {sorted(separated)}, which a not_estimated "
-                "splice says it counts inside another class"
+                "splice says that edition has no class for"
             )
     cover = cover.set_index(["group_id", "pollutant"])
     override = set(zip(overrides["group_id"], overrides["pollutant"]))
@@ -286,13 +286,13 @@ def group_status(
                 elif pd.notna(share) and share < ce.COMPLETE_COVERAGE:
                     status = "partial_coverage"
                 elif not kg > 0:
-                    # An exception to N6: the edition has no class for the group, so its zero is
-                    # not a gap in coverage, and the class holding it keeps the mass.
+                    # An exception to N6: the edition has no class for the group and does not
+                    # estimate it, so its zero adds nothing and blocks nothing (NE).
                     status = (
                         "not_inventoried"
                         if _base_edition_positive(base_edition_kg, group.group_id, pollutant)
                         and edition.year != BASE_YEAR
-                        and group.group_id not in counted_elsewhere
+                        and group.group_id not in not_estimated
                         else "not_estimated_by_capss"
                     )
                 elif activity <= 0:

@@ -272,12 +272,21 @@ written BC above the PM2.5 written beside it.
 - **It warns and goes on when only values moved.** The activity it computes differs from the
   activity basis file's `value`, or GCAM-KAIST's own value on a `k111` or `cap` row differs from
   `basis_gcam_value` (a blank counts as 0), by more than 1e-6 relative.
+- **It also stops when a file is malformed or its parts disagree, and on a few other changes.**
+  This list is not complete. K111's and K299's headers give every stop. Among them are a
+  repeated key, a proxy without its source's factor or in another unit than its source, pooled
+  groups that count the same activity member, two energy rows that land on one L111 key once
+  renamed, a cap row whose own BC or OC GCAM carries by an activity the basis file lacks, an
+  energy cap row without GCAM-KAIST's own value, and a table of GCAM-KAIST's own values that
+  lacks a column. K111 also warns when a group's emissions fall on an entry no row names (they
+  are lost) and when a PM2.5 row comes to 0 beside cap rows (they keep GCAM-KAIST's own values).
 
 Some things it does not check. On the other rows `basis_gcam_value` is a record for people, and
 gcamdata does not compare it. Members with `role` `booked` or `none` have no existence check. A
 row outside L111 on a technology GCAM-KAIST no longer has, unless a check above stops it, becomes
-an XML entry GCAM skips (the headers use `nocreate`), with no message. That holds for `write`
-and `cap` rows too, not only `zero` rows.
+an XML entry GCAM skips (the headers use `nocreate`). A `write` or `zero` row does so with no
+message. A `cap` row with a filled `basis_gcam_value` warns first, as moved, because its own
+value is then blank and counts as 0.
 
 Every message says how to refresh and points to the README's section "Refreshing the gcamdata
 CSVs". Build gcamdata with `gcam.KOREA_NONCO2_CAPSS = "none"`, rerun `make gcamdata-tables` on

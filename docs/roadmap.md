@@ -2,9 +2,12 @@ Interim text, to be rewritten by the project owner.
 
 # Roadmap: open work
 
-Two modeling decisions in [`decisions.csv`](decisions.csv) are open: where leisure boats go
-(P22 (leisure-boats-placement)) and whether grass-fire PM2.5 is rebuilt from GCAM-KAIST's BC and OC
-(C31 (grass-fire-pm25-from-bc-and-oc)). The others are decided or withdrawn. Three smaller choices
+Three modeling decisions in [`decisions.csv`](decisions.csv) are open: where leisure boats go
+(P22 (leisure-boats-placement)), whether grass-fire PM2.5 is rebuilt from GCAM-KAIST's BC and OC
+(C31 (grass-fire-pm25-from-bc-and-oc)), and whether fishing and leisure boats are not estimated
+before the 2014 CAPSS edition, an exception to N6 (edition-zero-is-a-gap) that the code applies
+until the project owner decides (N30 (boats-not-estimated-before-2014)). The others are decided
+or withdrawn. Three smaller choices
 are still open inside decided rows: the stack-placement edge cases (P10 (elevated-sources)), a
 spike rule for the commercial AIS layer (P8 (ships-near-coast-and-at-sea)), and whether the main
 runs keep the ship holds of C22 and C23 for a pollutant GCAM-KAIST reports
@@ -105,11 +108,6 @@ runs keep the ship holds of C22 and C23 for a pollutant GCAM-KAIST reports
   GCAM-KAIST run loads them (its pull requests #18 and #19), gcam mode gives CEDS-based emissions.
 - **Read-ins for technologies outside `ref` and `nz`**, which needs GCAM-KAIST's full list of
   Korean technologies.
-- **Forest-fire G from one land item.** GCAM-KAIST's XML keeps the last of the two `L212` rows
-  of each fire technology, but G adds both, here and in K111's own values. G is then 16.4 times
-  what GCAM carries, and the OC that N17 (bc-and-oc-within-pm25) caps on the unprotected forest
-  fire in 2015 and 2021 is written above GCAM-KAIST's own. Fixing it changes that written OC, so
-  it waits for the project owner and goes into K111 in the same release.
 
 ## Interface with APHIAM
 

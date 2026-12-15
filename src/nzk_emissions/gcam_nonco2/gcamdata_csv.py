@@ -896,12 +896,23 @@ def check_across(tables: dict[str, pd.DataFrame]) -> list[str]:
     if chained:
         problems.append(f"X4: proxy rows whose source has no valued mass row: {chained[:5]}")
     unit = dict(zip(activity["group_id"], activity["activity_unit"]))
+    member = ["sector", "subsector", "technology", "activity_flow_name"]
     for (pool, year, pollutant), part in mass.loc[mass["pool_id"] != ""].groupby(
         ["pool_id", "year", "pollutant"]
     ):
         if len(part) < 2 or len({unit.get(g) for g in part["group_id"]}) != 1:
             problems.append(
                 f"X5: pool {pool} {year} {pollutant} is not two or more groups in one unit"
+            )
+        # A pool divides by its groups' summed activity, so a member two of them count weighs
+        # twice. K111 stops on it too.
+        pooled = activity.loc[activity["group_id"].isin(part["group_id"])]
+        shared = pooled.loc[pooled.groupby(member)["group_id"].transform("nunique") > 1]
+        if not shared.empty:
+            first = shared.iloc[0]
+            problems.append(
+                f"X5: pool {pool} {year} {pollutant} counts one activity member in two groups, "
+                f"for example {' / '.join(str(first[c]) for c in member)}"
             )
     on_object = set(
         zip(
