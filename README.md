@@ -127,7 +127,7 @@ change, gcamdata's check of them (K111 and K299) stops or warns. Then the tables
    ```
 
    The activity does not depend on CAPSS, and a `"none"` build gives GCAM-KAIST's own
-   emissions instead of earlier CAPSS values. A build that stopped in K299 has already
+   emissions instead of earlier CAPSS values. A build that stopped in K111 or K299 has already
    deleted its `outputs/` and `xml/`, so it leaves nothing to read.
 
 2. Run nzk-emissions on that build, from a clean clone at its latest release tag, after
@@ -147,8 +147,8 @@ change, gcamdata's check of them (K111 and K299) stops or warns. Then the tables
    cp results/gcam_nonco2/KOR_nonco2_capss_*.csv <gcam-kaist9>/input/gcamdata/inst/extdata/emissions/
    ```
 
-4. Set `gcam.KOREA_NONCO2_CAPSS` back to `"capss_only"` and rebuild gcamdata. K299 should now
-   pass with no warning.
+4. Set `gcam.KOREA_NONCO2_CAPSS` back to `"capss_only"` and rebuild gcamdata. K111 and K299
+   should now pass with no warning.
 
 [`docs/how-to/refresh_gcamdata_tables.md`](docs/how-to/refresh_gcamdata_tables.md) gives every
 step from a fresh clone, what to check and how to open the pull request.

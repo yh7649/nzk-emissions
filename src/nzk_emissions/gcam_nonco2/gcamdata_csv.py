@@ -21,7 +21,8 @@ version, the shape number and the decisions the table carries (``SOURCE_TOKEN``)
 file's Description ends with a sentence that names the species dropped and added
 (``SPECIES_SENTENCE``). gcamdata reads neither. They are provenance for people, and the writer
 checks both before it writes. The shape (``SHAPE`` and ``GCAMDATA_TABLES``) is defined here once.
-A change to a table's columns, column types, key, allowed codes or units makes a new shape. The
+A change to what R reads or accepts (a table's columns, column types, key, the codes R accepts or
+units) makes a new shape. Narrowing the writer's lists to what R already accepts does not. The
 writer checks every table against it before writing. Tables for a GCAM-KAIST pull request are
 written only from a clean checkout at the package version's release tag (``check_release``).
 Drafts written without that say so in their Source line.
@@ -76,7 +77,7 @@ from nzk_emissions.gcam_nonco2.gcamdata_build import (
     filter_text,
     git_output,
 )
-from nzk_emissions.gcam_nonco2.masses import YearInputEmissions
+from nzk_emissions.gcam_nonco2.masses import YearInputEmissions, active_splices
 from nzk_emissions.gcam_nonco2.settings import (
     CORE_SPECIES,
     CORE_XML,
@@ -89,8 +90,8 @@ from nzk_emissions.gcam_nonco2.xml_writer import TABLES
 from nzk_emissions.run import provenance
 from nzk_emissions.spatial.sources import sha256
 
-# What GCAM-KAIST's chunk reads. A change to anything in GCAMDATA_TABLES is a new shape, and
-# goes to GCAM-KAIST in one pull request with the R change (N25).
+# What GCAM-KAIST's chunk reads. A change to what R reads or accepts is a new shape, and goes to
+# GCAM-KAIST in one pull request with the R change (N25).
 SHAPE = 1
 # The Source line starts with this. gcamdata does not read it. It is provenance for people, and
 # header_lines checks every Source line against it before anything is written.
@@ -107,12 +108,12 @@ SPECIES_SENTENCE = (
 )
 # The status of a group calibrated to its CAPSS edition.
 CALIBRATED_TOKEN = "capss_edition_calibrated"
-# The status of a cap row whose BC and OC already fit within the written PM2.5 (its cap table
-# scale is 1). R writes GCAM-KAIST's own value there. A cap row the build scaled down has
-# carbon_cap's CAPPED instead.
+# The status of a cap row whose BC and OC already fit within the written PM2.5 (cap table status
+# "within"). R writes GCAM-KAIST's own value there, or 0 where it has none. A cap row the build
+# scaled down has carbon_cap's CAPPED instead.
 WITHIN_PM25 = (
-    "within: BC+OC already fit within the written PM2.5 and GCAM-KAIST's own value is written "
-    "(N17)"
+    "within: BC+OC already fit within the written PM2.5, so GCAM-KAIST's own value is written, "
+    "or 0 where it has none (N17)"
 )
 # The group of a technology with role none.
 NONE_GROUPS = frozenset({"market_transfer", "none_on_site", "excluded_fgas"})
@@ -198,10 +199,7 @@ GCAMDATA_TABLES: dict[str, TableShape] = {
         ),
         key=("supplysector", "subsector", "stub.technology", "Non.CO2", "year"),
         codes={
-            # The five headers GCAM-KAIST's XML chunk accepts. It stops on any other. The
-            # calibration years never use a coefficient header (InputEmissCoeff,
-            # OutputEmissCoeff, OutputEmissCoeffAg), which this list used to allow. Dropping them
-            # corrects this copy of shape 1 to match the reader, so SHAPE stays 1.
+            # The five headers GCAM-KAIST's XML chunk accepts. It stops on any other.
             "header": frozenset(
                 {
                     "InputEmissions",
@@ -383,8 +381,9 @@ def _cap_candidates(calibration: pd.DataFrame, cap_table: pd.DataFrame) -> pd.Da
 
     N17 (bc-and-oc-within-pm25). R scales GCAM-KAIST's value there to fit the PM2.5. A species
     GCAM-KAIST's core file does not carry (OC_AGR) gets no row. The row takes the driver of the
-    PM2.5 beside it. Its status is CAPPED where the cap table's scale is below 1, and
-    WITHIN_PM25 where this build's BC and OC already fit.
+    PM2.5 beside it. Its status follows the cap table's: WITHIN_PM25 where this build's BC and
+    OC already fit, CAPPED where the build scaled them down, and an exempt family's own status,
+    after CAPPED where its kept BC and OC were scaled.
     """
     key = [*EMISSION_OBJECT_KEY, "species", "year"]
     written = set(map(tuple, calibration[key].to_numpy()))
@@ -398,7 +397,12 @@ def _cap_candidates(calibration: pd.DataFrame, cap_table: pd.DataFrame) -> pd.Da
         emission_object = tuple(getattr(row, k) for k in EMISSION_OBJECT_KEY)
         family = species_family(row.pm25_species)[1]
         table, input_name = driver[(*emission_object, row.year, family)]
-        status = CAPPED if row.scale < 1 else WITHIN_PM25
+        if row.status == "within":
+            status = WITHIN_PM25
+        elif row.status == "capped":
+            status = CAPPED
+        else:
+            status = f"{CAPPED}; {row.status}" if row.scale < 1 else row.status
         for base in CARBON:
             species = base + family
             if species not in CORE_SPECIES or (*emission_object, species, row.year) in written:
@@ -433,7 +437,7 @@ def rows_table(build: BuildTables) -> pd.DataFrame:
     )
     candidates = _cap_candidates(calibration, build.cap_table)
     # Every entry the build scaled down must sit on a cap row labeled CAPPED.
-    scaled = candidates.loc[candidates["statuses"] == CAPPED]
+    scaled = candidates.loc[candidates["statuses"].astype(str).str.startswith(CAPPED)]
     missed = set(map(tuple, capped[key].to_numpy())) - set(map(tuple, scaled[key].to_numpy()))
     if missed:
         raise NonCO2FilesError(
@@ -474,8 +478,9 @@ def rows_table(build: BuildTables) -> pd.DataFrame:
 def group_mass_table(build: BuildTables) -> pd.DataFrame:
     """``KOR_nonco2_capss_group_mass.csv``: each group's CAPSS mass where its factor has a value.
 
-    A calibrated group carries its own CAPSS mass, and groups spliced in an old edition share a
-    pool_id (N13, C23), so R sums their masses over their summed activity as the build does. A
+    A calibrated group carries its own CAPSS mass, and groups a ``pool`` splice joins in an old
+    edition share a pool_id (N13), so R sums their masses over their summed activity as the build
+    does. A group a ``not_estimated`` splice names (C23) has no row that year. A
     proxy group carries no mass, only its source (C10). BC and OC that N23
     (biomass-bc-oc-shares-of-pm25) sets are those shares of the group's PM2.5, as masses.
     """
@@ -484,7 +489,7 @@ def group_mass_table(build: BuildTables) -> pd.DataFrame:
     rows = []
     for year_tables in build.per_year:
         year = year_tables.year
-        active = splices.loc[(splices["first_year"] <= year) & (splices["last_year"] >= year)]
+        active = active_splices(splices, year, "pool")
         pool = {
             g: s.splice_id
             for s in active.itertuples(index=False)
@@ -983,7 +988,9 @@ def descriptions(build: BuildTables) -> dict[str, str]:
             "has a key L111 no longer has, and warns when GCAM-KAIST's own value on a k111 or "
             "cap row differs from basis_gcam_value (a blank counts as 0) by more than 1e-6 "
             "relative (N24). On the other rows basis_gcam_value is a record for people, and "
-            f"gcamdata does not check it. {calibration_only} status is copied to the output and "
+            "gcamdata does not check it. A technology with no calibration-year activity has no "
+            "row, so the factors nzk-emissions gives technologies that start later (G13, C10) do "
+            f"not reach GCAM-KAIST through these tables. {calibration_only} status is copied to the output and "
             "never read. "
             f"{REFRESH} {READ_BY} {_species_sentence(build)}"
         ),
@@ -993,7 +1000,7 @@ def descriptions(build: BuildTables) -> dict[str, str]:
             "value is the group's CAPSS emissions. It is blank on proxy rows, which take the "
             "factor of proxy_source_group_id in the same pollutant and year (C10). Groups with "
             "the same pool_id in a year share one factor, their summed emissions over their "
-            "summed activity (N13, C23). BC and OC of the biomass groups N23 names are its shares "
+            "summed activity (N13). BC and OC of the biomass groups N23 names are its shares "
             "of the group's CAPSS PM2.5 (CAPSS has no OC). Non.CO2 is the GCAM species the "
             "emissions go to. Left out, because none adds to a sum: gaps, pairs a process cannot "
             f"emit (C12, C13), groups CAPSS has no estimate for, and TSP (N12). {calibration_only} "

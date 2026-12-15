@@ -244,7 +244,15 @@ G = pd.DataFrame(
 )
 # The build scaled GCAM-KAIST's BC and OC on coal power in 2021 down to 0.4 (N17).
 CAP_TABLE = pd.DataFrame(
-    [{**dict(zip(EMISSION_OBJECT_KEY, COAL)), "year": 2021, "pm25_species": "PM2.5", "scale": 0.4}]
+    [
+        {
+            **dict(zip(EMISSION_OBJECT_KEY, COAL)),
+            "year": 2021,
+            "pm25_species": "PM2.5",
+            "scale": 0.4,
+            "status": "capped",
+        }
+    ]
 )
 MANIFEST = {
     "producer": {"commit": "b" * 40},
@@ -260,8 +268,8 @@ MANIFEST["gcamdata"]["capss_key_rows"] = 0
 
 def _build(folder: Path, **changes) -> gc.BuildTables:
     splices = pd.DataFrame(
-        [("rv_inside_cars", "trn_lct_liquids", "trn_car_liquids", 2005, 2005)],
-        columns=["splice_id", "group_id", "into_group_id", "first_year", "last_year"],
+        [("rv_inside_cars", "trn_lct_liquids", "trn_car_liquids", 2005, 2005, "pool")],
+        columns=["splice_id", "group_id", "into_group_id", "first_year", "last_year", "method"],
     )
     fields = {
         "variant": settings.VARIANTS["capss_only"],
@@ -417,7 +425,7 @@ def test_the_rows_carry_each_outcome_with_what_r_needs(written: Path) -> None:
 def test_a_cap_row_is_capped_only_where_the_build_scaled_it(tmp_path: Path) -> None:
     # N17 (bc-and-oc-within-pm25): BC and OC that already fit within the PM2.5 (scale 1) have
     # nothing capped, and R writes GCAM-KAIST's own value there.
-    fit = CAP_TABLE.assign(scale=1.0)
+    fit = CAP_TABLE.assign(scale=1.0, status="within")
     unscaled = ENTRIES.loc[ENTRIES["statuses"] != CAPPED]
     rows = gc.rows_table(_build(tmp_path, input_emissions=unscaled, cap_table=fit))
     cap = rows.loc[rows["outcome"] == "cap"]
@@ -678,6 +686,7 @@ def test_the_group_mass_check_stops_where_k111_would(tmp_path: Path) -> None:
         (proxy, "value", 1.0, "blank exactly on proxy rows"),
         (valued, "value", np.nan, "blank exactly on proxy rows"),
         (valued, "value", -1.0, "negative"),
+        (valued, "value", np.inf, "not finite"),
         (proxy, "pool_id", "rv_inside_cars", "a proxy row has a pool_id"),
     ):
         broken = mass.copy()

@@ -9,7 +9,9 @@ group's mass over its member technologies by their activity, so each technology 
 implied factor times its own activity. A proxy group takes its source group's implied factor of the
 same year, an override makes a species ``not_emitted``, and in 2021 the power technologies with a
 KEPCO factor carry it times their own generation. Groups an old edition does not separate are
-spliced (``gcam_kaist_nonco2_edition_splices.csv``) and share one factor from their pooled mass.
+spliced (``gcam_kaist_nonco2_edition_splices.csv``). A ``pool`` splice gives the pair one factor
+from their pooled mass. A ``not_estimated`` splice leaves the old class's mass with the group that
+holds it, and the separated group is not estimated (NE) that year.
 Where CAPSS gives a biomass group's PM2.5 but not its BC, the group takes BC and OC as named
 fractions of that PM2.5 (``gcam_kaist_nonco2_pm25_fractions.csv``).
 
@@ -56,6 +58,11 @@ from nzk_emissions.gcam_nonco2.settings import PM25_FRACTION_METHODS, UNCALIBRAT
 SPLICES_FILENAME = "gcam_kaist_nonco2_edition_splices.csv"
 PM25_FRACTIONS_FILENAME = "gcam_kaist_nonco2_pm25_fractions.csv"
 PM25 = "PM2.5"
+# How a splice treats a group an old edition does not separate. ``pool``: the pair share one factor,
+# their pooled mass over their pooled activity (N13). ``not_estimated``: the class's mass stays with
+# ``into_group_id`` over its own activity, and ``group_id`` is not estimated that year (C23). A pool
+# of two groups that take the same activity would count it twice, so it is not used for those.
+SPLICE_METHODS = frozenset({"pool", "not_estimated"})
 # The statuses whose technology mass is the group's factor times the technology's activity.
 FACTOR_STATUSES = frozenset({"capss_edition_calibrated", "proxy_group", *PM25_FRACTION_METHODS})
 
@@ -76,7 +83,21 @@ def load_splices(reference_dir: Path = REFERENCE_DIR) -> pd.DataFrame:
     splices = pd.read_csv(reference_dir / SPLICES_FILENAME, dtype=str, keep_default_na=False)
     splices["first_year"] = splices["first_year"].astype(int)
     splices["last_year"] = splices["last_year"].astype(int)
+    unknown = sorted(set(splices["method"]) - SPLICE_METHODS)
+    if unknown:
+        raise NonCO2FilesError(
+            f"{SPLICES_FILENAME}: method must be one of {sorted(SPLICE_METHODS)}, not {unknown}"
+        )
     return splices
+
+
+def active_splices(splices: pd.DataFrame, year: int, method: str) -> pd.DataFrame:
+    """The splices of one method that apply to ``year``'s edition."""
+    return splices.loc[
+        (splices["first_year"] <= year)
+        & (splices["last_year"] >= year)
+        & (splices["method"] == method)
+    ]
 
 
 def load_pm25_fractions(
@@ -168,13 +189,13 @@ def splice_groups(
     splices: pd.DataFrame,
     year: int,
 ) -> tuple[pd.DataFrame, pd.Series, dict[str, str]]:
-    """Pool CAPSS mass and activity of groups spliced in this year's edition.
+    """Pool CAPSS mass and activity of groups a ``pool`` splice joins in this year's edition.
 
-    Both members of a splice get the pooled mass and activity, so they share one factor: N13
-    (cars-and-rvs-pooled-before-2007) for RVs inside cars, C23
-    (fishing-and-leisure-boats-on-domestic-fuel) for boats inside shipping before 2014.
+    Both members of the splice get the pooled mass and activity, so they share one factor: N13
+    (cars-and-rvs-pooled-before-2007) for RVs inside cars. A ``not_estimated`` splice pools
+    nothing (``group_status``).
     """
-    active = splices.loc[(splices["first_year"] <= year) & (splices["last_year"] >= year)]
+    active = active_splices(splices, year, "pool")
     if active.empty:
         return capss, activity_totals, {}
     capss = capss.copy()
@@ -218,10 +239,20 @@ def group_status(
     """
     own = capss  # each group's own mass, before any splice pools it with its partner
     partner: dict[str, str] = {}
+    # C23 (fishing-and-leisure-boats-on-domestic-fuel): a group an old edition counts inside
+    # another class. That class's mass stays with the group that holds it.
+    counted_elsewhere: set[str] = set()
     if splices is not None:
         capss, activity_totals, partner = splice_groups(
             capss, activity_totals, groups, splices, edition.year
         )
+        counted_elsewhere = set(active_splices(splices, edition.year, "not_estimated")["group_id"])
+        separated = [g for g in counted_elsewhere if g in capss.index and capss.loc[g].gt(0).any()]
+        if separated:
+            raise NonCO2FilesError(
+                f"{edition.path.name} has mass for {sorted(separated)}, which a not_estimated "
+                "splice says it counts inside another class"
+            )
     cover = cover.set_index(["group_id", "pollutant"])
     override = set(zip(overrides["group_id"], overrides["pollutant"]))
     rows: list[dict[str, object]] = []
@@ -255,10 +286,13 @@ def group_status(
                 elif pd.notna(share) and share < ce.COMPLETE_COVERAGE:
                     status = "partial_coverage"
                 elif not kg > 0:
+                    # An exception to N6: the edition has no class for the group, so its zero is
+                    # not a gap in coverage, and the class holding it keeps the mass.
                     status = (
                         "not_inventoried"
                         if _base_edition_positive(base_edition_kg, group.group_id, pollutant)
                         and edition.year != BASE_YEAR
+                        and group.group_id not in counted_elsewhere
                         else "not_estimated_by_capss"
                     )
                 elif activity <= 0:

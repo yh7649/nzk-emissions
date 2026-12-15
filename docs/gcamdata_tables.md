@@ -68,8 +68,9 @@ The Source line starts with a token:
 
 It names the nzk-emissions version, the shape number and the decisions the file carries.
 gcamdata does not read the token. It is provenance for people, and nzk-emissions' writer checks
-every Source line against it before it writes. The shape number changes whenever a file's
-columns, column types, key, allowed codes or units change. The rest of the line records what the
+every Source line against it before it writes. The shape number changes whenever what R reads or
+accepts changes: a file's columns, column types, key, the codes R accepts or units. Narrowing
+the writer's lists to what R already accepts does not change it. The rest of the line records what the
 file was made from:
 
 - the nzk-emissions version and commit, and whether the checkout was clean,
@@ -147,7 +148,7 @@ Column types `cccincc`. Key: `group_id`, `pollutant`, `year`. Units: Tg.
 | `Non.CO2` | c | the GCAM species the emissions go to |
 | `year` | i | the calibration year |
 | `value` | n | the group's CAPSS emissions. Blank on proxy rows |
-| `pool_id` | c | groups with the same `pool_id` in a year share one factor, their summed emissions over their summed activity (N13 (cars-and-rvs-pooled-before-2007), C23 (fishing-and-leisure-boats-on-domestic-fuel)). May be blank |
+| `pool_id` | c | groups with the same `pool_id` in a year share one factor, their summed emissions over their summed activity (N13 (cars-and-rvs-pooled-before-2007)). May be blank |
 | `proxy_source_group_id` | c | on proxy rows, the group whose factor in the same pollutant and year this group takes (C10). May be blank |
 
 BC and OC of the biomass groups N23 (biomass-bc-oc-shares-of-pm25) names are its shares of the
@@ -209,8 +210,8 @@ terms, and each term is the product of its factors 1, 2 and so on. A factor is t
 The recipes record the level-2 tables the model reads, never a level-1 table rebuilt and rounded.
 The one exception is population, `L101.Pop_thous_R_Yh`. The forms used:
 
-- Power: one term per cooling node, its output (`L2233.StubTechProd_elec_cool`) over its
-  efficiency (`L2233.StubTechEff_elec_cool`).
+- Power: each cooling technology is its own key with one term, its output
+  (`L2233.StubTechProd_elec_cool`) over its efficiency (`L2233.StubTechEff_elec_cool`).
 - Fuel inputs gcamdata calibrates directly: one lookup in the `StubTechCalInput` table.
 - Industry, refining, fertilizer and desalination inputs: output (`StubTechProd`) times the
   coefficient nzk-emissions used, the regional `StubTechCoef` where there is one, else the
@@ -257,7 +258,9 @@ small build writes.
 ## 5. The drift check
 
 gcamdata checks the shipped tables against its own data each time it builds
-(N24 (drift-check-against-gcamdata)). It does two different things:
+(N24 (drift-check-against-gcamdata)). It does two different things. The lists below are the
+checks on drift. K111 also stops on a group with CAPSS mass and no activity in the build, and on
+written BC above the PM2.5 written beside it.
 
 - **It stops on a change in structure.** An energy row (`k111` TRUE) with a `basis_gcam_value`
   whose key L111 no longer has, a Korean technology with calibration-year activity and no row in
@@ -272,8 +275,9 @@ gcamdata checks the shipped tables against its own data each time it builds
 
 Some things it does not check. On the other rows `basis_gcam_value` is a record for people, and
 gcamdata does not compare it. Members with `role` `booked` or `none` have no existence check. A
-`zero` row on a technology GCAM-KAIST no longer has, unless the energy-row check above stops it,
-becomes an XML entry GCAM skips (the headers use `nocreate`), with no message.
+row outside L111 on a technology GCAM-KAIST no longer has, unless a check above stops it, becomes
+an XML entry GCAM skips (the headers use `nocreate`), with no message. That holds for `write`
+and `cap` rows too, not only `zero` rows.
 
 Every message says how to refresh and points to the README's section "Refreshing the gcamdata
 CSVs". Build gcamdata with `gcam.KOREA_NONCO2_CAPSS = "none"`, rerun `make gcamdata-tables` on

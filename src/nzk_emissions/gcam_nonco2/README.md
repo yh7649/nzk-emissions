@@ -132,7 +132,7 @@ It also applies decisions that live in other folders. `cli.py` applies
 [C10 (proxy-factors-for-new-technologies)](../../../docs/decisions.csv#L32) and
 [C13 (not-emitted-overrides)](../../../docs/decisions.csv#L35) in `group_status`, and
 [C23 (fishing-and-leisure-boats-on-domestic-fuel)](../../../docs/decisions.csv#L45) in
-`splice_groups` (before 2014). `capss_editions.py` (`splice_base_edition`, called by `cli.py`)
+`group_status` (before 2014, the `not_estimated` splice). `capss_editions.py` (`splice_base_edition`, called by `cli.py`)
 applies
 [C29 (refinery-categories-capss-2022-removes)](../../../docs/decisions.csv#L51) to the 2021
 edition only: the refinery process rows come from the 2022 edition, the one exception to

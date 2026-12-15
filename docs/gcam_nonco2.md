@@ -41,9 +41,19 @@ handling) from the 2022 edition, as the factor step does
 spliced. CAPSS starts in 1999, so 1975 and 1990 keep
 GCAM-KAIST's values (N3 (years-before-capss-keep-gcam)). Every edition's categories match the
 factor step's CAPSS rules. Two structural changes need a splice
-(`gcam_kaist_nonco2_edition_splices.csv`). CAPSS has no RV category before 2007
-(N13 (cars-and-rvs-pooled-before-2007)) and one ship class before 2014
-(C23 (fishing-and-leisure-boats-on-domestic-fuel)).
+(`gcam_kaist_nonco2_edition_splices.csv`). CAPSS has no RV category before 2007, so cars and
+RVs share one factor, their pooled mass over their pooled fuel
+(N13 (cars-and-rvs-pooled-before-2007)). It has one ship class before 2014. That class's mass
+stays with cargo and passenger ships (`trn_shipping`) over their own fuel, and fishing and
+leisure boats are not estimated (NE) in those years
+(C23 (fishing-and-leisure-boats-on-domestic-fuel)). A pool would count Domestic Ship fuel twice,
+since both groups take it as activity. This was chosen under the project owner's rule for these
+fixes (the most realistic values, One Earth first for precedent), and it is an exception to
+N6 (edition-zero-is-a-gap) that he has yet to confirm. Ship totals stay CAPSS's (NOx 54.3 kt in
+2005 and 83.6 kt in 2010), and Domestic Ship gets 4.6 and 6.8 kt NOx where the pool gave 8.6
+and 12.6. CAPSS's method also changes between the 2010 and 2015 editions. Domestic Ship's NOx rises
+from 6.8 to 64.0 kt and its CO from 0.6 to 52.3 kt while its fuel falls by a quarter, and N2
+(editions-as-published) leaves that break as published.
 
 **From groups to technologies.** Each group's CAPSS mass in that year is shared over its member
 technologies by their activity, exactly as the factor step does, so in 2021 the masses equal

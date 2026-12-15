@@ -1173,7 +1173,7 @@ def _g_rows(
     value: str,
 ) -> pd.DataFrame:
     sector, subsector, technology = columns
-    return pd.DataFrame(
+    rows = pd.DataFrame(
         {
             "sector_type": sector_type,
             "sector": table[sector],
@@ -1184,6 +1184,11 @@ def _g_rows(
             "gcam_emissions": table[value].astype(float),
         }
     )
+    # A key a table repeats keeps its last row, the one GCAM keeps: GCAM's parser replaces the
+    # value on each repeat. The forest fire tables hold one row per forest land item under one
+    # technology, so summing them would overstate GCAM-KAIST's value.
+    key = ["sector", "subsector", "technology", "gcam_pollutant", "year"]
+    return rows.loc[~rows.duplicated(key, keep="last")]
 
 
 def _with_driver(rows: pd.DataFrame, driver: pd.DataFrame) -> np.ndarray:

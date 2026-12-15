@@ -26,6 +26,7 @@ def test_spliced_groups_share_one_factor_from_pooled_mass() -> None:
                 "last_year": 2006,
                 "group_id": "rv",
                 "into_group_id": "cars",
+                "method": "pool",
             }
         ]
     )
@@ -35,6 +36,78 @@ def test_spliced_groups_share_one_factor_from_pooled_mass() -> None:
     assert partner == {"rv": "cars", "cars": "rv"}
     same, _, none = masses.splice_groups(capss, activity, groups, splices, 2010)
     assert none == {} and same.loc["rv", "NOx"] == 0.0
+
+
+def test_a_group_an_old_edition_counts_elsewhere_is_not_estimated_and_pools_nothing(
+    tmp_path: Path,
+) -> None:
+    # C23: before 2014 CAPSS has one ship class. Its mass stays with the ships over their own
+    # fuel, and the boats, which take the same Domestic Ship fuel, are NE, not a gap (N6).
+    pollutants = list(CAPSS_POLLUTANTS)
+    zero = dict.fromkeys(pollutants, 0.0)
+    groups = pd.DataFrame(
+        [
+            {
+                "group_id": g,
+                "factor_method": "capss_2021_calibrated",
+                "proxy_source_group_id": "",
+                "activity_unit": "EJ",
+            }
+            for g in ("ships", "boats")
+        ]
+    )
+    capss = pd.DataFrame([{**zero, "NOx": 80.0}, zero], index=["ships", "boats"])
+    base_edition_kg = pd.DataFrame(
+        [{**zero, "NOx": 20.0}, {**zero, "NOx": 60.0}], index=["ships", "boats"]
+    )
+    cover = pd.DataFrame(
+        [
+            {"group_id": g, "pollutant": p, "coverage": 1.0}
+            for g in ("ships", "boats")
+            for p in pollutants
+        ]
+    )
+    activity = pd.Series({"ships": 4.0, "boats": 1.0})
+    splices = pd.DataFrame(
+        [
+            {
+                "splice_id": "ships_one_class",
+                "first_year": 1999,
+                "last_year": 2013,
+                "group_id": "boats",
+                "into_group_id": "ships",
+                "method": "not_estimated",
+            }
+        ]
+    )
+    _, _, partner = masses.splice_groups(capss, activity, groups, splices, 2010)
+    assert partner == {}
+    edition = ce.Edition(2010, Path("capss_2010.xlsx"), False, tuple(pollutants), (), "")
+    overrides = pd.DataFrame(columns=["group_id", "pollutant"])
+    table = masses.group_status(
+        groups, overrides, capss, cover, activity, edition, splices, base_edition_kg
+    ).set_index(["group_id", "pollutant"])
+    assert table.at[("boats", "NOx"), "status"] == "not_estimated_by_capss"
+    assert table.at[("ships", "NOx"), "status"] == "capss_edition_calibrated"
+    assert table.at[("ships", "NOx"), "factor"] == pytest.approx(
+        masses.ef_from_mass(80.0, 4.0, "EJ")
+    )
+    assert table.at[("ships", "NOx"), "merged_with"] == ""
+    # An edition with mass for the boats separates them, so the splice no longer fits.
+    with pytest.raises(NonCO2FilesError, match="not_estimated"):
+        masses.group_status(
+            groups,
+            overrides,
+            capss.assign(NOx=[80.0, 5.0]),
+            cover,
+            activity,
+            edition,
+            splices,
+            base_edition_kg,
+        )
+    splices.assign(method="merge").to_csv(tmp_path / masses.SPLICES_FILENAME, index=False)
+    with pytest.raises(NonCO2FilesError, match="method must be one of"):
+        masses.load_splices(tmp_path)
 
 
 def test_old_editions_that_leave_a_process_out_block_and_proxies_follow_their_source() -> None:
