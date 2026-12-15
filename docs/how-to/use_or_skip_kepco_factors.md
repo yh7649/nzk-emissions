@@ -14,11 +14,13 @@ Power plants get one of two sets of factors (K10 (kepco-as-plugin)):
   nzk-emissions-kepco.
 
 One choice covers every output this package computes: its own masses in the bundle, the factor
-table and the non-CO2 files for GCAM-KAIST (N11 (power-2021-capss-by-default)). The main runs take
+table and the non-CO2 XML files for GCAM-KAIST (N11 (power-2021-capss-by-default)). The gcamdata
+tables come from the `capss_only` build only (N29 (gcamdata-tables-capss-only)). The main runs take
 GCAM-KAIST's own masses (S5 (gcam-emissions-for-main-runs)), so to put their power on KEPCO's
-factors, GCAM-KAIST has to load the `_kepco` non-CO2 files. In those runs `--power-factors` changes
-only how GCAM-KAIST's power mass is split over power's groups, and the pollutants this package
-fills.
+factors, GCAM-KAIST has to take KEPCO's power values, from the `_kepco` XML files or from a later
+GCAM-KAIST pull request (N29). The gcamdata tables its pull requests #18 and #19 load keep power on
+CAPSS. In the main runs `--power-factors` changes only how GCAM-KAIST's power mass is split over
+power's groups, and the pollutants this package fills.
 
 ## How a run chooses
 

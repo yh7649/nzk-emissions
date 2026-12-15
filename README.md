@@ -193,10 +193,12 @@ the unfamiliar words.
   share of the remaining coal power.
 - **Power uses factors calibrated to CAPSS 2021 by default** (`POWER_FACTORS` in
   `config/constants.py`). The KEPCO emission factors come from an optional plug-in,
-  [nzk-emissions-kepco](https://github.com/yh7649/nzk-emissions-kepco). A run uses them only
-  with `--power-factors kepco`
-  (K10 (kepco-as-plugin), and see
-  [`docs/how-to/use_or_skip_kepco_factors.md`](docs/how-to/use_or_skip_kepco_factors.md)).
+  [nzk-emissions-kepco](https://github.com/yh7649/nzk-emissions-kepco). A run uses them only with
+  `--power-factors kepco` (K10 (kepco-as-plugin), and see
+  [`docs/how-to/use_or_skip_kepco_factors.md`](docs/how-to/use_or_skip_kepco_factors.md)). In the
+  main runs (S5 (gcam-emissions-for-main-runs)), power's mass of a pollutant GCAM-KAIST reports
+  comes from GCAM-KAIST, so the flag changes only how that mass is split over power's groups and
+  the pollutants this package fills.
 - **Bundle version 2.** This release writes `aphiam/emissions-bundle/2`
   ([`docs/bundle.md`](docs/bundle.md) §3). APHIAM 1.0.0 reads it, and its Korea configuration
   pins nzk-emissions v1.0.1.

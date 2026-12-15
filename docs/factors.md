@@ -171,23 +171,24 @@ This package's own masses keep every factor constant at its 2021 value in every 
 and widens the gap between a reference and a net-zero scenario. These masses are the main runs'
 check, and they fill any pollutant GCAM-KAIST does not report.
 
+An emission factor multiplier table lets this package's factors change after 2021. Each row is one
+point of a multiplier for a scenario, group and pollutant (`*` for all), starting at 1.0 in 2021,
+linear between points and flat after the last. Matching multipliers multiply: a global 0.8 and a
+truck NOx 0.5 give truck NOx 0.4. A proxy group takes its source group's multipliers along with its
+factor (C10), so hybrid cars follow the liquid-fuel cars whose factor they take. The packaged table
+`gcam_kaist_ef_multipliers.csv` is empty. `make ef-groups` writes a suggested table that continues
+each combustion group's 2015-2021 decline, floored at 25% of 2021, and the historical-trend
+sensitivity run (`make trend-sensitivity`) uses it.
+[`how-to/change_future_emission_factors.md`](how-to/change_future_emission_factors.md) says how to
+use one.
+
 The main runs take GCAM-KAIST's own emissions (S5 (gcam-emissions-for-main-runs)), and the ship
 holds of C22 and C23 do not apply to a pollutant GCAM-KAIST reports. Once GCAM-KAIST's
 pollution-control menu (its pull request #20) merges and a run loads its files, the curve each run
 picks sets the main runs' factors after 2021. Until then GCAM's GDP controls cut only the
 coefficients they are attached to (N21 (keep-gdp-controls)), and every other coefficient stays at
-2021, so the main runs err high for combustion too.
-
-An emission factor multiplier table changes that. Each row is one point of a multiplier for a
-scenario, group and pollutant (`*` for all), starting at 1.0 in 2021, linear between points and
-flat after the last. Matching multipliers multiply: a global 0.8 and a truck NOx 0.5 give truck
-NOx 0.4. A proxy group takes its source group's multipliers along with its factor (C10), so
-hybrid cars follow the liquid-fuel cars whose factor they take. The packaged table
-`gcam_kaist_ef_multipliers.csv` is empty. `make ef-groups` writes a suggested table that
-continues each combustion group's 2015-2021 decline, floored at 25% of 2021, and the
-historical-trend sensitivity run (`make trend-sensitivity`) uses it.
-[`how-to/change_future_emission_factors.md`](how-to/change_future_emission_factors.md) says how
-to use one.
+2021, so the main runs err high for combustion too. A multiplier table does not change a pollutant
+GCAM-KAIST reports.
 
 A group's `future_trajectory` (`gcam_kaist_ef_groups.csv`) says how its mass moves.
 `constant_2021` is the factor times each year's activity. `held_2021_mass` keeps the 2021 mass

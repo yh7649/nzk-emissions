@@ -166,9 +166,11 @@ district pattern.
   follow its marine fuel.
 - In package mode, power is calibrated to CAPSS 2021 unless the run asked for KEPCO's factors
   (`--power-factors kepco`), and the manifest's `power_factors` says which. In gcam mode, power's
-  mass of a pollutant GCAM-KAIST reports follows the non-CO2 file variant GCAM-KAIST loaded
-  (`capss_only`, or `kepco` with `_kepco` in its file names). `--power-factors` then changes
-  only how that mass is split over power's groups, and the pollutants this package fills.
+  mass of a pollutant GCAM-KAIST reports follows the non-CO2 inputs GCAM-KAIST loaded. The gcamdata
+  tables of its pull requests #18 and #19 come from the `capss_only` build only, so with them power
+  is on CAPSS (N29 (gcamdata-tables-capss-only)). KEPCO's values would need the `_kepco` XML files
+  or a later GCAM-KAIST pull request. `--power-factors` then changes only how that mass is split
+  over power's groups, and the pollutants this package fills.
 - **The PM2.5 field holds primary PM2.5 as CAPSS 2021 counts it, less the fugitive dust that
   settles near its source.** CAPSS's fugitive dust (road, construction and other 비산먼지) is
   16.5 kt, 29% of 2021 PM2.5. It reaches the grid times the transportable fraction of each
