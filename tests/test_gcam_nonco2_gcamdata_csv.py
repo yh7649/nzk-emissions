@@ -242,8 +242,9 @@ G = pd.DataFrame(
         _entry(GAS, "NOx", 2015, "", 0, "", "", gcam=4e-3),
     ]
 )
+# The build scaled GCAM-KAIST's BC and OC on coal power in 2021 down to 0.4 (N17).
 CAP_TABLE = pd.DataFrame(
-    [{**dict(zip(EMISSION_OBJECT_KEY, COAL)), "year": 2021, "pm25_species": "PM2.5"}]
+    [{**dict(zip(EMISSION_OBJECT_KEY, COAL)), "year": 2021, "pm25_species": "PM2.5", "scale": 0.4}]
 )
 MANIFEST = {
     "producer": {"commit": "b" * 40},
@@ -391,14 +392,16 @@ def test_the_rows_carry_each_outcome_with_what_r_needs(written: Path) -> None:
         "",
     )
     # Cap rows: the capped BC with the value Python read, and OC beside the PM2.5 with none.
+    # Both are CAPPED, since the build scaled their family down.
     bc = rows.loc[("coal (conv pul)", "BC", 2021)]
     assert (bc["outcome"], bc["status"], float(bc["basis_gcam_value"])) == ("cap", CAPPED, 1e-3)
     oc = rows.loc[("coal (conv pul)", "OC", 2021)]
-    assert (oc["outcome"], oc["header"], oc["basis_gcam_value"], oc["groups"]) == (
+    assert (oc["outcome"], oc["header"], oc["basis_gcam_value"], oc["groups"], oc["status"]) == (
         "cap",
         "OutputEmissions",
         "",
         "",
+        CAPPED,
     )
     # The PM file's species is not a K111 row, and an N8 row is partial.
     assert not rows.loc[("coal (conv pul)", "PM2.5", 2021), "k111"]
@@ -409,6 +412,38 @@ def test_the_rows_carry_each_outcome_with_what_r_needs(written: Path) -> None:
     assert float(rows.loc[("gas", "NOx", 2015), "basis_gcam_value"]) == 4e-3
     # Calibration years only (N28).
     assert set(rows.index.get_level_values("year")) <= set(CALIBRATION_YEARS)
+
+
+def test_a_cap_row_is_capped_only_where_the_build_scaled_it(tmp_path: Path) -> None:
+    # N17 (bc-and-oc-within-pm25): BC and OC that already fit within the PM2.5 (scale 1) have
+    # nothing capped, and R writes GCAM-KAIST's own value there.
+    fit = CAP_TABLE.assign(scale=1.0)
+    unscaled = ENTRIES.loc[ENTRIES["statuses"] != CAPPED]
+    rows = gc.rows_table(_build(tmp_path, input_emissions=unscaled, cap_table=fit))
+    cap = rows.loc[rows["outcome"] == "cap"]
+    assert sorted(cap["Non.CO2"]) == ["BC", "OC"]
+    assert set(cap["status"]) == {gc.WITHIN_PM25}
+    # An entry the build scaled down must sit on a cap row it scaled.
+    with pytest.raises(NonCO2FilesError, match="no cap row scaled below 1"):
+        gc.rows_table(_build(tmp_path, cap_table=fit))
+
+
+def test_the_rows_file_allows_only_the_headers_gcamdata_accepts(tmp_path: Path) -> None:
+    # GCAM-KAIST's XML chunk accepts these five and stops on any other.
+    assert gc.GCAMDATA_TABLES[gc.ROWS].codes["header"] == {
+        "InputEmissions",
+        "InputEmissionsUnmgd",
+        "StbTechOutputEmissions",
+        "OutputEmissions",
+        "OutputEmissionsAg",
+    }
+    rows = gc.rows_table(_build(tmp_path))
+    assert gc.check_table(gc.ROWS, rows) == []
+    for coefficient in ("InputEmissCoeff", "OutputEmissCoeff", "OutputEmissCoeffAg"):
+        broken = rows.copy()
+        broken.loc[broken["header"] == "OutputEmissions", "header"] = coefficient
+        problems = gc.check_table(gc.ROWS, broken)
+        assert any(f"does not allow: ['{coefficient}']" in p for p in problems), coefficient
 
 
 def test_the_members_name_every_role(written: Path) -> None:
@@ -626,6 +661,50 @@ def test_a_table_that_breaks_the_shape_is_refused(tmp_path: Path) -> None:
         tables[gc.GROUP_MASS]["group_id"] != "trn_car_liquids"
     ]
     assert any(p.startswith("X4") for p in gc.check_across(tables))
+
+
+def test_the_group_mass_check_stops_where_k111_would(tmp_path: Path) -> None:
+    mass = gc.gcamdata_tables(_build(tmp_path))[gc.GROUP_MASS]
+    assert gc.check_table(gc.GROUP_MASS, mass) == []
+    proxy = mass.index[mass["proxy_source_group_id"] != ""][0]
+    valued = mass.index[mass["proxy_source_group_id"] == ""][0]
+    # One species twice for a group in a year, under two pollutants (the key alone allows it).
+    twice = pd.concat([mass, mass.loc[[valued]].assign(pollutant="SOx")], ignore_index=True)
+    assert any(
+        "repeat ['group_id', 'Non.CO2', 'year']" in p for p in gc.check_table(gc.GROUP_MASS, twice)
+    )
+    # A value on a proxy row, none on another row, a negative value and a pooled proxy.
+    for row, column, value, message in (
+        (proxy, "value", 1.0, "blank exactly on proxy rows"),
+        (valued, "value", np.nan, "blank exactly on proxy rows"),
+        (valued, "value", -1.0, "negative"),
+        (proxy, "pool_id", "rv_inside_cars", "a proxy row has a pool_id"),
+    ):
+        broken = mass.copy()
+        broken.loc[row, column] = value
+        assert any(message in p for p in gc.check_table(gc.GROUP_MASS, broken)), message
+
+
+def test_a_species_is_never_both_dropped_and_new(tmp_path: Path) -> None:
+    # CO_AGR is new where GCAM-KAIST has none, but written only as zeros it is dropped. The
+    # species sentence names it once, and the writer refuses a build that lists it twice.
+    build = _build(tmp_path, new_species=frozenset({"CO_AGR", "PM10", "PM2.5"}))
+    out = tmp_path / "out"
+    with pytest.raises(
+        NonCO2FilesError, match=r"both dropped as no-op and new under N8: \['CO_AGR'\]"
+    ):
+        gc.write_gcamdata_tables(build, out, release=False)
+    assert not out.exists()
+
+
+def test_the_writer_checks_the_token_and_the_species_sentence(tmp_path: Path) -> None:
+    # gcamdata reads neither, so the writer is the only check on their form.
+    unversioned = _build(tmp_path, source={**SOURCE, "version": "unknown"})
+    with pytest.raises(NonCO2FilesError, match="does not start with SOURCE_TOKEN"):
+        gc.header_lines(gc.MEMBERS, unversioned, release=False)
+    spaced = _build(tmp_path, left_out=["CO AGR"])
+    with pytest.raises(NonCO2FilesError, match="does not end with SPECIES_SENTENCE"):
+        gc.header_lines(gc.ROWS, spaced, release=False)
 
 
 def test_the_tables_need_a_gcamdata_build(tmp_path: Path) -> None:

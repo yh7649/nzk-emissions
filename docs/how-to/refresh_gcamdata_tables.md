@@ -16,9 +16,10 @@ is listed under "What you need", and every command is below. The README's sectio
 
 ## When you need this
 
-- **gcamdata stops** with a message about the CAPSS tables. A technology, flow or key the
-  tables name no longer exists, an activity recipe no longer reads, or a Korean technology has
-  calibration-year activity and no row in the members file
+- **gcamdata stops** with a message about the CAPSS tables. An energy row's key that had a
+  value when the tables were written no longer exists, an activity recipe no longer reads (a
+  technology or flow it reads is gone), or a Korean technology has calibration-year activity and
+  no row in the members file
   (N24 (drift-check-against-gcamdata)). GCAM-KAIST cannot build with CAPSS
   until you refresh. To build without CAPSS in the meantime, set `gcam.KOREA_NONCO2_CAPSS` to
   `"none"` (step 1 below). Korea then gets CEDS's emissions, as before CAPSS.

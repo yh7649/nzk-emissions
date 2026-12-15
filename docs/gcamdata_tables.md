@@ -60,15 +60,17 @@ number, `l` TRUE or FALSE). No cell holds `#`, a line break or `NA`, and a blank
 
 ### The Source token
 
-The Source line starts with a token R parses:
+The Source line starts with a token:
 
 ```
 ^nzk-emissions v([0-9]+[.][0-9]+[.][0-9]+); shape ([0-9]+); decisions ([A-Z][0-9]+(, [A-Z][0-9]+)*)[.] 
 ```
 
-It names the nzk-emissions version, the shape number and the decisions the file carries. The
-shape number changes whenever a file's columns, column types, key, allowed codes or units
-change. The rest of the line records what the file was made from:
+It names the nzk-emissions version, the shape number and the decisions the file carries.
+gcamdata does not read the token. It is provenance for people, and nzk-emissions' writer checks
+every Source line against it before it writes. The shape number changes whenever a file's
+columns, column types, key, allowed codes or units change. The rest of the line records what the
+file was made from:
 
 - the nzk-emissions version and commit, and whether the checkout was clean,
 - each CAPSS edition used, with its SHA-256,
@@ -84,16 +86,19 @@ says "DRAFT, not for a GCAM-KAIST pull request" in its Source line.
 
 ### The species sentence
 
-The Description of the rows file ends with a sentence R's checks on GCAM-KAIST's own values
-read:
+The Description of the rows file ends with a sentence that names the species the files drop and
+add:
 
 ```
 Species dropped as no-op: ([A-Za-z0-9_.]+(, [A-Za-z0-9_.]+)*)[.] New species under N8: ([A-Za-z0-9_.]+(, [A-Za-z0-9_.]+)*)[.]$
 ```
 
-The first list names the species GCAM-KAIST carries for South Korea that CAPSS leaves at their
-own values everywhere. The second lists the species CAPSS adds where GCAM-KAIST has none
-(N8 (new-species-write-resolved-part)).
+The first list names the species the files would write only as zeros where GCAM-KAIST has no
+value. Such entries change nothing in GCAM, so the files leave them out. The second lists the
+species CAPSS adds where GCAM-KAIST has none
+(N8 (new-species-write-resolved-part)). A species in the first list is not in the second.
+gcamdata does not read the sentence. It is for people, and the writer checks it before it
+writes.
 
 ## 3. The columns
 
@@ -110,7 +115,7 @@ Column types `ccccicccccllnc`. Key: `supplysector`, `subsector`, `stub.technolog
 | `supplysector`, `subsector`, `stub.technology` | c | the emission object |
 | `Non.CO2` | c | the GCAM species |
 | `year` | i | the calibration year |
-| `header` | c | the GCAM table the value goes to: `InputEmissions`, `StbTechOutputEmissions`, `OutputEmissions`, `OutputEmissionsAg`, `InputEmissionsUnmgd`, `InputEmissCoeff`, `OutputEmissCoeff` or `OutputEmissCoeffAg` |
+| `header` | c | the GCAM table the value goes to: `InputEmissions`, `StbTechOutputEmissions`, `OutputEmissions`, `OutputEmissionsAg` or `InputEmissionsUnmgd`, the five GCAM-KAIST's XML chunk accepts |
 | `input.name` | c | the input the emissions are driven by, blank on output-driven headers |
 | `xml` | c | `korea_nonco2_capss.xml` or `korea_nonco2_capss_pm.xml` (N15 (pm-species-in-separate-file)) |
 | `outcome` | c | what R does: `write`, `zero` or `cap` (below) |
@@ -234,8 +239,11 @@ do not match their type, `#`, line breaks or `NA` in a cell, codes outside the a
 duplicate keys. In the activity basis file it checks every recipe rule above. Term 0 comes only
 with `op` `none`, value 0 and factor 1. Factor 1 is always `*`, factors are numbered without
 gaps, and each key has one value and unit. Filters must parse as R reads them and name a column
-once and not the column summed, and the recipes read level-2 tables only. Across the four files
-it checks what R's own checks would stop on:
+once and not the column summed, and the recipes read level-2 tables only. In the group mass
+file a group names each `Non.CO2` once a year, `value` is blank exactly on proxy rows and 0 or
+more on the others, and a proxy row has no `pool_id`, as R requires. The Source token and the
+species sentence must have the form section 2 gives, and no species may be both dropped and new.
+Across the four files it checks what R's own checks would stop on:
 
 - every group a row names has an activity member,
 - every group with emissions has an activity member,
@@ -251,16 +259,21 @@ small build writes.
 gcamdata checks the shipped tables against its own data each time it builds
 (N24 (drift-check-against-gcamdata)). It does two different things:
 
-- **It stops on a change in structure.** A row of the rows or members file whose technology
-  or key no longer exists, a Korean technology with calibration-year activity and no row in the
-  members file, or an activity recipe that no longer reads: a column gone, a factor that matches
-  no row, a missing or infinite value, a division by 0, or a 0-by-structure filter that now
-  matches a nonzero row. The tables searched for that activity are the ones nzk-emissions read
-  it from, listed in the members file's Description. L242 and L252 are left out, because no
+- **It stops on a change in structure.** An energy row (`k111` TRUE) with a `basis_gcam_value`
+  whose key L111 no longer has, a Korean technology with calibration-year activity and no row in
+  the members file, or an activity recipe that no longer reads: a column gone, a factor that
+  matches no row, a missing or infinite value, a division by 0, or a 0-by-structure filter that
+  now matches a nonzero row. The tables searched for that activity are the ones nzk-emissions
+  read it from, listed in the members file's Description. L242 and L252 are left out, because no
   configuration loads them.
 - **It warns and goes on when only values moved.** The activity it computes differs from the
-  activity basis file's `value`, or GCAM-KAIST's own value differs from `basis_gcam_value`, by
-  more than 1e-6 relative.
+  activity basis file's `value`, or GCAM-KAIST's own value on a `k111` or `cap` row differs from
+  `basis_gcam_value` (a blank counts as 0), by more than 1e-6 relative.
+
+Some things it does not check. On the other rows `basis_gcam_value` is a record for people, and
+gcamdata does not compare it. Members with `role` `booked` or `none` have no existence check. A
+`zero` row on a technology GCAM-KAIST no longer has, unless the energy-row check above stops it,
+becomes an XML entry GCAM skips (the headers use `nocreate`), with no message.
 
 Every message says how to refresh and points to the README's section "Refreshing the gcamdata
 CSVs". Build gcamdata with `gcam.KOREA_NONCO2_CAPSS = "none"`, rerun `make gcamdata-tables` on

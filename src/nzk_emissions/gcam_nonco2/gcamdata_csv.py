@@ -17,12 +17,14 @@ and R does the arithmetic (docs/gcamdata_tables.md). The tables hold the calibra
   check (K299).
 
 Each starts with a gcamdata header. Its Source line opens with a token that names the package
-version, the shape number and the decisions the table carries, which GCAM-KAIST's chunk parses with
-``SOURCE_TOKEN``. The shape (``SHAPE`` and ``GCAMDATA_TABLES``) is defined here once. A change to a
-table's columns, column types, key, allowed codes or units makes a new shape. The writer checks
-every table against it before writing. Tables for a GCAM-KAIST pull request are written only from a
-clean checkout at the package version's release tag (``check_release``). Drafts written without
-that say so in their Source line.
+version, the shape number and the decisions the table carries (``SOURCE_TOKEN``), and the rows
+file's Description ends with a sentence that names the species dropped and added
+(``SPECIES_SENTENCE``). gcamdata reads neither. They are provenance for people, and the writer
+checks both before it writes. The shape (``SHAPE`` and ``GCAMDATA_TABLES``) is defined here once.
+A change to a table's columns, column types, key, allowed codes or units makes a new shape. The
+writer checks every table against it before writing. Tables for a GCAM-KAIST pull request are
+written only from a clean checkout at the package version's release tag (``check_release``).
+Drafts written without that say so in their Source line.
 
 Reads: the tables one run of ``cli.build_nonco2_files`` computed (``BuildTables``), including
 the activity folder's manifest and activity recipes that ``gcamdata_build`` wrote (gcam-kaist9
@@ -90,19 +92,28 @@ from nzk_emissions.spatial.sources import sha256
 # What GCAM-KAIST's chunk reads. A change to anything in GCAMDATA_TABLES is a new shape, and
 # goes to GCAM-KAIST in one pull request with the R change (N25).
 SHAPE = 1
-# The Source line starts with this. GCAM-KAIST's chunk parses it with the same string, so it
-# has no backslashes.
+# The Source line starts with this. gcamdata does not read it. It is provenance for people, and
+# header_lines checks every Source line against it before anything is written.
 SOURCE_TOKEN = (
     "^nzk-emissions v([0-9]+[.][0-9]+[.][0-9]+); shape ([0-9]+); "
     "decisions ([A-Z][0-9]+(, [A-Z][0-9]+)*)[.] "
 )
-# The rows file's Description ends with this sentence, which R's checks on G read.
+# The rows file's Description ends with this sentence. gcamdata does not read it. It tells people
+# which species the files leave out and which they add, and header_lines checks it before
+# anything is written.
 SPECIES_SENTENCE = (
     "Species dropped as no-op: ([A-Za-z0-9_.]+(, [A-Za-z0-9_.]+)*)[.] "
     "New species under N8: ([A-Za-z0-9_.]+(, [A-Za-z0-9_.]+)*)[.]$"
 )
 # The status of a group calibrated to its CAPSS edition.
 CALIBRATED_TOKEN = "capss_edition_calibrated"
+# The status of a cap row whose BC and OC already fit within the written PM2.5 (its cap table
+# scale is 1). R writes GCAM-KAIST's own value there. A cap row the build scaled down has
+# carbon_cap's CAPPED instead.
+WITHIN_PM25 = (
+    "within: BC+OC already fit within the written PM2.5 and GCAM-KAIST's own value is written "
+    "(N17)"
+)
 # The group of a technology with role none.
 NONE_GROUPS = frozenset({"market_transfer", "none_on_site", "excluded_fgas"})
 # The energy technologies among the output-driven ones that K111 reads: electricity's and
@@ -116,7 +127,7 @@ REFRESH = (
     "together (nzk-emissions README.md, Refreshing the gcamdata CSVs)."
 )
 READ_BY = (
-    f"Read by GCAM-KAIST's CAPSS allocator chunk as shape {SHAPE} "
+    f"Read by GCAM-KAIST's CAPSS allocator chunk, which is written for shape {SHAPE} "
     "(nzk-emissions docs/gcamdata_tables.md)."
 )
 
@@ -187,6 +198,10 @@ GCAMDATA_TABLES: dict[str, TableShape] = {
         ),
         key=("supplysector", "subsector", "stub.technology", "Non.CO2", "year"),
         codes={
+            # The five headers GCAM-KAIST's XML chunk accepts. It stops on any other. The
+            # calibration years never use a coefficient header (InputEmissCoeff,
+            # OutputEmissCoeff, OutputEmissCoeffAg), which this list used to allow. Dropping them
+            # corrects this copy of shape 1 to match the reader, so SHAPE stays 1.
             "header": frozenset(
                 {
                     "InputEmissions",
@@ -194,9 +209,6 @@ GCAMDATA_TABLES: dict[str, TableShape] = {
                     "OutputEmissions",
                     "OutputEmissionsAg",
                     "InputEmissionsUnmgd",
-                    "InputEmissCoeff",
-                    "OutputEmissCoeff",
-                    "OutputEmissCoeffAg",
                 }
             ),
             "xml": frozenset({CORE_XML, EXTENSION_XML}),
@@ -371,7 +383,8 @@ def _cap_candidates(calibration: pd.DataFrame, cap_table: pd.DataFrame) -> pd.Da
 
     N17 (bc-and-oc-within-pm25). R scales GCAM-KAIST's value there to fit the PM2.5. A species
     GCAM-KAIST's core file does not carry (OC_AGR) gets no row. The row takes the driver of the
-    PM2.5 beside it.
+    PM2.5 beside it. Its status is CAPPED where the cap table's scale is below 1, and
+    WITHIN_PM25 where this build's BC and OC already fit.
     """
     key = [*EMISSION_OBJECT_KEY, "species", "year"]
     written = set(map(tuple, calibration[key].to_numpy()))
@@ -385,6 +398,7 @@ def _cap_candidates(calibration: pd.DataFrame, cap_table: pd.DataFrame) -> pd.Da
         emission_object = tuple(getattr(row, k) for k in EMISSION_OBJECT_KEY)
         family = species_family(row.pm25_species)[1]
         table, input_name = driver[(*emission_object, row.year, family)]
+        status = CAPPED if row.scale < 1 else WITHIN_PM25
         for base in CARBON:
             species = base + family
             if species not in CORE_SPECIES or (*emission_object, species, row.year) in written:
@@ -398,7 +412,7 @@ def _cap_candidates(calibration: pd.DataFrame, cap_table: pd.DataFrame) -> pd.Da
                     "input_name": input_name,
                     "outcome": "cap",
                     "groups": "",
-                    "statuses": CAPPED,
+                    "statuses": status,
                     "extension": False,
                 }
             )
@@ -418,9 +432,13 @@ def rows_table(build: BuildTables) -> pd.DataFrame:
         calibration["statuses"].astype(str).str.startswith("zeroed"), "zero", "write"
     )
     candidates = _cap_candidates(calibration, build.cap_table)
-    missed = set(map(tuple, capped[key].to_numpy())) - set(map(tuple, candidates[key].to_numpy()))
+    # Every entry the build scaled down must sit on a cap row labeled CAPPED.
+    scaled = candidates.loc[candidates["statuses"] == CAPPED]
+    missed = set(map(tuple, capped[key].to_numpy())) - set(map(tuple, scaled[key].to_numpy()))
     if missed:
-        raise NonCO2FilesError(f"capped entries with no cap row: {sorted(missed)[:5]}")
+        raise NonCO2FilesError(
+            f"capped entries with no cap row scaled below 1: {sorted(missed)[:5]}"
+        )
     columns = [*key, "table", "input_name", "outcome", "groups", "statuses", "extension"]
     rows = pd.concat([calibration[columns], candidates[columns]], ignore_index=True)
     rows["groups"] = rows["groups"].fillna("").astype(str)
@@ -744,6 +762,21 @@ def check_table(name: str, table: pd.DataFrame) -> list[str]:
         output_driven = table["header"].map(lambda t: TABLES.get(t, ("",) * 5)[4] == "output")
         if (table["input.name"].astype(str).eq("") != output_driven).any():
             problems.append(f"{name}: input.name must be blank exactly on output-driven headers")
+    if name == GROUP_MASS:
+        # What K111 stops on in this file beyond the key: a species twice for one group in a
+        # year, a value on a proxy row or none on another, a negative value, a pooled proxy.
+        species_key = ["group_id", "Non.CO2", "year"]
+        repeats = int(table.duplicated(species_key).sum())
+        if repeats:
+            problems.append(f"{name}: {repeats} rows repeat {species_key}")
+        proxy = table["proxy_source_group_id"].fillna("").astype(str).ne("")
+        value = pd.to_numeric(table["value"], errors="coerce")  # a blank cell is NaN
+        if (value.isna() != proxy).any():
+            problems.append(f"{name}: value must be blank exactly on proxy rows")
+        if (value < 0).any():
+            problems.append(f"{name}: value holds negative numbers")
+        if (proxy & table["pool_id"].fillna("").astype(str).ne("")).any():
+            problems.append(f"{name}: a proxy row has a pool_id")
     if shape.activity_only:
         activity = table["role"] == "activity"
         for column in shape.activity_only:
@@ -916,6 +949,10 @@ def check_release(record: dict[str, object] | None = None) -> None:
 
 
 def _species_sentence(build: BuildTables) -> str:
+    """The rows file's last sentence. A species the files leave out is not new in them."""
+    both = set(build.left_out) & set(build.new_species)
+    if both:
+        raise NonCO2FilesError(f"species both dropped as no-op and new under N8: {sorted(both)}")
     left_out = ", ".join(sorted(build.left_out)) or "none"
     new = ", ".join(sorted(build.new_species)) or "none"
     return f"Species dropped as no-op: {left_out}. New species under N8: {new}."
@@ -942,9 +979,12 @@ def descriptions(build: BuildTables) -> dict[str, str]:
             "goes (N10, N15). k111 marks the rows K111 puts in place of L111. partial marks the N8 "
             "rows written from the resolved part. basis_gcam_value is GCAM-KAIST's own value at "
             "the row's key and year as nzk-emissions read it from gcamdata, in Tg, blank where it "
-            "is absent or not above 0. gcamdata stops when a row's technology or key no longer "
-            "exists and warns when its own value differs from basis_gcam_value by more than 1e-6 "
-            f"relative (N24). {calibration_only} status is copied to the output and never read. "
+            "is absent or not above 0. gcamdata stops when a k111 row with a basis_gcam_value "
+            "has a key L111 no longer has, and warns when GCAM-KAIST's own value on a k111 or "
+            "cap row differs from basis_gcam_value (a blank counts as 0) by more than 1e-6 "
+            "relative (N24). On the other rows basis_gcam_value is a record for people, and "
+            f"gcamdata does not check it. {calibration_only} status is copied to the output and "
+            "never read. "
             f"{REFRESH} {READ_BY} {_species_sentence(build)}"
         ),
         GROUP_MASS: (
@@ -1089,6 +1129,13 @@ def header_lines(name: str, build: BuildTables, *, release: bool) -> list[str]:
     lines = [f"# {label}: {text}" for label, text in fields]
     if any("\n" in line or "#" in line[1:] for line in lines):
         raise NonCO2FilesError(f"{name}: a header line holds a line break or '#'")
+    # gcamdata reads neither the token nor the species sentence, so only this check keeps them
+    # in the form docs/gcamdata_tables.md gives.
+    text = dict(fields)
+    if not re.match(SOURCE_TOKEN, text["Source"]):
+        raise NonCO2FilesError(f"{name}: the Source line does not start with SOURCE_TOKEN")
+    if name == ROWS and not re.search(SPECIES_SENTENCE, text["Description"]):
+        raise NonCO2FilesError(f"{name}: the Description does not end with SPECIES_SENTENCE")
     return [*lines, f"# Column types: {shape.column_types}", "# ----------"]
 
 
@@ -1185,8 +1232,9 @@ def write_gcamdata_tables(
     problems += check_across(tables)
     if problems:
         raise NonCO2FilesError(f"the gcamdata tables break shape {SHAPE}:\n" + "\n".join(problems))
+    # Every header is made and checked before the first file is written.
+    headers = {name: header_lines(name, build, release=release) for name in tables}
     output_dir.mkdir(parents=True, exist_ok=True)
     for name, table in tables.items():
-        header = header_lines(name, build, release=release)
-        (output_dir / name).write_text(csv_text(name, header, table), encoding="utf-8")
+        (output_dir / name).write_text(csv_text(name, headers[name], table), encoding="utf-8")
     return {name: int(len(table)) for name, table in tables.items()}

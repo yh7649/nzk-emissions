@@ -443,6 +443,10 @@ def build_nonco2_files(  # noqa: PLR0915
         coefficient_rows = coefficient_rows.loc[~coefficient_rows["species"].isin(left_out)]
         if not coefficients.empty:
             coefficients = coefficients.loc[~coefficients["species"].isin(left_out)]
+    # A species left out is not new in the files either. From here new_species is only reported
+    # (the gcamdata tables' species sentence and the metadata), so a species left out, such as
+    # CO_AGR, is listed once, as left out.
+    new_species = new_species - frozenset(left_out)
 
     checks = checks_table(
         per_year, statuses, written, decided, existing, technology_mass, capped, cap_table, over

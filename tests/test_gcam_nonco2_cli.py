@@ -151,6 +151,9 @@ def test_the_nonco2_files_on_gcam_kaist_reproduce_capss_and_the_factor_build(bui
     assert nonco2_versions.version_note(version) in header
     assert version["variant"] == metadata["variant"]["name"] == "kepco"
     assert "Variant: kepco. " in header
+    # A species left out as no-op (CO_AGR, say) is listed once, as left out, never as new.
+    left_out = set(metadata["species_left_out"]["species"])
+    assert not left_out & set(metadata["new_species"]["species"])
 
 
 def _entries(path: Path) -> dict[tuple, float]:

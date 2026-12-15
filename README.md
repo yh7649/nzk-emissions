@@ -115,7 +115,7 @@ GCAM-KAIST's data system, gcamdata, reads four CSV tables this package writes,
 `KOR_nonco2_capss_rows.csv`, `_group_mass.csv`, `_members.csv` and `_activity_basis.csv`
 ([`docs/gcamdata_tables.md`](docs/gcamdata_tables.md)). They hold the calibration years 2005,
 2010, 2015 and 2021, all made from one gcamdata build. When GCAM-KAIST's energy or land data
-change, gcamdata's check of them (K299) stops or warns. Then the tables need refreshing.
+change, gcamdata's check of them (K111 and K299) stops or warns. Then the tables need refreshing.
 
 1. In gcam-kaist9, set `gcam.KOREA_NONCO2_CAPSS <- "none"` in `input/gcamdata/R/constants_kr.R`
    and build gcamdata. A commit with no CAPSS layer, such as GCAM-KAIST's master before the CAPSS
