@@ -378,14 +378,17 @@ reads it, its columns with units, its source and license, and how it is made.
 
 #### `gcam_kaist_nonco2_edition_splices.csv`
 
-- **For:** groups an older CAPSS edition does not separate, pooled with the group that holds
-  them in those editions (RVs inside passenger cars before 2007, and fishing and leisure boats
-  inside shipping before 2014). These follow N13 (cars-and-rvs-pooled-before-2007) and C23
-  (fishing-and-leisure-boats-on-domestic-fuel).
+- **For:** groups an older CAPSS edition does not separate. RVs are pooled with passenger cars
+  before 2007, so the two share one factor (N13 (cars-and-rvs-pooled-before-2007)). Before 2014
+  the one ship class stays with cargo and passenger ships, and fishing and leisure boats are not
+  estimated, since a pool would count Domestic Ship fuel twice
+  (C23 (fishing-and-leisure-boats-on-domestic-fuel)).
 - **Read by:** `gcam_nonco2/masses.py`.
 - **Columns:** `splice_id`, `first_year`, `last_year` (the CAPSS editions it applies to),
-  `group_id` (the group missing from those editions), `into_group_id` (the group that holds it)
-  and `reason`.
+  `group_id` (the group missing from those editions), `into_group_id` (the group that holds it),
+  `method` (`pool`: the two share one factor, their pooled mass over their pooled activity, or
+  `not_estimated`: `into_group_id` keeps the mass over its own activity and `group_id` is not
+  estimated) and `reason`.
 - **Source and license:** the project's own (MIT).
 - **Made:** by hand.
 
