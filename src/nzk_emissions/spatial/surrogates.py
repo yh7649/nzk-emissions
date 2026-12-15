@@ -485,18 +485,20 @@ def snap_to_water(
     # Pixel size in km (north-south, east-west), so "nearest" is measured in km.
     lat_mid = np.radians((grid.north + grid.south) / 2)
     sampling = (grid.dx * 110.57, grid.dx * 111.32 * np.cos(lat_mid))
+    # Every district's bounding box (its rows and columns), found in one pass over the raster
+    # instead of one pass per district. The list starts at district 1, hence the - 1.
+    boxes = ndimage.find_objects(raster)
     for district_id in np.unique(raster[on_land]):
-        own = raster == district_id
-        if not (own & water).any():
+        box = boxes[district_id - 1]
+        own = raster[box] == district_id
+        own_water = own & water[box]
+        if not own_water.any():
             continue
-        rows, cols = np.nonzero(own)
-        box = (slice(rows.min(), rows.max() + 1), slice(cols.min(), cols.max() + 1))
-        own_water = own[box] & water[box]
         distance, (near_row, near_col) = ndimage.distance_transform_edt(
             ~own_water, sampling=sampling, return_indices=True
         )
         local = out[box]  # a view, so changes land in ``out``
-        from_land = on_land[box] & own[box]
+        from_land = on_land[box] & own
         from_row, from_col = np.nonzero(from_land & (distance <= reach_km))
         moved = local[from_row, from_col].copy()
         local[from_land] = 0.0

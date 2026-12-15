@@ -205,6 +205,26 @@ def test_snapping_moves_coastal_land_to_the_district_water_and_drops_land_farthe
     assert far[(raster == 1) & ~land].sum() == pytest.approx(7.0)
 
 
+def test_ship_density_on_an_island_moves_to_its_own_districts_water() -> None:
+    # District 4 (no districts 1 to 3) has a mainland in columns 0-1 and an island in column 6,
+    # with its water between them: each land pixel's density goes to the water next to it.
+    raster = np.full((2, 8), 4, dtype=np.int16)
+    raster[:, 7] = 0
+    land = np.zeros(raster.shape, dtype=bool)
+    land[:, :2] = True
+    land[:, 6] = True
+    density = np.zeros(raster.shape, dtype=float)
+    density[0, 1] = 5.0  # a mainland quay
+    density[1, 6] = 3.0  # an island quay
+    density[0, 7] = 9.0  # outside Korea
+    grid = Grid(west=0.0, north=1.0, dx=0.002, nx=8, ny=2)  # pixels about 0.22 km wide
+    snapped = snap_to_water(density, raster, land, grid, reach_km=0.5)
+    assert snapped[land].sum() == 0.0
+    assert snapped[0, 2] == pytest.approx(5.0)
+    assert snapped[1, 5] == pytest.approx(3.0)
+    assert snapped.sum() == pytest.approx(8.0)
+
+
 def _coast(grid: Grid) -> Districts:
     """One district, land in columns 0-6 and water in columns 7-9, and a foreign last row."""
     raster = np.ones(grid.shape, dtype=np.int16)
