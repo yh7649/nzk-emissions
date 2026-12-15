@@ -56,4 +56,5 @@ CAPSS method revision.
 
 Multipliers do not change the expected factor table, which is always the 2021 factor. With
 `--mass-source gcam`, they apply only to pollutants GCAM does not carry, since GCAM's own masses
-are used for the rest.
+are used for the rest. The main runs use gcam (S5 (gcam-emissions-for-main-runs)), so there a
+multiplier changes only the package check and those pollutants.

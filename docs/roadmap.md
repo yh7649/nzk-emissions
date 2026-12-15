@@ -24,8 +24,9 @@ choices are still open inside decided rows: the stack-placement edge cases
   2021 takes its refinery process rows from the 2022 edition
   (C29 (refinery-categories-capss-2022-removes)), and orchard burning keeps CAPSS 2021
   (C30 (orchard-burning-capss-2023-drop)).
-- **Review the group mapping** (S1 (own-korean-factors) is agreed tentatively), including the
-  cement and ship splits.
+- **Review the group mapping**, including the cement and ship splits. The PIs agreed
+  S1 (own-korean-factors) tentatively. S5 (gcam-emissions-for-main-runs) replaced it on
+  2026-12-15, so tell them.
 - **Run the Handbook VII cross-check** before publication (C26 (handbook-cross-check)). It raised
   C9 (industrial-coal-cogeneration-vs-private-plants) and C19 (rail-diesel-boundary).
 

@@ -306,7 +306,7 @@ def build_bundle(  # noqa: PLR0912, PLR0915
     }
     gcam_tables: dict[str, pd.DataFrame] = {}
     if gcam_emissions is not None:
-        # --mass-source gcam (S1, own-korean-factors, comparison path): replace the masses of
+        # --mass-source gcam (S5, gcam-emissions-for-main-runs, the main runs): replace the masses of
         # every pollutant GCAM reports with GCAM's own, split over the groups (gcam_mass.py).
         activity = load_activity_table(activity_path) if activity_path else load_activity_table()
         grouped = group_scenarios(activity, ef_tables)

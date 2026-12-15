@@ -92,8 +92,10 @@ then this package, and tag a release the configuration can pin.
 - **GCAM-KAIST's power sectors (`elec_*`) are in scope** as the interim projection of power
   emissions until NZK-APHIAM's MACRO power model is ready (S4 (gcam-power-sectors-until-macro)).
 - **This package reads as little of GCAM-KAIST as it must, and what it writes for GCAM-KAIST
-  never varies by scenario.** For the APHIAM bundle, it applies its factors to the activity
-  APHIAM passes (an `aphiam/gcam-activity/1` folder), as APHIAM's interface asks. For
+  never varies by scenario.** For the APHIAM bundle, the main runs take GCAM-KAIST's own
+  emissions per technology from the folder APHIAM passes (an `aphiam/gcam-activity/1` folder)
+  and only place them, and the package's factors times that activity are the check
+  (S5 (gcam-emissions-for-main-runs)). For
   GCAM-KAIST, the non-CO2 step reads calibration-year activity and GCAM-KAIST's own values from
   one gcamdata build made with `gcam.KOREA_NONCO2_CAPSS = "none"`, or of a GCAM-KAIST commit
   with no CAPSS layer. It reads them only to divide each emission factor group's CAPSS emissions

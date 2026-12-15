@@ -27,8 +27,8 @@ Writes: through the steps it calls: ``data/raw/`` (``input_files.py``, ``spatial
 ``model_inputs/emissions_bundle/<label>/<year>/`` with its ``manifest.json``
 (``spatial/bundle.py``), which APHIAM reads.
 Decisions: none here. The options pass on choices made elsewhere. ``--power-factors`` picks
-K10 (kepco-as-plugin) in ``factors/power_factors.py``, ``--mass-source gcam`` is the
-comparison run beside S1 (own-korean-factors), and ``--ef-multipliers`` runs a sensitivity
+K10 (kepco-as-plugin) in ``factors/power_factors.py``, ``--mass-source gcam`` gives the
+main runs' masses (S5 (gcam-emissions-for-main-runs)), and ``--ef-multipliers`` runs a sensitivity
 case of F1 (constant-factors-from-2021).
 """
 
@@ -165,8 +165,8 @@ def build(
 
     if (activity_dir is None) == (scenarios_dir is None):
         raise ActivityError("give exactly one of an activity folder and a scenarios folder")
-    # package: mass = GCAM activity x this package's Korean factors (S1, own-korean-factors).
-    # gcam: allocate GCAM-KAIST's own masses instead, for comparison.
+    # gcam: allocate GCAM-KAIST's own masses, the main runs' mode (S5, gcam-emissions-for-main-runs).
+    # package: mass = GCAM activity x this package's Korean factors, S5's check.
     if mass_source not in {"package", "gcam"}:
         raise ActivityError(f"mass_source is package or gcam, not {mass_source!r}")
     # K10 (kepco-as-plugin): the factors calibrated to CAPSS 2021, or KEPCO's if asked for.

@@ -18,7 +18,8 @@ Writes: nothing (tables in memory). ``national_projection``'s results go to
 ``spatial/bundle.py``, which allocates them to the grid and writes them into the emissions bundle
 (the per-technology factors and the checks become its diagnostics). ``cli.py`` writes the same
 tables for one calibration scenario.
-Decisions: S1 (own-korean-factors), F1 (constant-factors-from-2021), C2
+Decisions: S5 (gcam-emissions-for-main-runs), whose check these masses are, F1
+(constant-factors-from-2021), C2
 (calibrate-each-scenario-on-its-own-2021), C22 (ships-and-flights-on-international-fuel), C23
 (fishing-and-leisure-boats-on-domestic-fuel), C27 (gap-fill-factor-per-scenario)
 """
@@ -63,8 +64,8 @@ def project(
 ) -> pd.DataFrame:
     """Emissions implied by each factor and each scenario-year group activity.
 
-    S1 (own-korean-factors): mass in kg = Korean factor x GCAM-KAIST activity, not GCAM-KAIST's own
-    air pollutant emissions. ``emissions_constant_ef_kg`` keeps the 2021 factor (F1,
+    Mass in kg = Korean factor x GCAM-KAIST activity. The main runs take GCAM-KAIST's own
+    emissions instead, and these masses are the check (S5, gcam-emissions-for-main-runs). ``emissions_constant_ef_kg`` keeps the 2021 factor (F1,
     constant-factors-from-2021), and ``emissions_kg`` applies the multipliers, which are 1 unless a
     multiplier table is given. A row with uncalibrated factors sums its member technologies
     instead: each covered technology's uncalibrated factor times its own flow, with no CAPSS

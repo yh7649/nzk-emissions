@@ -26,7 +26,7 @@ or, from Python, `nzk_emissions.run.cli.build(activity_dir)`, which returns the 
 | `--years <y> ...` | The years to write (default every year of the activity from 2021 on, to whatever year it ends) |
 | `--ef-multipliers <csv>` | An emission factor multiplier table ([`factors.md`](factors.md) §5) |
 | `--power-factors capss_only\|kepco` | Power's factors. Without it, `POWER_FACTORS` in `config/constants.py` (now `capss_only`) ([how-to](how-to/use_or_skip_kepco_factors.md)) |
-| `--mass-source package\|gcam` | `gcam` allocates GCAM's own emission masses instead of computing them (§5) |
+| `--mass-source package\|gcam` | `gcam` allocates GCAM's own emission masses instead of computing them (§5). APHIAM's Korea runs use `gcam` |
 | `--no-fetch` | Do not download missing inputs |
 
 The build runs four steps, and each runs only if its output is missing or out of date. It
@@ -126,12 +126,14 @@ stacks, so it goes with them (C24 (ammonia-slip)). Only the slip of 단양, whic
 and no power plant, is on `fac_group = industry` stacks, and districts with neither keep theirs
 on the grid.
 
-## 5. GCAM's own masses instead
+## 5. GCAM's own masses (the main runs)
 
-By default each group's mass is GCAM activity × the Korean factors. With `--mass-source gcam`
-the build takes the masses GCAM itself reports per technology and only allocates them, with the
+The build's default is package: each group's mass is GCAM activity × the Korean factors. With
+`--mass-source gcam` the build takes the masses GCAM itself reports per technology and only allocates them, with the
 same groups, district shares and stacks. That is the mode for a GCAM-KAIST that has loaded the
-CAPSS-based non-CO2 input files ([`gcam_nonco2.md`](gcam_nonco2.md)). It needs GCAM's emissions
+CAPSS-based non-CO2 input files ([`gcam_nonco2.md`](gcam_nonco2.md)), and the mode of the main
+runs, with package as the check (S5 (gcam-emissions-for-main-runs)). Against a GCAM-KAIST
+without those files it gives CEDS-based emissions. It needs GCAM's emissions
 tables in the activity folder (`<label>.emissions.csv`, which APHIAM writes when asked).
 
 A technology's mass is split over its groups in proportion to what this package's factors put
@@ -143,8 +145,9 @@ marine fuel, and cargo and passenger ships keep their full 2021 district pattern
 
 ## 6. Read before using the numbers
 
-- Factors stay constant at 2021 (F1 (constant-factors-from-2021)), which errs high for
-  combustion. Report a multiplier sensitivity beside the main run.
+- In package mode, factors stay constant at 2021 (F1 (constant-factors-from-2021)), which errs
+  high for combustion. In gcam mode, the main runs' mode, the pollution-control curve each
+  GCAM-KAIST run loads sets them after 2021.
 - The 2021 district pattern stays constant in every year (P3 (constant-district-shares)), except
   for cargo and passenger ships, whose held open-sea mass stays at sea while the rest follows
   the fuel (C22).

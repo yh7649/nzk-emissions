@@ -28,8 +28,8 @@ emissions tables, passed in by ``run/cli.py``). Also the emission object map
 members (``factors/``), all passed in by ``bundle.py``.
 Writes: nothing (tables in memory). ``bundle.py`` writes ``gcam_mass_by_group.csv``,
 ``gcam_mass_split.csv`` and ``gcam_mass_coverage.csv`` to the bundle's ``diagnostics/``.
-Decisions: S1 (own-korean-factors), since this is the comparison path S1 sets beside the
-default, and P14 (missing-factors-add-nothing), since a pollutant or year GCAM does not report
+Decisions: S5 (gcam-emissions-for-main-runs), since this is how the main runs get their masses,
+and P14 (missing-factors-add-nothing), since a pollutant or year GCAM does not report
 is never written as zero
 """
 

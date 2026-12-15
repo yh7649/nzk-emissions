@@ -32,6 +32,7 @@ activity folder  (one table per scenario; schema aphiam/gcam-activity/1)
 run/      import the activity; fetch CAPSS and the map layers
 factors/  sort technologies into emission factor groups; factor = CAPSS 2021 / 2021 activity;
           national mass = factor × activity, per group, pollutant, scenario and year
+          (APHIAM's main runs take GCAM-KAIST's own masses instead and keep these as the check)
 spatial/  split each group's mass over Korea's 250 districts, then onto grid cells or stacks
    ▼
 emissions bundle  (schema aphiam/emissions-bundle/2)
@@ -48,7 +49,8 @@ KOR_nonco2_capss_*.csv tables from which GCAM-KAIST's data system computes the s
 ```
 
 APHIAM's Korea configuration installs a tagged release of this package and calls
-`nzk-emissions build --activity <folder> --output-dir <folder> --power-factors capss_only`. The
+`nzk-emissions build --activity <folder> --output-dir <folder> --power-factors capss_only`, with
+`--mass-source gcam` for the main runs (S5 (gcam-emissions-for-main-runs)). The
 bundle follows APHIAM's schema `aphiam/emissions-bundle/2`, the interface between the two
 ([`docs/bundle.md`](docs/bundle.md)).
 

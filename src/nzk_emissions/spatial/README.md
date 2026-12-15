@@ -49,52 +49,54 @@ These are the files InMAP reads.
 
 | Decision | Status | Where in the code |
 | --- | --- | --- |
-| [P1 (grid-format-and-boundaries)](../../../docs/decisions.csv#L65) | decided | `grid.py`: `EMISSIONS_GRID`; `bundle.py`: `write_coards`, `write_points` |
-| [P2 (district-shares-from-capss-2021)](../../../docs/decisions.csv#L66) | decided | `allocation.py`: `capss_district_mass`, `district_shares` |
-| [P3 (constant-district-shares)](../../../docs/decisions.csv#L67) | decided | `bundle.py`: `build_bundle` |
-| [P4 (one-map-vintage)](../../../docs/decisions.csv#L68) | decided | `surrogates.py`: `build_surrogates` (the SSP population sensitivity is not built yet) |
-| [P5 (spatial-surrogates)](../../../docs/decisions.csv#L69) | decided | `surrogates.py`: `build_surrogates`; `allocation.py`: `gridding_matrix` |
-| [P6 (road-traffic-weights)](../../../docs/decisions.csv#L70) | decided | `surrogates.py`: `way_traffic`, `_road_layers` |
-| [P7 (livestock-on-farmland)](../../../docs/decisions.csv#L71) | decided | `allocation.py`: `district_shares`, `gridding_matrix` |
-| [P8 (ships-near-coast-and-at-sea)](../../../docs/decisions.csv#L72) | decided | `districts.py`: `assign_water`; `surrogates.py`: `_ship_layer`, `drop_ais_spikes`, `regrid_by_area`, `snap_to_water`, `water_surface`; `allocation.py`: `placement_fractions` |
-| [P9 (allocation-for-new-technologies)](../../../docs/decisions.csv#L73) | decided | `allocation.py`: `district_shares` |
-| [P10 (elevated-sources)](../../../docs/decisions.csv#L74) | decided | `allocation.py`: `point_allocation`, `placement_fractions`, `allocate` |
-| [P11 (facility-list)](../../../docs/decisions.csv#L75) | decided | `facilities.py`: `build_candidate`, `OSM_RETYPED`, `ADDED_POWER_PLANTS`; `allocation.py`: `point_allocation` |
-| [P12 (surrogate-located-power-point-sources)](../../../docs/decisions.csv#L76) | decided | `allocation.py`: `point_allocation` |
-| [P13 (stack-parameters)](../../../docs/decisions.csv#L77) | decided | `rules.py`: `facility_stacks` |
-| [P14 (missing-factors-add-nothing)](../../../docs/decisions.csv#L78) | decided | `allocation.py`: `group_mass_table`; `bundle.py`: `build_bundle` |
-| [P15 (uniform-coal-stacks)](../../../docs/decisions.csv#L79) | decided | `facilities.py`: `CREA_PLANTS` (coal stacks keep the CREA medians of P13) |
-| [P16 (shin-seocheon-crea-stacks)](../../../docs/decisions.csv#L80) | decided | `facilities.py`: `CREA_PLANTS` |
-| [P17 (boryeong-crea-stacks)](../../../docs/decisions.csv#L81) | decided | `facilities.py`: `CREA_PLANTS`, `CREA_TRANSCRIBED` |
-| [P18 (coal-default-per-unit)](../../../docs/decisions.csv#L82) | decided | `rules.py`: `facility_stacks` |
-| [P19 (stack-height-sensitivity)](../../../docs/decisions.csv#L83) | decided | `bundle.py`: `build_bundle`, `stack_points` |
-| [P20 (rural-burning-off-population)](../../../docs/decisions.csv#L84) | decided | `allocation.py`: `placement_fractions`, `allocate` |
-| [P21 (fugitive-dust-transport-fraction)](../../../docs/decisions.csv#L85) | decided | `surrogates.py`: `build_surrogates`, `DUST_TRANSPORT_FRACTION`; `allocation.py`: `allocate`; `bundle.py`: `build_bundle` |
-| [P22 (leisure-boats-placement)](../../../docs/decisions.csv#L86) | open | `surrogates.py`: `_ship_layer` (for now on the fishing layer) |
+| [S5 (gcam-emissions-for-main-runs)](../../../docs/decisions.csv#L6) | decided | `gcam_mass.py`: `group_masses`, `sources_by_pollutant`; `bundle.py`: `build_bundle` |
+| [P1 (grid-format-and-boundaries)](../../../docs/decisions.csv#L66) | decided | `grid.py`: `EMISSIONS_GRID`; `bundle.py`: `write_coards`, `write_points` |
+| [P2 (district-shares-from-capss-2021)](../../../docs/decisions.csv#L67) | decided | `allocation.py`: `capss_district_mass`, `district_shares` |
+| [P3 (constant-district-shares)](../../../docs/decisions.csv#L68) | decided | `bundle.py`: `build_bundle` |
+| [P4 (one-map-vintage)](../../../docs/decisions.csv#L69) | decided | `surrogates.py`: `build_surrogates` (the SSP population sensitivity is not built yet) |
+| [P5 (spatial-surrogates)](../../../docs/decisions.csv#L70) | decided | `surrogates.py`: `build_surrogates`; `allocation.py`: `gridding_matrix` |
+| [P6 (road-traffic-weights)](../../../docs/decisions.csv#L71) | decided | `surrogates.py`: `way_traffic`, `_road_layers` |
+| [P7 (livestock-on-farmland)](../../../docs/decisions.csv#L72) | decided | `allocation.py`: `district_shares`, `gridding_matrix` |
+| [P8 (ships-near-coast-and-at-sea)](../../../docs/decisions.csv#L73) | decided | `districts.py`: `assign_water`; `surrogates.py`: `_ship_layer`, `drop_ais_spikes`, `regrid_by_area`, `snap_to_water`, `water_surface`; `allocation.py`: `placement_fractions` |
+| [P9 (allocation-for-new-technologies)](../../../docs/decisions.csv#L74) | decided | `allocation.py`: `district_shares` |
+| [P10 (elevated-sources)](../../../docs/decisions.csv#L75) | decided | `allocation.py`: `point_allocation`, `placement_fractions`, `allocate` |
+| [P11 (facility-list)](../../../docs/decisions.csv#L76) | decided | `facilities.py`: `build_candidate`, `OSM_RETYPED`, `ADDED_POWER_PLANTS`; `allocation.py`: `point_allocation` |
+| [P12 (surrogate-located-power-point-sources)](../../../docs/decisions.csv#L77) | decided | `allocation.py`: `point_allocation` |
+| [P13 (stack-parameters)](../../../docs/decisions.csv#L78) | decided | `rules.py`: `facility_stacks` |
+| [P14 (missing-factors-add-nothing)](../../../docs/decisions.csv#L79) | decided | `allocation.py`: `group_mass_table`; `bundle.py`: `build_bundle` |
+| [P15 (uniform-coal-stacks)](../../../docs/decisions.csv#L80) | decided | `facilities.py`: `CREA_PLANTS` (coal stacks keep the CREA medians of P13) |
+| [P16 (shin-seocheon-crea-stacks)](../../../docs/decisions.csv#L81) | decided | `facilities.py`: `CREA_PLANTS` |
+| [P17 (boryeong-crea-stacks)](../../../docs/decisions.csv#L82) | decided | `facilities.py`: `CREA_PLANTS`, `CREA_TRANSCRIBED` |
+| [P18 (coal-default-per-unit)](../../../docs/decisions.csv#L83) | decided | `rules.py`: `facility_stacks` |
+| [P19 (stack-height-sensitivity)](../../../docs/decisions.csv#L84) | decided | `bundle.py`: `build_bundle`, `stack_points` |
+| [P20 (rural-burning-off-population)](../../../docs/decisions.csv#L85) | decided | `allocation.py`: `placement_fractions`, `allocate` |
+| [P21 (fugitive-dust-transport-fraction)](../../../docs/decisions.csv#L86) | decided | `surrogates.py`: `build_surrogates`, `DUST_TRANSPORT_FRACTION`; `allocation.py`: `allocate`; `bundle.py`: `build_bundle` |
+| [P22 (leisure-boats-placement)](../../../docs/decisions.csv#L87) | open | `surrogates.py`: `_ship_layer` (for now on the fishing layer) |
 
-Within the surrogates of [P5 (spatial-surrogates)](../../../docs/decisions.csv#L69), two rows of
+Within the surrogates of [P5 (spatial-surrogates)](../../../docs/decisions.csv#L70), two rows of
 the category placement table take charcoal kilns to forest land (or industrial land) and open
-burning to cropland ([P20 (rural-burning-off-population)](../../../docs/decisions.csv#L84)).
+burning to cropland ([P20 (rural-burning-off-population)](../../../docs/decisions.csv#L85)).
 The rest of `oth_population_scaled` stays on population.
 
 `allocation.py` (`point_allocation`) puts the ammonia slip of
-[C24 (ammonia-slip)](../../../docs/decisions.csv#L45) on the stacks of its districts by the rule's
+[C24 (ammonia-slip)](../../../docs/decisions.csv#L46) on the stacks of its districts by the rule's
 facility chain, `power_coal|cement`: a district's coal stacks, else its other power stacks, else
 its cement kilns. A district with none of these keeps its slip on industrial land at ground level.
 `bundle.py` also records
-[C2 (calibrate-each-scenario-on-its-own-2021)](../../../docs/decisions.csv#L23)
-and [K10 (kepco-as-plugin)](../../../docs/decisions.csv#L62) in the manifest. `gcam_mass.py` is
-the comparison run beside [S1 (own-korean-factors)](../../../docs/decisions.csv#L2).
+[C2 (calibrate-each-scenario-on-its-own-2021)](../../../docs/decisions.csv#L24)
+and [K10 (kepco-as-plugin)](../../../docs/decisions.csv#L63) in the manifest. The main runs take
+GCAM-KAIST's own masses through `gcam_mass.py` (S5, in the table above), and this package's own
+masses are the check.
 `allocation.py` (`open_sea_patterns`, `allocate`) applies
-[C22 (ships-and-flights-on-international-fuel)](../../../docs/decisions.csv#L43): the ships'
+[C22 (ships-and-flights-on-international-fuel)](../../../docs/decisions.csv#L44): the ships'
 open-sea mass held at 2021 stays on the open sea (바다), and the rest goes to the coastal and port
 districts, so the ships' district pattern changes with the year. `bundle.py` checks that the 2021
 held mass equals CAPSS 2021's open-sea mass. The district shares come from CAPSS 2021 with the
 refinery process rows from CAPSS 2022
-([C29 (refinery-categories-capss-2022-removes)](../../../docs/decisions.csv#L50)), through
+([C29 (refinery-categories-capss-2022-removes)](../../../docs/decisions.csv#L51)), through
 `factors/mapping.py`'s `load_capss`. `bundle.py` writes every year of the activity from 2021
 on, to whatever year it ends, so the model years run as far as
-[F2 (past-source-years-scale-with-population)](../../../docs/decisions.csv#L64) says.
+[F2 (past-source-years-scale-with-population)](../../../docs/decisions.csv#L65) says.
 
 ## Start reading at
 

@@ -8,7 +8,10 @@ can trust. The factor step ([`src/nzk_emissions/factors/`](../src/nzk_emissions/
 supplies them. It sorts the technologies into 77 emission factor groups and gives each group one
 emission factor per pollutant, taken from Korea's national inventory, CAPSS. Factor times
 activity is the national mass that the spatial step then allocates to the map. Decision
-S1 (own-korean-factors) chose this over GCAM-KAIST's own (CEDS-based) emissions.
+S1 (own-korean-factors) chose this over GCAM-KAIST's own (CEDS-based) emissions. Since
+2026-12-15 the main runs take GCAM-KAIST's own emissions instead, from a GCAM-KAIST that loads
+this package's CAPSS-based files, and factor times activity is their check
+(S5 (gcam-emissions-for-main-runs)).
 
 ## The life of a factor
 

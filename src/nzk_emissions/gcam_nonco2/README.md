@@ -95,54 +95,54 @@ loaded the files.
 
 | Decision | Status | Where in the code |
 | --- | --- | --- |
-| [N1 (each-year-from-its-own-edition)](../../../docs/decisions.csv#L87) | decided | `masses.py`: `year_input_emissions`; `capss_editions.py`: `edition_path`; `cli.py`: `build_nonco2_files` |
-| [N2 (editions-as-published)](../../../docs/decisions.csv#L88) | decided | `capss_editions.py`: `read_edition`, `splice_base_edition` (the C29 exception) |
-| [N4 (gap-keeps-gcam-value)](../../../docs/decisions.csv#L90) | decided | `calibration_year_emissions.py`: `input_emission_rows`, `zero_or_keep` |
-| [N5 (no-estimate-does-not-block)](../../../docs/decisions.csv#L91) | decided | `calibration_year_emissions.py`: `_blocking`, `contribution_sum`; `settings.py`: `NON_BLOCKING` |
-| [N6 (edition-zero-is-a-gap)](../../../docs/decisions.csv#L92) | decided | `masses.py`: `group_status` |
-| [N7 (later-undecided-year-zeroed)](../../../docs/decisions.csv#L93) | decided | `calibration_year_emissions.py`: `copied_forward` |
-| [N8 (new-species-write-resolved-part)](../../../docs/decisions.csv#L94) | decided | `calibration_year_emissions.py`: `is_partial`, `input_emission_rows` |
-| [N9 (zero-gcam-values-booked-elsewhere)](../../../docs/decisions.csv#L95) | decided | `calibration_year_emissions.py`: `zero_or_keep` |
-| [N10 (driver-follows-largest-group)](../../../docs/decisions.csv#L96) | decided | `drivers.py`: `choose_driver` |
-| [N11 (power-2021-capss-by-default)](../../../docs/decisions.csv#L97) | decided | `settings.py`: `VARIANTS`, `DEFAULT_VARIANT`; `config/constants.py`: `POWER_FACTORS` |
-| [N12 (cement-kiln-on-process-heat)](../../../docs/decisions.csv#L98) | decided | `gcam_emission_objects.py`: `NOT_WRITTEN` |
-| [N13 (cars-and-rvs-pooled-before-2007)](../../../docs/decisions.csv#L99) | decided | `masses.py`: `splice_groups` |
-| [N14 (population-sources-on-fire-exting)](../../../docs/decisions.csv#L100) | decided | `gcam_emission_objects.py`: `emission_object_map` |
-| [N15 (pm-species-in-separate-file)](../../../docs/decisions.csv#L101) | decided | `settings.py`: `EXTENSION_XML`, `CORE_SPECIES` |
-| [N16 (biomass-power-bc-from-ceds)](../../../docs/decisions.csv#L102) | decided | `calibration_year_emissions.py`: `zero_or_keep` |
-| [N17 (bc-and-oc-within-pm25)](../../../docs/decisions.csv#L103) | decided | `carbon_cap.py`: `cap_carbon` |
-| [N18 (livestock-nmvoc-from-ceds)](../../../docs/decisions.csv#L104) | decided | `calibration_year_emissions.py`: `zero_or_keep` |
-| [N19 (soil-nox-from-ceds)](../../../docs/decisions.csv#L105) | decided | `calibration_year_emissions.py`: `zero_or_keep` |
-| [N20 (black-liquor-nox-from-gcam)](../../../docs/decisions.csv#L106) | decided | `calibration_year_emissions.py`: `zero_or_keep` |
-| [N21 (keep-gdp-controls)](../../../docs/decisions.csv#L107) | decided | `xml_writer.py`: `xml_body` |
-| [N22 (read-in-overrides-for-future-coefficients)](../../../docs/decisions.csv#L108) | decided | `read_ins.py`: `read_in_override_coefficients` |
-| [N23 (biomass-bc-oc-shares-of-pm25)](../../../docs/decisions.csv#L109) | decided | `masses.py`: `load_pm25_fractions`, `apply_pm25_fractions` |
-| [N24 (drift-check-against-gcamdata)](../../../docs/decisions.csv#L110) | decided | `gcamdata_build.py`: `write_gcamdata_inputs`; `gcamdata_csv.py`: `rows_table`, `activity_basis_table` (what the check compares with, while the check itself is GCAM-KAIST's gcamdata code) |
-| [N25 (one-gcam-kaist-pull-request-per-shape-change)](../../../docs/decisions.csv#L111) | decided | not in the code (a rule for GCAM-KAIST pull requests) |
-| [N26 (export-only-at-a-release-tag)](../../../docs/decisions.csv#L112) | decided | `gcamdata_csv.py`: `check_release`, `write_gcamdata_tables` |
-| [N27 (gcamdata-tables-interface-doc)](../../../docs/decisions.csv#L113) | decided | not in the code ([`docs/gcamdata_tables.md`](../../../docs/gcamdata_tables.md), matching `gcamdata_csv.py`: `GCAMDATA_TABLES`) |
-| [N28 (gcamdata-tables-calibration-years-only)](../../../docs/decisions.csv#L114) | decided | `gcamdata_csv.py`: `check_build`, `rows_table`, `members_table`; `cli.py`: `main` |
-| [N29 (gcamdata-tables-capss-only)](../../../docs/decisions.csv#L115) | decided | `gcamdata_csv.py`: `check_build`; `cli.py`: `main` |
+| [N1 (each-year-from-its-own-edition)](../../../docs/decisions.csv#L88) | decided | `masses.py`: `year_input_emissions`; `capss_editions.py`: `edition_path`; `cli.py`: `build_nonco2_files` |
+| [N2 (editions-as-published)](../../../docs/decisions.csv#L89) | decided | `capss_editions.py`: `read_edition`, `splice_base_edition` (the C29 exception) |
+| [N4 (gap-keeps-gcam-value)](../../../docs/decisions.csv#L91) | decided | `calibration_year_emissions.py`: `input_emission_rows`, `zero_or_keep` |
+| [N5 (no-estimate-does-not-block)](../../../docs/decisions.csv#L92) | decided | `calibration_year_emissions.py`: `_blocking`, `contribution_sum`; `settings.py`: `NON_BLOCKING` |
+| [N6 (edition-zero-is-a-gap)](../../../docs/decisions.csv#L93) | decided | `masses.py`: `group_status` |
+| [N7 (later-undecided-year-zeroed)](../../../docs/decisions.csv#L94) | decided | `calibration_year_emissions.py`: `copied_forward` |
+| [N8 (new-species-write-resolved-part)](../../../docs/decisions.csv#L95) | decided | `calibration_year_emissions.py`: `is_partial`, `input_emission_rows` |
+| [N9 (zero-gcam-values-booked-elsewhere)](../../../docs/decisions.csv#L96) | decided | `calibration_year_emissions.py`: `zero_or_keep` |
+| [N10 (driver-follows-largest-group)](../../../docs/decisions.csv#L97) | decided | `drivers.py`: `choose_driver` |
+| [N11 (power-2021-capss-by-default)](../../../docs/decisions.csv#L98) | decided | `settings.py`: `VARIANTS`, `DEFAULT_VARIANT`; `config/constants.py`: `POWER_FACTORS` |
+| [N12 (cement-kiln-on-process-heat)](../../../docs/decisions.csv#L99) | decided | `gcam_emission_objects.py`: `NOT_WRITTEN` |
+| [N13 (cars-and-rvs-pooled-before-2007)](../../../docs/decisions.csv#L100) | decided | `masses.py`: `splice_groups` |
+| [N14 (population-sources-on-fire-exting)](../../../docs/decisions.csv#L101) | decided | `gcam_emission_objects.py`: `emission_object_map` |
+| [N15 (pm-species-in-separate-file)](../../../docs/decisions.csv#L102) | decided | `settings.py`: `EXTENSION_XML`, `CORE_SPECIES` |
+| [N16 (biomass-power-bc-from-ceds)](../../../docs/decisions.csv#L103) | decided | `calibration_year_emissions.py`: `zero_or_keep` |
+| [N17 (bc-and-oc-within-pm25)](../../../docs/decisions.csv#L104) | decided | `carbon_cap.py`: `cap_carbon` |
+| [N18 (livestock-nmvoc-from-ceds)](../../../docs/decisions.csv#L105) | decided | `calibration_year_emissions.py`: `zero_or_keep` |
+| [N19 (soil-nox-from-ceds)](../../../docs/decisions.csv#L106) | decided | `calibration_year_emissions.py`: `zero_or_keep` |
+| [N20 (black-liquor-nox-from-gcam)](../../../docs/decisions.csv#L107) | decided | `calibration_year_emissions.py`: `zero_or_keep` |
+| [N21 (keep-gdp-controls)](../../../docs/decisions.csv#L108) | decided | `xml_writer.py`: `xml_body` |
+| [N22 (read-in-overrides-for-future-coefficients)](../../../docs/decisions.csv#L109) | decided | `read_ins.py`: `read_in_override_coefficients` |
+| [N23 (biomass-bc-oc-shares-of-pm25)](../../../docs/decisions.csv#L110) | decided | `masses.py`: `load_pm25_fractions`, `apply_pm25_fractions` |
+| [N24 (drift-check-against-gcamdata)](../../../docs/decisions.csv#L111) | decided | `gcamdata_build.py`: `write_gcamdata_inputs`; `gcamdata_csv.py`: `rows_table`, `activity_basis_table` (what the check compares with, while the check itself is GCAM-KAIST's gcamdata code) |
+| [N25 (one-gcam-kaist-pull-request-per-shape-change)](../../../docs/decisions.csv#L112) | decided | not in the code (a rule for GCAM-KAIST pull requests) |
+| [N26 (export-only-at-a-release-tag)](../../../docs/decisions.csv#L113) | decided | `gcamdata_csv.py`: `check_release`, `write_gcamdata_tables` |
+| [N27 (gcamdata-tables-interface-doc)](../../../docs/decisions.csv#L114) | decided | not in the code ([`docs/gcamdata_tables.md`](../../../docs/gcamdata_tables.md), matching `gcamdata_csv.py`: `GCAMDATA_TABLES`) |
+| [N28 (gcamdata-tables-calibration-years-only)](../../../docs/decisions.csv#L115) | decided | `gcamdata_csv.py`: `check_build`, `rows_table`, `members_table`; `cli.py`: `main` |
+| [N29 (gcamdata-tables-capss-only)](../../../docs/decisions.csv#L116) | decided | `gcamdata_csv.py`: `check_build`; `cli.py`: `main` |
 
 It also applies decisions that live in other folders. `cli.py` applies
-[N3 (years-before-capss-keep-gcam)](../../../docs/decisions.csv#L89) through
+[N3 (years-before-capss-keep-gcam)](../../../docs/decisions.csv#L90) through
 `build_nonco2_files`, whose `years` come from `CALIBRATION_YEARS` in `config/constants.py`.
-`masses.py` applies [K1 (power-kepco-factors)](../../../docs/decisions.csv#L53) in
+`masses.py` applies [K1 (power-kepco-factors)](../../../docs/decisions.csv#L54) in
 `year_input_emissions` (2021 only),
-[C10 (proxy-factors-for-new-technologies)](../../../docs/decisions.csv#L31) and
-[C13 (not-emitted-overrides)](../../../docs/decisions.csv#L34) in `group_status`, and
-[C23 (fishing-and-leisure-boats-on-domestic-fuel)](../../../docs/decisions.csv#L44) in
+[C10 (proxy-factors-for-new-technologies)](../../../docs/decisions.csv#L32) and
+[C13 (not-emitted-overrides)](../../../docs/decisions.csv#L35) in `group_status`, and
+[C23 (fishing-and-leisure-boats-on-domestic-fuel)](../../../docs/decisions.csv#L45) in
 `splice_groups` (before 2014). `capss_editions.py` (`splice_base_edition`, called by `cli.py`)
 applies
-[C29 (refinery-categories-capss-2022-removes)](../../../docs/decisions.csv#L50) to the 2021
+[C29 (refinery-categories-capss-2022-removes)](../../../docs/decisions.csv#L51) to the 2021
 edition only: the refinery process rows come from the 2022 edition, the one exception to
 N2. `gcamdata_csv.py` names it in the Source line's free text, not in the token. `read_ins.py`
 applies
-[K2 (new-power-technologies-take-kepco-factors)](../../../docs/decisions.csv#L54) in
+[K2 (new-power-technologies-take-kepco-factors)](../../../docs/decisions.csv#L55) in
 `future_coefficients` (XML files only). `settings.py` applies
-[K10 (kepco-as-plugin)](../../../docs/decisions.csv#L62) in `DEFAULT_VARIANT`.
+[K10 (kepco-as-plugin)](../../../docs/decisions.csv#L63) in `DEFAULT_VARIANT`.
 `calibration_year_emissions.py` (`zero_or_keep`) also zeroes the BC of the district-heat boilers
-booked by [G14 (district-heat-boilers-booked)](../../../docs/decisions.csv#L19). The subfolders
+booked by [G14 (district-heat-boilers-booked)](../../../docs/decisions.csv#L20). The subfolders
 implement no decision.
 
 ## Start reading at
