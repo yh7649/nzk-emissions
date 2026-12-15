@@ -296,6 +296,52 @@ def test_point_allocation_splits_by_capacity_and_fills_gaps() -> None:
     assert point_shares.loc[point_shares["group_id"] == "ind_cement_kiln"].empty
 
 
+def test_point_allocation_keeps_the_facility_table_order_within_a_district() -> None:
+    # A district's facilities come out in the facility table's order, even with another
+    # district's and another type's facilities listed between them.
+    facilities = pd.DataFrame(
+        [
+            _facility("g2", "power_gas", "가군", 127.02, "200"),
+            _facility("c", "power_coal", "나군", 127.10, "100"),
+            _facility("k", "cement", "가군", 127.03, ""),
+            _facility("g1", "power_gas", "가군", 127.01, "100"),
+        ]
+    )
+    rules = _rules(
+        {
+            "group_id": "pwr_oil",
+            "allocation_geometry": "point",
+            "district_basis": "capss",
+            "surrogate_id": "industrial",
+            "facility_type": "power_oil",
+            "unlisted_allocation": "grid",
+        }
+    )
+    weights = pd.DataFrame(
+        {
+            "surrogate_id": ["uniform"] * 3,
+            "district_id": [1, 2, 3],
+            "cell": [1, 2, 3],
+            "weight": [1.0, 1.0, 1.0],
+        }
+    )
+    inputs = SpatialInputs(
+        _districts("가군", "나군", "다군"), np.zeros(WORKING_GRID.shape, dtype=np.int16), weights
+    )
+    tables = _tables(rules, facilities)
+    matrix, _ = gridding_matrix("industrial", tables, inputs)
+    point_shares, _ = point_allocation(tables, inputs, {"industrial": matrix})
+    # No oil plant anywhere: 가군's gas plants split by capacity, 나군's coal plant takes all,
+    # and 다군, with no power plant, stays on the grid.
+    assert point_shares["point_id"].tolist() == ["g2", "g1", "c"]
+    assert point_shares["method"].tolist() == [
+        "same_family_facility_by_capacity",
+        "same_family_facility_by_capacity",
+        "same_family_facility",
+    ]
+    np.testing.assert_allclose(point_shares["share"], [2 / 3, 1 / 3, 1.0])
+
+
 def _capss_row(district: str, level2: str, level3: str, **kg: float) -> dict[str, object]:
     """One CAPSS 2021 row of the 생산공정 level, kg per pollutant (0 where not given)."""
     return {

@@ -535,18 +535,24 @@ def point_allocation(
 
     rows: list[dict[str, object]] = []
     position = {int(d): i for i, d in enumerate(inputs.district_ids)}
+    # Each district's facilities of each type and of each family, grouped once here rather
+    # than filtered again for every rule and district. A district with none of a type or family
+    # has no entry, and the lookups below give an empty table.
+    of_type = {key: subset for key, subset in facilities.groupby(["district_id", "facility_type"])}
+    of_family = {key: subset for key, subset in facilities.groupby(["district_id", "family"])}
+    no_facilities = facilities.iloc[0:0]
     for group_id, placement, facility_type, surrogate_id, unlisted in point_rules:
         matrix = gridding_matrices[surrogate_id]
         chain = facility_chain(facility_type)
         for district_id in inputs.district_ids:
             district_id = int(district_id)
-            here = facilities.loc[facilities["district_id"] == district_id]
-            own, method = here.iloc[0:0], "facility"
+            own, method = no_facilities, "facility"
             for wanted in chain:
-                own, method = here.loc[here["facility_type"] == wanted], "facility"
+                own, method = of_type.get((district_id, wanted), no_facilities), "facility"
                 if own.empty:
                     family = wanted.split("_")[0]
-                    own, method = here.loc[here["family"] == family], "same_family_facility"
+                    own = of_family.get((district_id, family), no_facilities)
+                    method = "same_family_facility"
                 if not own.empty:
                     break
             if own.empty and unlisted == "grid":
