@@ -185,11 +185,11 @@ the unfamiliar words.
 - **Most factors stay at their 2021 values.** The main runs take GCAM-KAIST's own emissions
   (S5 (gcam-emissions-for-main-runs)). Once GCAM-KAIST's pollution-control menu (its pull
   request #20) merges and a run loads its files, their factors after 2021 follow the curve each run
-  picks. Until then GCAM's GDP controls cut only the coefficients they are attached to, and the
-  rest stay at 2021, so the main runs err high for combustion, whose factors fell from 2015 to 2021
-  (`docs/factors.md` §5). This package's own masses, the check, keep every factor at its 2021 value
-  unless you pass emission factor multipliers (F1 (constant-factors-from-2021)), and err high in
-  the same way.
+  picks, except for the ships held at 2021 (C22, C23). Until then GCAM's GDP controls cut only the
+  coefficients they are attached to, and the rest stay at 2021, so the main runs err high for
+  combustion, whose factors fell from 2015 to 2021 (`docs/factors.md` §5). This package's own
+  masses, the check, keep every factor at its 2021 value unless you pass emission factor
+  multipliers (F1 (constant-factors-from-2021)), and err high in the same way.
 - **The 2021 district pattern stays constant in every future year**
   (P3 (constant-district-shares)). A coal plant that closes in a scenario keeps its district's
   share of the remaining coal power.

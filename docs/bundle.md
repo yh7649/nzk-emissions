@@ -166,9 +166,9 @@ before the holds, and the emissions summary has the masses after them.
   for combustion. In gcam mode, the main runs' mode, the same holds for the pollutants GCAM-KAIST
   does not report. For the pollutants it reports, once GCAM-KAIST's pollution-control menu (its
   pull request #20) merges and a run loads its files, the curve each run picks sets the factors
-  after 2021. Until then GCAM's GDP controls cut only the coefficients they are attached to
-  (N21 (keep-gdp-controls)), and every other coefficient stays at 2021, so gcam mode also errs high
-  for combustion.
+  after 2021, except for the held ships (below). Until then GCAM's GDP controls cut only the
+  coefficients they are attached to (N21 (keep-gdp-controls)), and every other coefficient stays at
+  2021, so gcam mode also errs high for combustion.
 - The 2021 district pattern stays constant in every year (P3 (constant-district-shares)). Cargo
   and passenger ships are the exception, since their held open-sea mass stays at sea while the
   rest follows the fuel (C22).

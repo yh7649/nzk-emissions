@@ -7,9 +7,11 @@ Three modeling decisions in [`decisions.csv`](decisions.csv) are open: where lei
 (C31 (grass-fire-pm25-from-bc-and-oc)), and whether fishing and leisure boats are not estimated
 before the 2014 CAPSS edition, an exception to N6 (edition-zero-is-a-gap) that the code applies
 until the project owner decides (N30 (boats-not-estimated-before-2014)). The others are decided
-or withdrawn. Two smaller choices are still open inside decided rows: the stack-placement edge
-cases (P10 (elevated-sources)) and a spike rule for the commercial AIS layer
-(P8 (ships-near-coast-and-at-sea)). This page lists the work around them, most pressing first.
+or withdrawn. Three smaller choices are still open inside decided rows: the stack-placement edge
+cases (P10 (elevated-sources)), a spike rule for the commercial AIS layer
+(P8 (ships-near-coast-and-at-sea)), and what the ship holds do once a run loads GCAM-KAIST's
+pollution-control curves (S5 (gcam-emissions-for-main-runs)). This page lists the work around them,
+most pressing first.
 
 ## Before the numbers are used
 
@@ -58,6 +60,13 @@ cases (P10 (elevated-sources)) and a spike rule for the commercial AIS layer
   the check comparable with the main runs. Those controls are GCAM's GDP controls
   (N21 (keep-gdp-controls)) and, once it merges, GCAM-KAIST's pollution-control menu (its pull
   request #20).
+- **Decide what the ship holds do once a run loads GCAM-KAIST's pollution-control curves** (its
+  pull request #20). The project owner's note on F1 (constant-factors-from-2021) keeps the ships
+  held at 2021 (C22, C23) flat until those curves land. The code has no end to the hold, so the
+  held ships would ignore the curve a run picks. They are 91.5 kt of NOx in every year when
+  GCAM-KAIST's 2021 ship mass is CAPSS's. The hold can stay flat, take the run's curve, or end. If
+  it ends, these ships follow GCAM-KAIST's fuel as well, and in `nz` they fall to almost nothing by
+  2050.
 - **Uncalibrated factors outside power**: steel, road transport and cement, where net zero moves
   activity between technologies. Each needs a sourced per-technology value in GCAM's units.
 - **An AP-42 sensitivity for coal's PM2.5 share** (K5 (coal-pm25-share)), only if a paper
