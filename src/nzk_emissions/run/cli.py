@@ -247,7 +247,8 @@ def main(argv: list[str] | None = None) -> None:
         choices=("package", "gcam"),
         default="package",
         help="package: compute masses from activity and the Korean factors (default); gcam: "
-        "allocate GCAM's own masses from the activity folder's emissions tables",
+        "allocate GCAM's own masses from the activity folder's emissions tables, with the ships "
+        "held at 2021",
     )
     add_power_factors_option(run)
     args = parser.parse_args(argv)

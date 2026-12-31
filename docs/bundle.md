@@ -26,7 +26,7 @@ or, from Python, `nzk_emissions.run.cli.build(activity_dir)`, which returns the 
 | `--years <y> ...` | The years to write (default every year of the activity from 2021 on, to whatever year it ends) |
 | `--ef-multipliers <csv>` | An emission factor multiplier table ([`factors.md`](factors.md) §5) |
 | `--power-factors capss_only\|kepco` | Power's factors. Without it, `POWER_FACTORS` in `config/constants.py` (now `capss_only`) ([how-to](how-to/use_or_skip_kepco_factors.md)) |
-| `--mass-source package\|gcam` | `gcam` allocates GCAM's own emission masses instead of computing them (§5). APHIAM's Korea runs use `gcam` |
+| `--mass-source package\|gcam` | `gcam` allocates GCAM's own emission masses, with the ships held at 2021, instead of computing them (§5). APHIAM's Korea runs use `gcam` |
 | `--no-fetch` | Do not download missing inputs |
 
 The build runs four steps, and each runs only if its output is missing or out of date. It
@@ -133,10 +133,11 @@ on the grid.
 The build's default is package: each group's mass is GCAM activity × the Korean factors. With
 `--mass-source gcam` the build takes the masses GCAM itself reports per technology, holds the ships
 at 2021 as below, and allocates the result with the same groups, district shares and stacks. That
-is the mode of the main runs, with package as the check (S5 (gcam-emissions-for-main-runs)). It is meant for a
-GCAM-KAIST that loads the CAPSS-based non-CO2 input files ([`gcam_nonco2.md`](gcam_nonco2.md)),
-and against a GCAM-KAIST without them it gives CEDS-based emissions. It needs GCAM's emissions
-tables in the activity folder (`<label>.emissions.csv`, which APHIAM writes when asked).
+is the mode of the main runs, with package as the check (S5 (gcam-emissions-for-main-runs)). It is
+meant for a GCAM-KAIST that loads the CAPSS-based non-CO2 input files
+([`gcam_nonco2.md`](gcam_nonco2.md)), and against a GCAM-KAIST without them it gives CEDS-based
+emissions. It needs GCAM's emissions tables in the activity folder (`<label>.emissions.csv`, which
+APHIAM writes when asked).
 
 A technology's mass is split over its groups in proportion to what this package's factors put
 there, and the split drops none of GCAM's mass. Pollutants GCAM does not carry (core GCAM has no
@@ -148,12 +149,14 @@ not added, and the coverage table lists it (`package_not_in_gcam_kg`). Code:
 
 **The ships are held as in package mode (C22, C23).** From 2021 on, fishing and leisure boats keep
 GCAM's 2021 mass of the same scenario. Cargo and passenger ships keep the open sea's CAPSS 2021
-share of their GCAM 2021 mass, on the open sea, and the rest follows GCAM's mass for the year. A
-year in which GCAM reports no ship mass still has the held part. The held part is CAPSS's 2021 mass
-only when GCAM-KAIST loads the CAPSS-based files. In both modes the build checks that 2021 keeps
-CAPSS's split between the open sea and the ports, and in package mode the kilograms too. If GCAM
-gives a held group no mass of a pollutant in 2021 but some in a later year, the build stops, because
-the hold would drop that mass. If GCAM gives it none in any year, the group stays at zero.
+share of their GCAM 2021 mass, on the open sea, and the rest follows GCAM's mass for the year. The
+held mass stays flat whichever pollution-control curve the run loads
+(S5 (gcam-emissions-for-main-runs)). A year in which GCAM reports no ship mass still has the held
+part. The held part is CAPSS's 2021 mass only when GCAM-KAIST loads the CAPSS-based files. In both
+modes the build checks that 2021 keeps CAPSS's split between the open sea and the ports, and in
+package mode the kilograms too. If GCAM gives a held group no mass of a pollutant in 2021 but some
+in a later year, the build stops, because the hold would drop that mass. If GCAM gives it none in
+any year, the group stays at zero.
 
 So after 2021 the bundle's total is not GCAM's. In `diagnostics/gcam_mass_coverage.csv`, `gcam_kg`
 is GCAM's total and `bundle_kg` the bundle's, and for a pollutant GCAM carries the holds are the

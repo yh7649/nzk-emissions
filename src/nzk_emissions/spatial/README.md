@@ -3,8 +3,8 @@
 ## What this step does
 
 In the main runs, GCAM-KAIST says how much each technology emits, and `gcam_mass.py` splits that
-over the emission groups and holds the ships at 2021 (S5 (gcam-emissions-for-main-runs)). In package mode, the check,
-`factors/` says how much each group emits nationally per scenario and year. This step says where.
+over the emission groups and holds the ships at 2021 (S5 (gcam-emissions-for-main-runs)). In
+package mode, the check, `factors/` says how much each group emits nationally per scenario and year. This step says where.
 It splits each group's national total over the 250 districts (시군구) in the proportions of that
 group's CAPSS 2021 emissions. Within a district, a map layer (a surrogate, such as population, road
 traffic or industrial land) puts it into 0.01-degree grid cells. Power plants, refineries, cement
@@ -99,7 +99,8 @@ open-sea part of cargo and passenger ships
 puts the rest on the coastal and port districts, so the ships' district pattern changes with the
 year. For 2021, `bundle.py` checks that the held mass equals CAPSS 2021's open-sea mass. For a
 pollutant from GCAM it checks only that it is CAPSS's open-sea share of GCAM's ship mass, since
-GCAM's 2021 is CAPSS's only when GCAM-KAIST loads the CAPSS-based files. The district shares come from CAPSS 2021 with the refinery process rows from CAPSS 2022
+GCAM's 2021 is CAPSS's only when GCAM-KAIST loads the CAPSS-based files. The district shares come
+from CAPSS 2021 with the refinery process rows from CAPSS 2022
 ([C29 (refinery-categories-capss-2022-removes)](../../../docs/decisions.csv#L51)), through
 `factors/mapping.py`'s `load_capss`. `bundle.py` writes every year of the activity from 2021
 on, to whatever year it ends, so the model years run as far as

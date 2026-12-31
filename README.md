@@ -179,7 +179,7 @@ the unfamiliar words.
 ## Status and limitations
 
 - **Decisions.** Every modeling choice is one row of [`docs/decisions.csv`](docs/decisions.csv):
-  110 decided, 3 open and 3 withdrawn. Claude made 51 of the decided picks, wholly or in part,
+  110 decided, 3 open and 3 withdrawn. Claude made 50 of the decided picks, wholly or in part,
   on the project owner's delegation, and their notes say so until he reviews them. Code cites a
   decision as its ID and short name, for example K1 (power-kepco-factors).
 - **Most factors stay at their 2021 values.** The main runs take GCAM-KAIST's own emissions
