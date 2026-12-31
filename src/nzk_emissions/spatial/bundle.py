@@ -2,10 +2,11 @@
 
 Each scenario's factors are calibrated on its own 2021 activity and projected
 (``factors.projection.national_projection``). With ``--mass-source gcam``, the main runs' mode,
-GCAM's own masses replace those of every pollutant GCAM reports (``gcam_mass.py``). Each
-scenario-year's national group masses are then allocated (``allocation.allocate``). A job is a
-COARDS NetCDF-3 grid of ground-level sources and an elevated point shapefile, plus a national
-emissions summary (``emissions_summary.csv``) that keeps every unestimated factor visible.
+GCAM's own masses replace those of every pollutant GCAM reports, with the same ship groups held at
+2021 (``gcam_mass.py``). Each scenario-year's national group masses are then allocated
+(``allocation.allocate``). A job is a COARDS NetCDF-3 grid of ground-level sources and an elevated
+point shapefile, plus a national emissions summary (``emissions_summary.csv``) that keeps every
+unestimated factor visible.
 ``manifest.json`` lists the jobs. Each job's ``emission_inputs.json`` lists its two input files the
 way APHIAM's InMAP runner reads them, and ``factors/`` holds the factor table each scenario was
 built with.
@@ -26,9 +27,10 @@ pollutant GCAM reports, P1 (grid-format-and-boundaries), P3 (constant-district-s
 (elevated-sources), P14 (missing-factors-add-nothing), P19 (stack-height-sensitivity), P21
 (fugitive-dust-transport-fraction), whose untransported dust the mass check counts, F2
 (past-source-years-scale-with-population), which writes every year of the activity, C22
-(ships-and-flights-on-international-fuel), C2 (calibrate-each-scenario-on-its-own-2021),
-reported in the manifest's ``base_year_activity``, C24 (ammonia-slip), whose slip goes on the
-power and cement stacks, and K10 (kepco-as-plugin), recorded in the manifest's ``power_factors``
+(ships-and-flights-on-international-fuel) and C23 (fishing-and-leisure-boats-on-domestic-fuel),
+which hold ship mass at 2021 in both modes, C2 (calibrate-each-scenario-on-its-own-2021), reported
+in the manifest's ``base_year_activity``, C24 (ammonia-slip), whose slip goes on the power and
+cement stacks, and K10 (kepco-as-plugin), recorded in the manifest's ``power_factors``
 """
 
 from __future__ import annotations
@@ -66,7 +68,7 @@ from nzk_emissions.factors.power_factors import (
     add_power_factors_option,
     load_power_factors,
 )
-from nzk_emissions.factors.projection import national_projection
+from nzk_emissions.factors.projection import national_projection, trajectory_inputs
 from nzk_emissions.factors.tables import load_ef_tables
 from nzk_emissions.gcam_nonco2.gcam_emission_objects import (
     emission_object_map,
@@ -214,7 +216,8 @@ def build_bundle(  # noqa: PLR0912, PLR0915
     ``years`` are the model years to write. Without them each scenario writes every year of its
     activity from 2021 on, to whatever year the activity ends.
     With ``gcam_emissions`` (GCAM's own emissions per technology), the masses of every
-    pollutant GCAM carries come from GCAM and are only allocated here (``spatial/gcam_mass.py``).
+    pollutant GCAM carries come from GCAM, with the ship groups held at 2021
+    (``spatial/gcam_mass.py``).
     ``stack_height_scale`` multiplies every stack's height in the point files and nothing else
     (P19, stack-height-sensitivity). The main build keeps 1.0.
     """
@@ -263,11 +266,10 @@ def build_bundle(  # noqa: PLR0912, PLR0915
         & set(active["group_id"])
     )
     held_patterns = open_sea_patterns(shares, held_groups, inputs)
+    held_mass = district_mass.loc[district_mass["group_id"].isin(held_groups)]
+    capss_kg = held_mass.groupby(["group_id", "pollutant"])["kg"].sum()
     sea_kg = (
-        district_mass.loc[
-            (district_mass["province"] == OPEN_SEA_PROVINCE)
-            & district_mass["group_id"].isin(held_groups)
-        ]
+        held_mass.loc[held_mass["province"] == OPEN_SEA_PROVINCE]
         .groupby(["group_id", "pollutant"])["kg"]
         .sum()
     )
@@ -310,8 +312,8 @@ def build_bundle(  # noqa: PLR0912, PLR0915
     gcam_tables: dict[str, pd.DataFrame] = {}
     if gcam_emissions is not None:
         # --mass-source gcam, the main runs' mode (S5 (gcam-emissions-for-main-runs)): replace the
-        # masses of every pollutant GCAM reports with GCAM's own, split over the groups
-        # (gcam_mass.py).
+        # masses of every pollutant GCAM reports with GCAM's own, split over the groups, and hold
+        # the ship groups at 2021 as the projection does (gcam_mass.py).
         activity = load_activity_table(activity_path) if activity_path else load_activity_table()
         grouped = group_scenarios(activity, ef_tables)
         emission_objects = emission_object_map(
@@ -333,12 +335,18 @@ def build_bundle(  # noqa: PLR0912, PLR0915
         masses, split = gcam_mass.group_masses(gcam_emissions, emission_objects, own)
         mass_sources = gcam_mass.sources_by_pollutant(gcam_emissions, scenarios)
         projection = gcam_mass.combine(
-            projection, masses, mass_sources, list(tables.rules["group_id"])
+            projection,
+            masses,
+            mass_sources,
+            list(tables.rules["group_id"]),
+            *trajectory_inputs(ef_tables.groups, capss, ef_tables.capss_rules),
         )
         gcam_tables = {
             "gcam_mass_by_group": masses,
             "gcam_mass_split": split,
-            "gcam_mass_coverage": gcam_mass.coverage(gcam_emissions, own, emission_objects, split),
+            "gcam_mass_coverage": gcam_mass.coverage(
+                gcam_emissions, own, emission_objects, split, projection
+            ),
         }
     base_year_activity = {
         str(scenario): {
@@ -401,7 +409,14 @@ def build_bundle(  # noqa: PLR0912, PLR0915
             if national.empty:
                 raise AllocationError(f"no projection for {scenario} {year}")
             mass = group_mass_table(national, f"{scenario} {year}")
-            held = _held_open_sea(national, held_groups, sea_kg, f"{scenario} {year}")
+            held = _held_open_sea(
+                national,
+                held_groups,
+                sea_kg,
+                capss_kg,
+                mass_sources[str(scenario)],
+                f"{scenario} {year}",
+            )
             grid, point_mass, by_district, dust_removed = allocate(
                 mass,
                 active,
@@ -639,23 +654,34 @@ def build_bundle(  # noqa: PLR0912, PLR0915
 
 
 def _held_open_sea(
-    national: pd.DataFrame, groups: list[str], sea_kg: pd.Series, where: str
+    national: pd.DataFrame,
+    groups: list[str],
+    sea_kg: pd.Series,
+    capss_kg: pd.Series,
+    sources: dict[str, str],
+    where: str,
 ) -> pd.DataFrame | None:
     """kg per held group and pollutant that stays on the open sea this year (C22), else None.
 
-    In 2021 the held kg must equal CAPSS 2021's open-sea kg (times the year's multiplier): the
-    projection and the district shares then split the group the same way.
+    In 2021 the held kg must equal CAPSS 2021's open-sea kg (``sea_kg``, times the year's
+    multiplier): the projection and the district shares then split the group the same way. GCAM's
+    2021 mass is CAPSS's (``capss_kg``) only when GCAM-KAIST loads the CAPSS files. So for a
+    pollutant from GCAM the open-sea kg is first scaled by GCAM's mass over CAPSS's, which checks
+    the open sea's share of the group and not its size.
     """
     rows = national.loc[national["group_id"].isin(groups) & (national["held_kg"] > 0)]
     if rows.empty:
         return None
     if (rows["year"] == BASE_YEAR).all():
         for row in rows.itertuples(index=False):
-            capss_kg = float(sea_kg.get((row.group_id, row.pollutant), 0.0)) * row.ef_multiplier
-            if not np.isclose(row.held_kg, capss_kg, rtol=1e-9, atol=1e-6):
+            key = (row.group_id, row.pollutant)
+            at_sea = float(sea_kg.get(key, 0.0)) * row.ef_multiplier
+            if sources[row.pollutant] == "gcam":
+                at_sea *= row.emissions_kg / float(capss_kg.get(key, np.nan))
+            if not np.isclose(row.held_kg, at_sea, rtol=1e-9, atol=1e-6):
                 raise AllocationError(
                     f"{where}: {row.group_id} {row.pollutant} holds {row.held_kg} kg at sea, but "
-                    f"CAPSS {BASE_YEAR} has {capss_kg} kg on the open sea"
+                    f"CAPSS {BASE_YEAR} puts {at_sea} kg on the open sea"
                 )
     return rows.groupby(["group_id", "pollutant"])["held_kg"].sum().unstack("pollutant")
 

@@ -654,7 +654,7 @@ def test_held_open_sea_mass_stays_at_sea_and_the_rest_follows_the_ports() -> Non
         pd.DataFrame({"NOx": [1.0]}, index=["ships"]), patterns,
     )  # fmt: skip
     assert base["ships"][nox] == pytest.approx(4.0 * shares["ships"][nox])
-    # Without a held value the group keeps its shares (GCAM's own masses, say).
+    # Without a held value the group keeps its shares (no CAPSS mass at sea to hold, say).
     _, _, plain, _ = allocate(mass, rules, shares, stacks, {"ships": matrix}, None, patterns)
     assert plain["ships"][nox] == pytest.approx(2.0 * shares["ships"][nox])
     # Held mass with no open-sea share to put it on is refused rather than lost.

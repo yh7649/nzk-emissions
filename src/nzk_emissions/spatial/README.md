@@ -3,7 +3,7 @@
 ## What this step does
 
 In the main runs, GCAM-KAIST says how much each technology emits, and `gcam_mass.py` splits that
-over the emission groups (S5 (gcam-emissions-for-main-runs)). In package mode, the check,
+over the emission groups and holds the ships at 2021 (S5 (gcam-emissions-for-main-runs)). In package mode, the check,
 `factors/` says how much each group emits nationally per scenario and year. This step says where.
 It splits each group's national total over the 250 districts (시군구) in the proportions of that
 group's CAPSS 2021 emissions. Within a district, a map layer (a surrogate, such as population, road
@@ -42,7 +42,8 @@ ground-level grid file and one stack file per scenario-year. These are the files
 5. `rules.py` loads and checks the spatial tables.
 6. `allocation.py` splits one scenario-year's masses by district share, then over grid cells and
    stacks.
-7. `gcam_mass.py` splits GCAM's own masses over the groups, for `--mass-source gcam`.
+7. `gcam_mass.py` splits GCAM's own masses over the groups and holds the ship groups at 2021, for
+   `--mass-source gcam`.
 8. `bundle.py` runs 5 to 7 for every scenario-year and writes the bundle.
 9. `facilities.py` rebuilds the facility list for review (`make facilities-check`). It is not
    part of the build.
@@ -51,7 +52,7 @@ ground-level grid file and one stack file per scenario-year. These are the files
 
 | Decision | Status | Where in the code |
 | --- | --- | --- |
-| [S5 (gcam-emissions-for-main-runs)](../../../docs/decisions.csv#L6) | decided | `gcam_mass.py`: `group_masses`, `sources_by_pollutant`; `bundle.py`: `build_bundle` |
+| [S5 (gcam-emissions-for-main-runs)](../../../docs/decisions.csv#L6) | decided | `gcam_mass.py`: `group_masses`, `sources_by_pollutant`, `combine`; `bundle.py`: `build_bundle` |
 | [P1 (grid-format-and-boundaries)](../../../docs/decisions.csv#L66) | decided | `grid.py`: `EMISSIONS_GRID`; `bundle.py`: `write_coards`, `write_points` |
 | [P2 (district-shares-from-capss-2021)](../../../docs/decisions.csv#L67) | decided | `allocation.py`: `capss_district_mass`, `district_shares` |
 | [P3 (constant-district-shares)](../../../docs/decisions.csv#L68) | decided | `bundle.py`: `build_bundle` |
@@ -89,12 +90,16 @@ its cement kilns. A district with none of these keeps its slip on industrial lan
 and [K10 (kepco-as-plugin)](../../../docs/decisions.csv#L63) in the manifest. The main runs take
 GCAM-KAIST's own masses through `gcam_mass.py` (S5, in the table above), and this package's own
 masses are the check.
-`allocation.py` (`open_sea_patterns`, `allocate`) applies
-[C22 (ships-and-flights-on-international-fuel)](../../../docs/decisions.csv#L44) to this
-package's own masses. The ships' open-sea mass held at 2021 stays on the open sea (바다), and the
-rest goes to the coastal and port districts, so the ships' district pattern changes with the
-year. `bundle.py` checks that the 2021 held mass equals CAPSS 2021's open-sea mass. The district
-shares come from CAPSS 2021 with the refinery process rows from CAPSS 2022
+`gcam_mass.py` (`combine`) holds GCAM-KAIST's ship masses at 2021 as `factors/projection.py` holds
+this package's: fishing and leisure boats whole
+([C23 (fishing-and-leisure-boats-on-domestic-fuel)](../../../docs/decisions.csv#L45)), and the
+open-sea part of cargo and passenger ships
+([C22 (ships-and-flights-on-international-fuel)](../../../docs/decisions.csv#L44)). In both modes
+`allocation.py` (`open_sea_patterns`, `allocate`) keeps C22's held mass on the open sea (바다) and
+puts the rest on the coastal and port districts, so the ships' district pattern changes with the
+year. For 2021, `bundle.py` checks that the held mass equals CAPSS 2021's open-sea mass. For a
+pollutant from GCAM it checks only that it is CAPSS's open-sea share of GCAM's ship mass, since
+GCAM's 2021 is CAPSS's only when GCAM-KAIST loads the CAPSS-based files. The district shares come from CAPSS 2021 with the refinery process rows from CAPSS 2022
 ([C29 (refinery-categories-capss-2022-removes)](../../../docs/decisions.csv#L51)), through
 `factors/mapping.py`'s `load_capss`. `bundle.py` writes every year of the activity from 2021
 on, to whatever year it ends, so the model years run as far as

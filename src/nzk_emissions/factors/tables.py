@@ -104,6 +104,7 @@ AGGREGATIONS = {"collapse", "embedded_mix", "keep", "proxy_activity", "none", "e
 #   open_sea_held_2021: the part of the 2021 mass CAPSS books on the open sea (바다) is held at
 #     2021, and the rest is the 2021 factor times each year's activity (C22,
 #     ships-and-flights-on-international-fuel).
+# In gcam mode the same parts of GCAM's own 2021 mass are held (``spatial/gcam_mass.py``).
 TRAJECTORIES = {"constant_2021", "held_2021_mass", "open_sea_held_2021"}
 
 # A group whose 2021 factor should change with fleet turnover once an emission factor multiplier

@@ -128,9 +128,10 @@ GCAM-KAIST's own emissions. They also fill any pollutant GCAM-KAIST does not rep
 C31 proposes rebuilding grass fire's PM2.5 from GCAM-KAIST's BC and OC. Until the project owner
 decides it, that PM2.5 stays a blank gap (C14).
 
-Two of this folder's decisions are also applied elsewhere. `spatial/allocation.py` puts C22's held
-mass on the open sea, and `gcam_nonco2/capss_editions.py` applies C29's splice to the 2021
-edition of the non-CO2 files.
+Three of this folder's decisions are also applied elsewhere. `spatial/gcam_mass.py` applies the
+holds of C22 and C23 to GCAM-KAIST's own masses, `spatial/allocation.py` puts C22's held mass on the
+open sea, and `gcam_nonco2/capss_editions.py` applies C29's splice to the 2021 edition of the
+non-CO2 files.
 
 ## Start reading at
 

@@ -9,7 +9,8 @@ per pollutant and year. ``national_projection`` does both for every scenario of 
 each calibrated on its own 2021 activity. The result is this package's own national mass per group
 (``spatial/bundle.py``), which the bundle allocates in package mode. In gcam mode, the main runs'
 mode, it is the check, fills the pollutants GCAM does not report, and its factors weight how GCAM's
-masses are split over the groups (``spatial/gcam_mass.py``). ``base_year_check`` compares each
+masses are split over the groups. ``spatial/gcam_mass.py`` then holds the same shares of GCAM's
+masses at 2021 (``held_shares``, ``trajectory_inputs``). ``base_year_check`` compares each
 scenario's 2021 activity with the expected factor table's.
 
 Reads: the factor table (``factor_table.py``) and group and member activity (``mapping.py``).
@@ -92,7 +93,7 @@ def project(
     merged = valued.merge(
         _with_held_years(totals, trajectories or {}), on="group_id", how="inner"
     ).reset_index(drop=True)
-    held_share = _held_share(merged, trajectories or {}, open_sea_share)
+    held_share = held_shares(merged, trajectories or {}, open_sea_share)
     base_activity = _base_year_activity(merged, totals, held_share)
     merged["emissions_constant_ef_kg"] = [
         mass_from_ef(ef, share * base + (1.0 - share) * activity, unit)
@@ -174,10 +175,13 @@ def _with_held_years(totals: pd.DataFrame, trajectories: dict[str, str]) -> pd.D
     )
 
 
-def _held_share(
+def held_shares(
     merged: pd.DataFrame, trajectories: dict[str, str], open_sea_share: pd.DataFrame | None
 ) -> np.ndarray:
-    """Per projection row, the share of the group's mass held at 2021 (0 before 2021)."""
+    """Per projection row, the share of the group's mass held at 2021 (0 before 2021).
+
+    ``spatial/gcam_mass.py`` holds the same shares of GCAM's own masses.
+    """
     trajectory = merged["group_id"].map(trajectories).fillna("constant_2021")
     share = np.where(trajectory == "held_2021_mass", 1.0, 0.0)
     sea = trajectory == "open_sea_held_2021"

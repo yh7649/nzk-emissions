@@ -56,18 +56,20 @@ The bundle holds 5 of CAPSS's 9 species, the five InMAP takes (`INMAP_FIELDS` in
 `config/constants.py`). CO, TSP, PM10 and BC are in the summaries but not the InMAP files.
 Masses are annual totals, since InMAP is an annual-average model.
 
-**In package mode, two groups hold mass at 2021.** In the main runs (gcam mode, §5) a pollutant
-GCAM-KAIST reports takes GCAM-KAIST's own mass, and nothing is held. In package mode, the check,
-most groups' mass is the 2021 factor times the year's activity. Fishing and leisure boats
-(`trn_shipping_fishing_leisure`) keep their CAPSS 2021 mass in every scenario and year
-(C23 (fishing-and-leisure-boats-on-domestic-fuel)). Cargo and passenger ships (`trn_shipping`)
-keep their open-sea (바다) part of CAPSS 2021 on the open sea, and only their coastal and port
-part scales with GCAM's marine fuel (C22 (ships-and-flights-on-international-fuel)). For these
+**Two ship groups hold mass at 2021, in both modes.** Every other group's mass follows the year.
+It is GCAM-KAIST's own mass in the main runs (gcam mode, §5) and the 2021 factor times the year's
+activity in package mode, the check. Fishing and leisure boats (`trn_shipping_fishing_leisure`)
+keep their 2021 mass in every scenario and year
+(C23 (fishing-and-leisure-boats-on-domestic-fuel)). No fuel in GCAM-KAIST stands for fishing, so
+without the hold the boats would fade as cargo ships change fuel. Cargo and passenger ships
+(`trn_shipping`) keep their open-sea (바다) part of 2021 on the open sea, and only their coastal and
+port part follows GCAM's marine fuel (C22 (ships-and-flights-on-international-fuel)). The 2021 mass
+is CAPSS's in package mode, and GCAM-KAIST's own for a pollutant it reports in gcam mode. For these
 two groups the per-technology factor table still gives the full 2021 factor, so factor times
 activity does not equal the bundle's mass after 2021. The emissions summary has the mass the
-bundle used. GCAM-KAIST's own future ship emissions scale with its fuel, so here package mode
-and GCAM-KAIST differ. Emission factor multipliers scale the held mass too, so in the trend
-sensitivity (F1) it is not CAPSS 2021.
+bundle used. GCAM-KAIST's own future ship emissions scale with its fuel, so after 2021 the bundle's
+ships differ from GCAM-KAIST's. In package mode, emission factor multipliers scale the held mass
+too, so in the trend sensitivity (F1) it is not CAPSS 2021.
 
 **The manifest** (`schema: aphiam/emissions-bundle/2`) records:
 
@@ -129,22 +131,34 @@ on the grid.
 ## 5. GCAM's own masses (the main runs)
 
 The build's default is package: each group's mass is GCAM activity × the Korean factors. With
-`--mass-source gcam` the build takes the masses GCAM itself reports per technology and only
-allocates them, with the same groups, district shares and stacks. That is the mode of the main
-runs, with package as the check (S5 (gcam-emissions-for-main-runs)). It is meant for a
+`--mass-source gcam` the build takes the masses GCAM itself reports per technology, holds the ships
+at 2021 as below, and allocates the result with the same groups, district shares and stacks. That
+is the mode of the main runs, with package as the check (S5 (gcam-emissions-for-main-runs)). It is meant for a
 GCAM-KAIST that loads the CAPSS-based non-CO2 input files ([`gcam_nonco2.md`](gcam_nonco2.md)),
 and against a GCAM-KAIST without them it gives CEDS-based emissions. It needs GCAM's emissions
 tables in the activity folder (`<label>.emissions.csv`, which APHIAM writes when asked).
 
 A technology's mass is split over its groups in proportion to what this package's factors put
-there, and none of GCAM's mass is dropped. Pollutants GCAM does not carry (core GCAM has no
+there, and the split drops none of GCAM's mass. Pollutants GCAM does not carry (core GCAM has no
 PM2.5) keep this package's masses, never zero. The manifest's `mass_source_by_pollutant` says
 which is which, and `diagnostics/gcam_mass_coverage.csv` compares the two. For a pollutant GCAM
 carries, the mass this package's factors put on technologies where GCAM reports none of it is
 not added, and the coverage table lists it (`package_not_in_gcam_kg`). Code:
-`spatial/gcam_mass.py`. For a pollutant GCAM carries, the ships are not held at 2021 (C22, C23).
-Their mass follows GCAM's marine fuel, and cargo and passenger ships keep their full 2021
-district pattern.
+`spatial/gcam_mass.py`.
+
+**The ships are held as in package mode (C22, C23).** From 2021 on, fishing and leisure boats keep
+GCAM's 2021 mass of the same scenario. Cargo and passenger ships keep the open sea's CAPSS 2021
+share of their GCAM 2021 mass, on the open sea, and the rest follows GCAM's mass for the year. A
+year in which GCAM reports no ship mass still has the held part. The held part is CAPSS's 2021 mass
+only when GCAM-KAIST loads the CAPSS-based files. In both modes the build checks that 2021 keeps
+CAPSS's split between the open sea and the ports, and in package mode the kilograms too. If GCAM
+gives a held group no mass of a pollutant in 2021 but some in a later year, the build stops, because
+the hold would drop that mass. If GCAM gives it none in any year, the group stays at zero.
+
+So after 2021 the bundle's total is not GCAM's. In `diagnostics/gcam_mass_coverage.csv`, `gcam_kg`
+is GCAM's total and `bundle_kg` the bundle's, and for a pollutant GCAM carries the holds are the
+whole difference. `gcam_mass_by_group.csv` and `gcam_mass_split.csv` keep GCAM's masses as they are
+before the holds, and the emissions summary has the masses after them.
 
 ## 6. Read before using the numbers
 
@@ -155,15 +169,15 @@ district pattern.
   after 2021. Until then GCAM's GDP controls cut only the coefficients they are attached to
   (N21 (keep-gdp-controls)), and every other coefficient stays at 2021, so gcam mode also errs high
   for combustion.
-- The 2021 district pattern stays constant in every year (P3 (constant-district-shares)). In
-  package mode cargo and passenger ships are the exception, since their held open-sea mass
-  stays at sea while the rest follows the fuel (C22). In gcam mode a pollutant GCAM-KAIST
-  reports holds nothing, and ships keep their full 2021 district pattern (§5).
-- In package mode (the check), two groups are held at 2021, so they add the same mass to every
-  scenario: fishing and leisure boats (58.6 kt NOx, 47.0 kt VOC) and the open-sea part of cargo
-  and passenger ships (32.9 kt NOx). In `nz` 2050 that held mass is 91.5 kt of 286.5 kt
-  national NOx. In gcam mode nothing is held for a pollutant GCAM-KAIST reports, and ships
-  follow its marine fuel.
+- The 2021 district pattern stays constant in every year (P3 (constant-district-shares)). Cargo
+  and passenger ships are the exception, since their held open-sea mass stays at sea while the
+  rest follows the fuel (C22).
+- Two ship groups are held at 2021 (§2), so they add the same mass to every scenario: fishing and
+  leisure boats (58.6 kt NOx, 47.0 kt VOC) and the open-sea part of cargo and passenger ships
+  (32.9 kt NOx). In package mode that held mass is 91.5 kt of 286.0 kt national NOx in `nz` 2050.
+  In gcam mode the held mass is GCAM-KAIST's own 2021 mass, so it is the same 91.5 kt only when
+  GCAM-KAIST's 2021 ship mass is CAPSS's. No pollution control GCAM-KAIST applies after 2021
+  reaches it.
 - In package mode, power is calibrated to CAPSS 2021 unless the run asked for KEPCO's factors
   (`--power-factors kepco`), and the manifest's `power_factors` says which. In gcam mode, power's
   mass of a pollutant GCAM-KAIST reports follows the non-CO2 inputs GCAM-KAIST loaded. The gcamdata

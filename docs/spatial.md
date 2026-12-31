@@ -113,14 +113,13 @@ district's weighted road length gets 60 t.
   closes in a scenario keeps its district's share of the remaining coal power. A power-plant
   roster per scenario is the planned fix. Until then the main runs keep the 2021 plants, and a
   member of the KAIST team who is working on plant locations will be asked first.
-- In this package's own masses (the check), cargo and passenger ships (`trn_shipping`) are the one
-  group whose district pattern changes with the year. Their open-sea (바다) mass is held at CAPSS
-  2021 and stays on the open sea, and the rest scales with GCAM's marine fuel over the coastal and
-  port districts (C22 (ships-and-flights-on-international-fuel), `allocation.open_sea_patterns`).
-  When the ports' share falls, the open sea's share of the group rises. In 2021 the pattern is
-  CAPSS's. In the main runs, a pollutant GCAM-KAIST reports takes GCAM-KAIST's own ship mass,
-  nothing is held, and the ships keep their full 2021 district pattern
-  (S5 (gcam-emissions-for-main-runs)).
+- Cargo and passenger ships (`trn_shipping`) are the one group whose district pattern changes with
+  the year. Their open-sea (바다) mass is held at 2021 and stays on the open sea, and the rest
+  follows GCAM's marine fuel over the coastal and port districts
+  (C22 (ships-and-flights-on-international-fuel), `allocation.open_sea_patterns`). When the ports'
+  share falls, the open sea's share of the group rises. In 2021 the pattern is CAPSS's. This holds
+  in both modes. In the main runs, the held mass of a pollutant GCAM-KAIST reports is CAPSS's
+  open-sea share of GCAM-KAIST's own 2021 ship mass (S5 (gcam-emissions-for-main-runs)).
 - One vintage of every map layer serves every model year (P4 (one-map-vintage)): OpenStreetMap
   2026, WorldPop 2020, ESA WorldCover 2021, AIS 2015-2021. The main runs hold the maps at today's.
   A run with gridded SSP population maps for the future years is a sensitivity, not built yet.

@@ -3,8 +3,9 @@ Interim text, to be rewritten by the project owner.
 # The CAPSS-based non-CO2 input files for GCAM-KAIST
 
 These files make GCAM-KAIST itself report CAPSS's emissions, so its own output can be trusted for
-any scenario. The main runs' emissions bundle takes that output and only places it on the map
-(S5 (gcam-emissions-for-main-runs)), and this package's own masses are the check. This step
+any scenario. The main runs' emissions bundle takes that output, holds fishing and leisure boats
+and open-sea ships at 2021, and places it on the map (S5 (gcam-emissions-for-main-runs)). This
+package's own masses are the check. This step
 ([`src/nzk_emissions/gcam_nonco2/`](../src/nzk_emissions/gcam_nonco2/README.md)) writes GCAM input
 files that replace GCAM-KAIST's Korean air pollutant emissions with CAPSS's in the calibration
 years 2005, 2010, 2015 and 2021. It reuses the factor step's emission factor groups. To build and
@@ -222,9 +223,10 @@ totals move from about 1.7-2.7 times CAPSS to within 3% of it.
   break is reported instead. A later step that fits a decline over the calibration years, such
   as GDP-control speeds, would read this break as a cleanup.
 - The files hold the calibration years only, so the ship holds after 2021 (C22, C23) do not reach
-  GCAM-KAIST. GCAM-KAIST's own future ship emissions scale with its marine fuel, and the main runs
-  take them (S5 (gcam-emissions-for-main-runs)). Only this package's own masses, the check, hold
-  fishing and leisure boats (C23) and the open-sea part of other ships (C22) at 2021.
+  GCAM-KAIST. Its own future ship emissions scale with its marine fuel. The bundle applies the holds
+  afterwards, in the main runs too (S5 (gcam-emissions-for-main-runs)): fishing and leisure boats
+  (C23) and the open-sea part of other ships (C22) keep GCAM-KAIST's 2021 mass. So after 2021 the
+  bundle's ship mass is not GCAM-KAIST's.
 - Names come from the GCAM-KAIST 9 databases. GCAM ignores a technology it does not have
   (`nocreate`), so rebuild the files if GCAM-KAIST renames one.
 

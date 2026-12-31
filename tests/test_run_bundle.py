@@ -5,8 +5,9 @@ and a synthetic CAPSS and GCAM activity, with the packaged factor and spatial ta
 Only the grid and the facility table are made small. The tests read the bundle back the way
 APHIAM does (docs/schemas/emissions-bundle.md in APHIAM): the manifest, each job's
 ``emission_inputs.json`` and the two files it names, and check that every allocated kilogram
-lands on the grid or a stack, that a missing factor stays missing in the emissions summary, and that
-``--mass-source gcam`` allocates GCAM's own masses for the pollutants GCAM carries.
+lands on the grid or a stack, that a missing factor stays missing in the emissions summary, that
+``--mass-source gcam`` allocates GCAM's own masses for the pollutants GCAM carries, and that the
+ship groups hold their 2021 mass in both modes.
 """
 
 from __future__ import annotations
@@ -454,6 +455,123 @@ def test_gcam_mass_replaces_only_the_pollutants_gcam_carries(bundles: dict[str, 
     split = pd.read_csv(bundles["gcam"] / "diagnostics" / "gcam_mass_split.csv")
     assert set(split["split"]) == {"share"}
     assert (bundles["gcam"] / "diagnostics" / "gcam_mass_coverage.csv").is_file()
+
+
+# Marine fuel (EJ), and GCAM's NOx on it (kg), which in 2021 is twice CAPSS's. Domestic Ship has
+# neither in 2050.
+SHIP_FUEL = {
+    "Domestic Ship": {2021: 2.0, 2030: 1.0},
+    "International Ship": {2021: 6.0, 2030: 6.0, 2050: 3.0},
+}
+SHIP_NOX = {
+    "Domestic Ship": {2021: 600.0, 2030: 300.0},
+    "International Ship": {2021: 600.0, 2030: 450.0, 2050: 300.0},
+}
+SHIP_SECTOR = {"Domestic Ship": "trn_freight", "International Ship": "trn_shipping_intl"}
+
+
+def _append(path: Path, rows: list[tuple] | list[dict], columns: list[str]) -> None:
+    pd.DataFrame(rows, columns=columns).to_csv(path, mode="a", header=False, index=False)
+
+
+def _add_ships(root: Path, activity: Path) -> None:
+    """Ships in CAPSS, the activity and GCAM's emissions of a ``_small_world``.
+
+    CAPSS has cargo ships (a quarter of their NOx and SOx at sea, the rest off 가군) and fishing
+    boats (a quarter at sea, the rest off 나군).
+    """
+    ships = ("비도로이동오염원", "선박")
+    capss = [
+        _capss_row("바다", *ships, "화물", "경유", NOx=100.0, SOx=10.0) | {"province": "바다"},
+        _capss_row("가군", *ships, "화물", "경유", NOx=300.0, SOx=30.0),
+        _capss_row("바다", *ships, "어선", "경유", NOx=50.0) | {"province": "바다"},
+        _capss_row("나군", *ships, "어선", "경유", NOx=150.0),
+    ]
+    _append(root / "capss.csv", capss, list(capss[0]))
+    _append(
+        activity / "ref.csv",
+        [
+            ("ref", "supplysector", SHIP_SECTOR[ship], ship, "Liquids", "input")
+            + ("refined liquids enduse", "EJ", year, value)
+            for ship, by_year in SHIP_FUEL.items()
+            for year, value in by_year.items()
+        ],
+        ACTIVITY_COLUMNS,
+    )
+    _append(
+        activity / "ref.emissions.csv",
+        [
+            ("ref", "supplysector", SHIP_SECTOR[ship], ship, "Liquids", "NOx", "kg", year, value)
+            for ship, by_year in SHIP_NOX.items()
+            for year, value in by_year.items()
+        ]
+        # The population's NH3, so GCAM reports NH3 in 2050 too.
+        + [("ref", "supplysector", "urban processes", "fire_exting", "fire_exting")
+           + ("NH3", "Tg", 2050, 0.0003)],
+        EMISSION_COLUMNS,
+    )  # fmt: skip
+
+
+def test_ships_are_held_at_2021_and_kept_at_sea_in_both_modes(tmp_path: Path) -> None:
+    # C22 (ships-and-flights-on-international-fuel) and C23
+    # (fishing-and-leisure-boats-on-domestic-fuel): the boats, and the ships' open-sea part, stay
+    # at each mode's own 2021 mass, and only the port part follows the fuel or GCAM's mass.
+    years = (2021, 2030, 2050)
+    flows = {**FLOWS, 2050: (0.4, 0.16, 48000.0)}
+    with _small_world(tmp_path, [COAL_PLANT, *OTHER_PLANTS], flows) as activity:
+        _add_ships(tmp_path, activity)
+        for source in ("package", "gcam"):
+            run.build(
+                activity, output_dir=tmp_path / source, fetch_inputs=False, mass_source=source
+            )
+    # GCAM's Domestic Ship NOx is split 1 to 2 between ships and boats, as the factors split it.
+    # So of GCAM's 2021 mass 200 kg of ships are held at sea, and 400 kg of boats, 100 at sea.
+    boats = {"package": 200.0, "gcam": 400.0}
+    ships_at_sea = {"package": 100.0, "gcam": 200.0}
+    ships_in_port = {
+        "package": {2021: 300.0, 2030: 300.0 * 7 / 8, 2050: 300.0 * 3 / 8},
+        "gcam": {2021: 0.75 * 800.0, 2030: 0.75 * 550.0, 2050: 0.75 * 300.0},
+    }
+    for source in ("package", "gcam"):
+        for year in years:
+            summary = _emissions_summary(tmp_path / source, year)
+            kg = summary.set_index(["group_id", "pollutant"])["emissions_kg"]
+            assert kg["trn_shipping_fishing_leisure", "NOx"] == pytest.approx(boats[source])
+            port = ships_in_port[source][year]
+            assert kg["trn_shipping", "NOx"] == pytest.approx(ships_at_sea[source] + port)
+            # 가군's cells hold the port ships' NOx alone (its coal plant is a stack), and the
+            # sea's cells the held part of the ships and a quarter of the boats.
+            grid = _grid(tmp_path / source / "ref" / str(year) / "grid" / "emissions.nc")["NOx"]
+            assert grid[list(DISTRICT_CELLS[1])].sum() == pytest.approx(port)
+            at_sea = ships_at_sea[source] + 0.25 * boats[source]
+            assert grid[list(DISTRICT_CELLS[OPEN_SEA_ID])].sum() == pytest.approx(at_sea)
+            # GCAM reports no SOx, so both modes hold the package's own open-sea SOx.
+            port_sox = 30.0 * ships_in_port["package"][year] / 300.0
+            assert kg["trn_shipping", "SOx"] == pytest.approx(10.0 + port_sox)
+    # The coverage table keeps GCAM's own total beside the bundle's. The holds are the difference.
+    table = pd.read_csv(tmp_path / "gcam" / "diagnostics" / "gcam_mass_coverage.csv")
+    nox = table.loc[table["pollutant"] == "NOx"].set_index("year")
+    held_change = nox["bundle_kg"] - nox["gcam_kg"]
+    assert held_change.loc[list(years)].tolist() == pytest.approx([0.0, 262.5, 525.0], abs=1e-6)
+
+
+def test_the_2021_check_at_sea_takes_capss_kg_for_the_package_and_its_share_for_gcam() -> None:
+    # CAPSS has 100 of the ships' 400 kg on the open sea. GCAM's 2021 need not be CAPSS's 400 kg,
+    # but a quarter of whatever it is has to be the held part.
+    key = pd.MultiIndex.from_tuples([("ships", "NOx")])
+    at_sea, whole = pd.Series([100.0], index=key), pd.Series([400.0], index=key)
+
+    def held(source: str, emissions_kg: float, held_kg: float) -> pd.DataFrame | None:
+        row = ("ships", "NOx", 2021, 1.0, emissions_kg, held_kg)
+        columns = ["group_id", "pollutant", "year", "ef_multiplier", "emissions_kg", "held_kg"]
+        national = pd.DataFrame([row], columns=columns)
+        return bundle._held_open_sea(national, ["ships"], at_sea, whole, {"NOx": source}, "ref")
+
+    assert held("package", 400.0, 100.0).at["ships", "NOx"] == 100.0
+    assert held("gcam", 800.0, 200.0).at["ships", "NOx"] == 200.0
+    for source, emissions_kg, held_kg in (("package", 800.0, 200.0), ("gcam", 800.0, 100.0)):
+        with pytest.raises(bundle.AllocationError, match="on the open sea"):
+            held(source, emissions_kg, held_kg)
 
 
 def test_a_point_group_without_any_facility_stays_on_the_grid(tmp_path: Path) -> None:

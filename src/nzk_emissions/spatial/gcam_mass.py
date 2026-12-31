@@ -2,11 +2,11 @@
 
 By default the build computes each group's mass from GCAM's activity and the Korean factors. With
 ``--mass-source gcam`` it takes the masses GCAM itself reports per technology (APHIAM's emissions
-tables, ``aphiam/gcam-activity/1``) and only allocates them: same groups, same district shares and
-surrogates, same emissions bundle. That is the main runs' mode (S5
-(gcam-emissions-for-main-runs)), meant for a GCAM-KAIST that loads the CAPSS-based non-CO2 input
-files (``docs/gcam_nonco2.md``). Against a core GCAM, or a GCAM-KAIST without those files, it puts
-that GCAM's own CEDS-based emissions on the map.
+tables, ``aphiam/gcam-activity/1``), holds the ship groups at 2021 (below) and allocates the
+result: same groups, same district shares and surrogates, same emissions bundle. That is the main
+runs' mode (S5 (gcam-emissions-for-main-runs)), meant for a GCAM-KAIST that loads the CAPSS-based
+non-CO2 input files (``docs/gcam_nonco2.md``). Against a core GCAM, or a GCAM-KAIST without those
+files, it puts that GCAM's own CEDS-based emissions on the map.
 
 Spatial allocation works per emission group, but GCAM reports one number per technology and
 species, and several groups can share a technology (a petrol car's NMVOC is exhaust plus
@@ -23,15 +23,25 @@ manifest records the source of every pollutant. ``gcam_mass_coverage.csv`` also 
 mass this package's factors would put on technologies and species GCAM has no emission object
 for. That mass is not added to a pollutant GCAM carries.
 
+The ship groups are held at 2021 as in package mode (``combine``). Fishing and leisure boats keep
+all of their 2021 mass (C23), because no fuel in GCAM-KAIST stands for fishing and the boats
+would otherwise fade as cargo ships change fuel. Cargo and passenger ships keep their open-sea
+part (C22). The held mass is GCAM's own 2021 mass in the same scenario, so after 2021 it follows
+neither GCAM's fuel nor its pollution controls. After 2021 the bundle's total therefore differs
+from GCAM's by what the holds change. ``gcam_mass_coverage.csv`` shows both (``gcam_kg`` and
+``bundle_kg``), and ``gcam_mass_by_group.csv`` keeps GCAM's masses as they are before the holds.
+
 Reads: GCAM's emissions per technology and species (APHIAM's ``aphiam/gcam-activity/1``
 emissions tables, passed in by ``run/cli.py``). Also the emission object map
-(``gcam_nonco2/gcam_emission_objects.py``) and this package's implied factors and technology
-members (``factors/``), all passed in by ``bundle.py``.
+(``gcam_nonco2/gcam_emission_objects.py``), this package's implied factors and technology
+members, and the groups' trajectories and open-sea shares (``factors/``), all passed in by
+``bundle.py``.
 Writes: nothing (tables in memory). ``bundle.py`` writes ``gcam_mass_by_group.csv``,
 ``gcam_mass_split.csv`` and ``gcam_mass_coverage.csv`` to the bundle's ``diagnostics/``.
 Decisions: S5 (gcam-emissions-for-main-runs), since this is how the main runs get their masses,
-and P14 (missing-factors-add-nothing), since a pollutant or year GCAM does not report
-is never written as zero
+P14 (missing-factors-add-nothing), since a pollutant or year GCAM does not report is never written
+as zero, and C22 (ships-and-flights-on-international-fuel) and C23
+(fishing-and-leisure-boats-on-domestic-fuel), whose holds apply to GCAM's masses too
 """
 
 from __future__ import annotations
@@ -39,7 +49,8 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from nzk_emissions.config.constants import CAPSS_POLLUTANTS
+from nzk_emissions.config.constants import BASE_YEAR, CAPSS_POLLUTANTS
+from nzk_emissions.factors.projection import held_shares
 from nzk_emissions.factors.tables import (
     TECHNOLOGY_KEY,
     UNCALIBRATED_ROW_STATUSES,
@@ -258,12 +269,16 @@ def combine(
     masses: pd.DataFrame,
     sources: dict[str, dict[str, str]],
     groups: list[str],
+    trajectories: dict[str, str] | None = None,
+    open_sea_share: pd.DataFrame | None = None,
 ) -> pd.DataFrame:
     """The package's projection with GCAM's masses in place of every pollutant GCAM carries.
 
     For those pollutants every allocated group gets GCAM's mass, zero where GCAM reports none for
     that group. A pollutant GCAM carries must have mass in every model year of that scenario's
     projection: a year it reports nothing for is missing, not zero, and is refused.
+    ``trajectories`` and ``open_sea_share`` (``projection.trajectory_inputs``) then hold the ship
+    groups at 2021 (``_hold_at_2021``). The package's own rows already have their holds.
     """
     keep = projection.loc[
         [
@@ -300,19 +315,48 @@ def combine(
                             "pollutant": pollutant,
                             "scenario": scenario,
                             "year": year,
-                            # No activity or multiplier behind a GCAM mass: it is used as is.
+                            # No activity or multiplier behind a GCAM mass.
                             "activity": np.nan,
                             "emissions_constant_ef_kg": kg,
                             "ef_multiplier": 1.0,
                             "emissions_kg": kg,
-                            # GCAM's own mass is used as is, so no part of it is held at 2021.
-                            # C22 (ships-and-flights-on-international-fuel) and C23
-                            # (fishing-and-leisure-boats-on-domestic-fuel) hold only the
-                            # package's own mass.
                             "held_kg": 0.0,
                         }
                     )
-    return pd.concat([keep, pd.DataFrame(rows, columns=projection.columns)], ignore_index=True)
+    replaced = _hold_at_2021(
+        pd.DataFrame(rows, columns=projection.columns), trajectories or {}, open_sea_share
+    )
+    return pd.concat([keep, replaced], ignore_index=True)
+
+
+def _hold_at_2021(
+    rows: pd.DataFrame, trajectories: dict[str, str], open_sea_share: pd.DataFrame | None
+) -> pd.DataFrame:
+    """GCAM's group masses (``combine``'s rows) with the ship groups held at 2021.
+
+    C22 (ships-and-flights-on-international-fuel) and C23
+    (fishing-and-leisure-boats-on-domestic-fuel): the same shares are held as in package mode
+    (``projection.held_shares``). From 2021 on, the held part is that share of the group's 2021
+    GCAM mass in the same scenario, and the rest is GCAM's mass for the year. So a held group
+    keeps its held mass in a year GCAM reports none for it.
+
+    Where GCAM gives a held group none of a pollutant in 2021 there is nothing to hold. If GCAM
+    gives it none later either, the group stays zero like any other group GCAM reports nothing for.
+    If GCAM gives it some later, the hold would drop that mass, so it is refused.
+    """
+    share = held_shares(rows, trajectories, open_sea_share)
+    keys = ["group_id", "pollutant", "scenario"]
+    in_2021 = rows.loc[rows["year"] == BASE_YEAR].set_index(keys)["emissions_kg"]
+    base = in_2021.reindex(pd.MultiIndex.from_frame(rows[keys])).fillna(0.0).to_numpy()
+    dropped = rows.loc[(share > 0) & (base == 0) & (rows["emissions_kg"] > 0), keys]
+    if not dropped.empty:
+        raise ValueError(
+            f"GCAM gives held groups no {BASE_YEAR} mass to hold but gives them mass later: "
+            f"{sorted(set(dropped.itertuples(index=False, name=None)))[:10]}"
+        )
+    held = share * base
+    kg = held + (1.0 - share) * rows["emissions_kg"]
+    return rows.assign(emissions_constant_ef_kg=kg, emissions_kg=kg, held_kg=held)
 
 
 def coverage(
@@ -320,12 +364,15 @@ def coverage(
     own: pd.DataFrame,
     emission_objects: pd.DataFrame,
     split: pd.DataFrame,
+    projection: pd.DataFrame,
 ) -> pd.DataFrame:
     """Per scenario, year and pollutant: GCAM's mass, how it was split, and what GCAM leaves out.
 
     ``package_not_in_gcam_kg`` is what this package's factors put on technologies and species
     GCAM has no emission object for (the coverage gaps the audit found in GCAM-KAIST without the
-    non-CO2 files).
+    non-CO2 files). ``bundle_kg`` is the national mass the bundle takes (``projection``, from
+    ``combine``), blank in a year outside it. For a pollutant GCAM carries it differs from
+    ``gcam_kg`` only by the ship holds (C22, C23), which can add or take away.
     """
     gcam_masses = gcam_kg(emissions)
     keys = ["scenario", "year", "pollutant"]
@@ -359,4 +406,5 @@ def coverage(
     for column in ("gcam_kg", "package_kg", "package_not_in_gcam_kg"):
         if column not in out:
             out[column] = 0.0
-    return out.fillna(0.0).reset_index()
+    bundle_total = projection.groupby(keys)["emissions_kg"].sum().rename("bundle_kg")
+    return out.fillna(0.0).join(bundle_total).reset_index()

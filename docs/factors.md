@@ -182,10 +182,9 @@ sensitivity run (`make trend-sensitivity`) uses it.
 [`how-to/change_future_emission_factors.md`](how-to/change_future_emission_factors.md) says how to
 use one.
 
-The main runs take GCAM-KAIST's own emissions (S5 (gcam-emissions-for-main-runs)), and the ship
-holds of C22 and C23 do not apply to a pollutant GCAM-KAIST reports. Once GCAM-KAIST's
-pollution-control menu (its pull request #20) merges and a run loads its files, the curve each run
-picks sets the main runs' factors after 2021. Until then GCAM's GDP controls cut only the
+The main runs take GCAM-KAIST's own emissions (S5 (gcam-emissions-for-main-runs)). Once
+GCAM-KAIST's pollution-control menu (its pull request #20) merges and a run loads its files, the
+curve each run picks sets the main runs' factors after 2021. Until then GCAM's GDP controls cut only the
 coefficients they are attached to (N21 (keep-gdp-controls)), and every other coefficient stays at
 2021, so the main runs err high for combustion too. A multiplier table does not change a pollutant
 GCAM-KAIST reports.
@@ -194,7 +193,9 @@ A group's `future_trajectory` (`gcam_kaist_ef_groups.csv`) says how its mass mov
 `constant_2021` is the factor times each year's activity. `held_2021_mass` keeps the 2021 mass
 in every year (C23), and `open_sea_held_2021` keeps the open-sea part of it (C22). A held part is
 the 2021 factor times the scenario's own 2021 activity, from 2021 on. Years before 2021 are not
-held, so the 2015 test still tests the factor. Multipliers apply to the held part too.
+held, so the 2015 test still tests the factor. Multipliers apply to the held part too. The main
+runs hold the same parts of GCAM-KAIST's own 2021 mass ([`bundle.md`](bundle.md) §5). There the
+held part takes no multiplier, and no pollution control GCAM-KAIST applies after 2021.
 
 ## 6. How the factors are checked
 
@@ -220,18 +221,17 @@ held, so the 2015 test still tests the factor. Multipliers apply to the held par
   biomass boilers (C18 (accept-boundary-mismatches)), and rail (C19 (rail-diesel-boundary)).
   Rail is too small for a split or a driver sensitivity to change a headline result.
 - Ships and international flights carry only the part CAPSS counts in Korea's domain
-  (C22 (ships-and-flights-on-international-fuel)). In this package's own masses (the check), cargo
-  and passenger ships hold their open-sea (바다) mass at CAPSS 2021, because most ships in Korean
-  waters are neither fuelled nor regulated by Korea. Their coastal and port mass scales with all of
-  GCAM's marine fuel, so only that part falls when GCAM moves ships to batteries and fuel cells. Of
-  101.4 kt of 2021 NOx, 32.9 kt is held and 68.5 kt follows GCAM. International flights scale with
-  GCAM's jet fuel.
+  (C22 (ships-and-flights-on-international-fuel)). Cargo and passenger ships hold their open-sea
+  (바다) mass at 2021, because most ships in Korean waters are neither fuelled nor regulated by
+  Korea. Their coastal and port mass scales with all of GCAM's marine fuel, so only that part falls
+  when GCAM moves ships to batteries and fuel cells. Of 101.4 kt of 2021 NOx, 32.9 kt is held and
+  68.5 kt follows GCAM. International flights scale with GCAM's jet fuel.
 - Fishing and leisure boats are their own group, calibrated on GCAM's Domestic Ship fuel in 2021
-  (C23 (fishing-and-leisure-boats-on-domestic-fuel)). No GCAM-KAIST fuel holds fishing (IEA books
-  it to industry), so in this package's own masses their mass is held at CAPSS 2021 in every
-  scenario and year: 58.6 kt NOx and 47.0 kt VOC. The main runs take GCAM-KAIST's own ship
-  emissions, which scale with its marine fuel, so for a pollutant GCAM-KAIST reports nothing is
-  held (S5 (gcam-emissions-for-main-runs)).
+  (C23 (fishing-and-leisure-boats-on-domestic-fuel)). No fuel in GCAM-KAIST stands for fishing
+  (IEA books it to industry), so without a hold the boats would fade as cargo ships change fuel.
+  Their mass is held at 2021 in every scenario and year: 58.6 kt NOx and 47.0 kt VOC. The main runs
+  hold ships too (S5 (gcam-emissions-for-main-runs)). For a pollutant GCAM-KAIST reports they hold
+  GCAM-KAIST's own 2021 mass, which gives these numbers when its 2021 is CAPSS's.
 - Ammonia slip from NOx controls is one factor per GJ of all power fossil fuel, although
   CAPSS's total also holds cement kilns' SNCR (C24 (ammonia-slip)). The bundle puts it on the
   power stacks, or the cement kilns where a district has no power plant.

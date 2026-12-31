@@ -7,17 +7,16 @@ Three modeling decisions in [`decisions.csv`](decisions.csv) are open: where lei
 (C31 (grass-fire-pm25-from-bc-and-oc)), and whether fishing and leisure boats are not estimated
 before the 2014 CAPSS edition, an exception to N6 (edition-zero-is-a-gap) that the code applies
 until the project owner decides (N30 (boats-not-estimated-before-2014)). The others are decided
-or withdrawn. Three smaller choices
-are still open inside decided rows: the stack-placement edge cases (P10 (elevated-sources)), a
-spike rule for the commercial AIS layer (P8 (ships-near-coast-and-at-sea)), and whether the main
-runs keep the ship holds of C22 and C23 for a pollutant GCAM-KAIST reports
-(S5 (gcam-emissions-for-main-runs)). This page lists the work around them, most pressing first.
+or withdrawn. Two smaller choices are still open inside decided rows: the stack-placement edge
+cases (P10 (elevated-sources)) and a spike rule for the commercial AIS layer
+(P8 (ships-near-coast-and-at-sea)). This page lists the work around them, most pressing first.
 
 ## Before the numbers are used
 
 - **Review the picks made on the project owner's delegation**: every row of `decisions.csv`
   whose notes say "Claude, on the project owner's delegation". They include holding fishing and
-  leisure boats at 2021 (C23 (fishing-and-leisure-boats-on-domestic-fuel)), the coal stack
+  leisure boats at 2021 (C23 (fishing-and-leisure-boats-on-domestic-fuel)), keeping the ship holds
+  of C22 and C23 in the main runs (S5 (gcam-emissions-for-main-runs)), the coal stack
   values (P15 (uniform-coal-stacks), P16 (shin-seocheon-crea-stacks),
   P17 (boryeong-crea-stacks), P18 (coal-default-per-unit)), Goseong Green Power in the facility
   list (P11 (facility-list)), the scope of the refinery splice

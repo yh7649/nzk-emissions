@@ -9,9 +9,10 @@ nzk-emissions is South Korea's emissions data package for APHIAM, a region-neutr
 yet public) that turns energy scenarios into air quality and health impacts. It gives Korea's air
 pollutant emissions for every model year of a GCAM-KAIST scenario, from 2021 to the scenario's
 last, spatially allocated over a map of Korea for the [InMAP](https://inmap.run) air quality model.
-For APHIAM's main runs it takes the emissions GCAM-KAIST itself reports per technology and only
-places them on the map (S5 (gcam-emissions-for-main-runs)). They are CAPSS-based when GCAM-KAIST
-loads this package's non-CO2 input files. As a check, the package also multiplies the scenario's
+For APHIAM's main runs it takes the emissions GCAM-KAIST itself reports per technology, holds
+fishing and leisure boats and open-sea ships at 2021, and places them on the map
+(S5 (gcam-emissions-for-main-runs)). They are CAPSS-based when GCAM-KAIST loads this package's
+non-CO2 input files. As a check, the package also multiplies the scenario's
 activity (how much fuel each technology burns, how much each plant produces) by Korean emission
 factors calibrated to the national inventory, CAPSS 2021. Those masses fill any pollutant
 GCAM-KAIST does not report.
@@ -178,7 +179,7 @@ the unfamiliar words.
 ## Status and limitations
 
 - **Decisions.** Every modeling choice is one row of [`docs/decisions.csv`](docs/decisions.csv):
-  110 decided, 2 open and 3 withdrawn. Claude made 50 of the decided picks, wholly or in part,
+  110 decided, 3 open and 3 withdrawn. Claude made 51 of the decided picks, wholly or in part,
   on the project owner's delegation, and their notes say so until he reviews them. Code cites a
   decision as its ID and short name, for example K1 (power-kepco-factors).
 - **Most factors stay at their 2021 values.** The main runs take GCAM-KAIST's own emissions
